@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Корзина — Streetwear</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728499604&r=1" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    /* Background blobs now in common.css */
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    /* Header styles now in common.css */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .header>.row {
+      gap: .5rem
+    }
+
+    .header-spacer {
+      width: 38px;
+      height: 38px
+    }
+
+    .header-spacer+.header-spacer {
+      margin-left: 4px
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: 80px
+    }
+
+    .muted {
+      color: var(--color-muted)
+    }
+
+    /* Cart items */
+    .cart-item {
+      background: rgba(0, 0, 0, .2);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      backdrop-filter: blur(8px) saturate(1.05);
+      -webkit-backdrop-filter: blur(8px) saturate(1.05);
+      transition: all .2s ease
+    }
+
+    .cart-item:hover {
+      background: rgba(0, 0, 0, .25);
+      border-color: rgba(255, 255, 255, .2)
+    }
+
+    .item-image {
+      width: 60px;
+      height: 80px;
+      border-radius: 8px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      display: grid;
+      place-items: center;
+      color: var(--color-muted);
+      font-size: 10px;
+      flex-shrink: 0;
+      overflow: hidden
+    }
+
+    .item-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .item-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .item-brand {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7);
+      margin-bottom: 4px
+    }
+
+    .item-brand-link {
+      font-size: 12px;
+      color: var(--color-accent);
+      margin-bottom: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: block
+    }
+
+    .item-brand-link:hover {
+      text-decoration: underline;
+      opacity: 0.8
+    }
+
+    .item-image-link {
+      display: block;
+      text-decoration: none
+    }
+
+    .item-title-link {
+      text-decoration: none;
+      color: inherit;
+      display: block
+    }
+
+    .item-title-link:hover .item-title {
+      color: var(--color-accent);
+      transition: color 0.2s ease
+    }
+
+    .item-price {
+      font-weight: 600;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .qty-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed
+    }
+
+    .qty-display {
+      min-width: 30px;
+      text-align: center;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .remove-btn {
+      color: #ef4444;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.2s ease
+    }
+
+    .remove-btn:hover {
+      background: rgba(239, 68, 68, 0.1)
+    }
+
+    /* Summary */
+    .cart-summary {
+      background: rgba(0, 0, 0, .25);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 20px;
+      position: sticky;
+      bottom: 16px;
+      backdrop-filter: blur(12px) saturate(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1)
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .summary-row.total {
+      font-weight: 600;
+      font-size: 16px;
+      border-top: 1px solid rgba(255, 255, 255, .2);
+      padding-top: 8px;
+      margin-top: 12px;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 12px 18px;
+      color: #8fc9ff;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+      transition: all .25s ease;
+      background: rgba(20, 20, 20, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 6px rgba(0, 180, 255, 0.18), inset 0 0 8px rgba(255, 255, 255, 0.04)
+    }
+
+    .checkout-btn:hover {
+      color: #fff;
+      background: rgba(0, 80, 255, 0.18);
+      box-shadow: 0 0 12px rgba(0, 200, 255, 0.28), inset 0 0 14px rgba(0, 200, 255, 0.12)
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .empty-desc {
+      margin-bottom: 20px
+    }
+
+    /* Glass neon buttons (softened) */
+    .glass-button {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: clamp(13px, 3.8vw, 15px);
+      color: #b8dfff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(20, 20, 20, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 6px rgba(0, 180, 255, 0.18), inset 0 0 8px rgba(255, 255, 255, 0.04);
+      transition: all .25s ease;
+      cursor: pointer;
+      text-shadow: 0 0 5px rgba(0, 200, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      white-space: nowrap
+    }
+
+    .glass-button:hover {
+      color: #fff;
+      background: rgba(0, 80, 255, 0.18);
+      box-shadow: 0 0 12px rgba(0, 200, 255, 0.28), inset 0 0 14px rgba(0, 200, 255, 0.12);
+      transform: translateY(-1px)
+    }
+
+    .glass-button:active {
+      transform: scale(0.99);
+      box-shadow: 0 0 8px rgba(0, 180, 255, 0.2), inset 0 0 10px rgba(0, 180, 255, 0.18)
+    }
+
+    .glass-button.btn-blue {
+      color: #8fc9ff;
+      box-shadow: 0 0 8px rgba(0, 150, 255, 0.22), inset 0 0 8px rgba(255, 255, 255, 0.04)
+    }
+
+    .glass-button.btn-blue:hover {
+      background: rgba(0, 100, 255, 0.22);
+      box-shadow: 0 0 14px rgba(0, 150, 255, 0.32), inset 0 0 12px rgba(0, 200, 255, 0.12)
+    }
+
+    @media (max-width: 380px) {
+      .glass-button {
+        padding: 10px 14px
+      }
+    }
+
+    /* Стили для недоступных товаров */
+    .cart-item.unavailable {
+      background: color-mix(in oklab, var(--color-bg-secondary) 50%, transparent);
+      border: 1px dashed #ff6b6b;
+      opacity: 0.8
+    }
+
+    .unavailable-label {
+      font-size: 12px;
+      color: #ff6b6b;
+      font-weight: 600;
+      margin: 4px 0
+    }
+
+    .clear-unavailable-btn {
+      background: #ff6b6b;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      width: 100%;
+      transition: all 0.2s ease
+    }
+
+    .clear-unavailable-btn:hover {
+      background: #ff5252
+    }
+
+    .unavailable-info {
+      opacity: 0.8
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    
+
+    <main class="main">
+      <div id="cartItems"></div>
+      <div id="cartSummary" style="display:none"></div>
+
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <div class="empty-title">Корзина пуста</div>
+        <div class="empty-desc">Добавьте товары из каталога</div>
+        <a href="./index.html" class="glass-button btn-blue">Перейти к покупкам</a>
+      </div>
+    </main>
+
+    <!-- Shared footer will be injected here -->
+    <div id="footer-root"></div>
+  </div>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    function qs(sel) { return document.querySelector(sel) }
+
+    // Используем глобальные функции из storage.js:
+    // - getCart()
+    // - saveCart()
+
+    // Делаем функции глобальными для onclick (учёт размера)
+    window.updateQuantity = async function (productId, size, change) {
+      const cart = await getCart()
+      const matchSize = (it) => {
+        const s = it.selected_size || it.size || ''
+        const target = size || ''
+        return s === target
+      }
+      const item = cart.find(it => it.id === productId && matchSize(it))
+      if (item && !item.unavailable) {  // Не позволяем изменять количество недоступных товаров
+        item.quantity = Math.max(1, (item.quantity || 1) + change)
+        await saveCart(cart)
+        renderCart()
+        
+        // Отправляем событие в аналитику
+        const initData = window.Telegram?.WebApp?.initData || ''
+        const headers = {
+          'Content-Type': 'application/json',
+          'x-telegram-init-data': initData
+        }
+        
+        if (change > 0) {
+          // При увеличении количества
+          try {
+            console.log(`📊 Sending cart-add event: product_id=${productId}, count=${change}`)
+            const response = await fetch('/api/track/cart-add', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ product_id: productId, count: change })
+            })
+            console.log(`📊 Cart-add event sent, status: ${response.status}`)
+          } catch (e) {
+            console.warn('cart-add telemetry failed', e)
+          }
+        } else if (change < 0) {
+          // При уменьшении количества
+          try {
+            console.log(`📊 Sending cart-remove event: product_id=${productId}, count=${Math.abs(change)}`)
+            const response = await fetch('/api/track/cart-remove', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ product_id: productId, count: Math.abs(change) })
+            })
+            console.log(`📊 Cart-remove event sent, status: ${response.status}`)
+          } catch (e) {
+            console.warn('cart-remove telemetry failed', e)
+          }
+        }
+      }
+    }
+
+    window.removeItem = async function (productId, size) {
+      const target = size || ''
+      const cart = await getCart()
+      
+      // Найдём удаляемый товар чтобы узнать его количество
+      const removedItem = cart.find(it => {
+        const s = it.selected_size || it.size || ''
+        return it.id === productId && s === target
+      })
+      
+      const filtered = cart.filter(it => {
+        const s = it.selected_size || it.size || ''
+        return !(it.id === productId && s === target)
+      })
+      
+      await saveCart(filtered)
+      renderCart()
+      
+      // Отправляем событие удаления в аналитику
+      if (removedItem) {
+        try {
+          const quantity = removedItem.quantity || 1
+          console.log(`📊 Sending cart-remove event (full delete): product_id=${productId}, count=${quantity}`)
+          const initData = window.Telegram?.WebApp?.initData || ''
+          const headers = {
+            'Content-Type': 'application/json',
+            'x-telegram-init-data': initData
+          }
+          await fetch('/api/track/cart-remove', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ product_id: productId, count: quantity })
+          })
+        } catch (e) {
+          console.warn('cart-remove telemetry failed', e)
+        }
+      }
+    }
+
+    async function syncCartPrices() {
+      try {
+        const cart = await getCart()
+        if (cart.length === 0) return
+
+        const productIds = cart.map(item => item.id)
+        const response = await fetch('/api/products', { headers: await getAuthHeaders() })
+
+        if (response.ok) {
+          const allProducts = await response.json()
+          const productMap = new Map(allProducts.map(p => [p.id, p]))
+
+          let updated = false
+          cart.forEach(item => {
+            const currentProduct = productMap.get(item.id)
+
+            if (currentProduct) {
+              // Товар существует - проверяем цену и доступность
+              if (currentProduct.price_cents !== item.price_cents) {
+                console.log(`🔄 Price updated for ${item.title}: ${item.price_cents} -> ${currentProduct.price_cents}`)
+                item.price_cents = currentProduct.price_cents
+                updated = true
+              }
+
+              // Проверяем статус товара
+              const isUnavailable = currentProduct.status !== 'active'
+              if (item.unavailable !== isUnavailable) {
+                console.log(`📦 Status updated for ${item.title}: ${isUnavailable ? 'unavailable' : 'available'}`)
+                item.unavailable = isUnavailable
+                updated = true
+              }
+            } else {
+              // Товар не найден - помечаем как недоступный
+              if (!item.unavailable) {
+                console.log(`❌ Product not found: ${item.title} - marking as unavailable`)
+                item.unavailable = true
+                updated = true
+              }
+            }
+          })
+
+          if (updated) {
+            await saveCart(cart)
+            console.log('🛒 Cart synchronized with current product data')
+          }
+        }
+      } catch (error) {
+        console.error('Error syncing cart:', error)
+      }
+    }
+
+    async function renderCart() {
+      // Sync prices before rendering
+      await syncCartPrices()
+
+      const cart = await getCart()
+      const itemsContainer = qs('#cartItems')
+      const summaryContainer = qs('#cartSummary')
+      const emptyState = qs('#emptyState')
+
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = ''
+        summaryContainer.style.display = 'none'
+        emptyState.style.display = 'block'
+        return
+      }
+
+      emptyState.style.display = 'none'
+      summaryContainer.style.display = 'block'
+
+      // Render items
+      itemsContainer.innerHTML = cart.map(item => {
+        const image = Array.isArray(item.images) && item.images[0]
+          ? `<img src="${item.images[0]}" alt="${item.title || ''}">`
+          : 'фото'
+
+        const isUnavailable = item.unavailable
+        const itemClass = isUnavailable ? 'cart-item unavailable' : 'cart-item'
+        const titleStyle = isUnavailable ? 'style="text-decoration: line-through; opacity: 0.6;"' : ''
+        const priceText = isUnavailable ? 'Недоступен' : `${((item.price_cents || 0) / 100).toLocaleString('ru-RU')} ₽`
+        const unavailableLabel = isUnavailable ? '<span class="unavailable-label">❌ Товар недоступен</span>' : ''
+
+        const sizeValue = item.selected_size || item.size || ''
+        const sizeRow = sizeValue ? `<div class="item-brand" style="margin-top:2px">Размер: <strong>${sizeValue}</strong></div>` : ''
+        return `
+          <div class="${itemClass}">
+            <a href="./product.html?id=${item.id}&from=cart" class="item-image-link" ${isUnavailable ? 'style="opacity: 0.5;"' : ''}>
+              <div class="item-image">${image}</div>
+            </a>
+            <div class="item-info">
+              <a href="./product.html?id=${item.id}&from=cart" class="item-title-link" ${titleStyle}>
+                <div class="item-title">${item.title || 'Товар'}</div>
+              </a>
+              <a href="./brand.html?id=${item.brand_id || ''}&from=cart" class="item-brand-link" ${isUnavailable ? 'style="opacity: 0.6;"' : ''}>${item.brand_title || 'Бренд'}</a>
+              ${unavailableLabel}
+              ${sizeRow}
+              <div class="item-price" ${isUnavailable ? 'style="color: #ff6b6b; font-weight: 600;"' : ''}>${priceText}</div>
+              <div class="item-actions">
+                <button class="qty-btn" onclick="updateQuantity(${item.id}, '${sizeValue}', -1)" ${(item.quantity || 1) <= 1 || isUnavailable ? 'disabled' : ''}>−</button>
+                <span class="qty-display" ${isUnavailable ? 'style="opacity: 0.5;"' : ''}>${item.quantity || 1}</span>
+                <button class="qty-btn" onclick="updateQuantity(${item.id}, '${sizeValue}', 1)" ${isUnavailable ? 'disabled' : ''}>+</button>
+                <span class="remove-btn" onclick="removeItem(${item.id}, '${sizeValue}')">Удалить</span>
+              </div>
+            </div>
+          </div>
+        `
+      }).join('')
+
+      // Render summary (только доступные товары)
+      const availableItems = cart.filter(item => !item.unavailable)
+      const unavailableItems = cart.filter(item => item.unavailable)
+
+      const totalItems = availableItems.reduce((sum, item) => sum + (item.quantity || 1), 0)
+      const totalPrice = availableItems.reduce((sum, item) => sum + ((item.price_cents || 0) * (item.quantity || 1)), 0) / 100
+
+      const unavailableCount = unavailableItems.length
+      const clearUnavailableBtn = unavailableCount > 0 ?
+        `<button class="clear-unavailable-btn" onclick="console.log('Button clicked!'); clearUnavailableItems();">🗑️ Удалить недоступные (${unavailableCount})</button>` : ''
+
+      summaryContainer.innerHTML = `
+        <div class="cart-summary">
+          ${clearUnavailableBtn}
+          <div class="summary-row">
+            <span>Товаров к заказу:</span>
+            <span>${totalItems} шт.</span>
+          </div>
+          ${unavailableCount > 0 ? `<div class="summary-row unavailable-info">
+            <span style="color: #ff6b6b;">Недоступных:</span>
+            <span style="color: #ff6b6b;">${unavailableCount} шт.</span>
+          </div>` : ''}
+          <div class="summary-row total">
+            <span>Итого:</span>
+            <span>${totalPrice.toLocaleString('ru-RU')} ₽</span>
+          </div>
+          <button class="checkout-btn" onclick="checkout()" ${totalItems === 0 ? 'disabled' : ''}>Оформить заказ</button>
+        </div>
+      `
+    }
+
+    window.checkout = async function () {
+      const cart = await getCart()
+      const availableItems = cart.filter(item => !item.unavailable)
+      if (availableItems.length === 0) {
+        alert('В корзине нет доступных товаров для заказа')
+        return
+      }
+
+      const btn = document.querySelector('#cartSummary .checkout-btn')
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = 'Отправляем...' }
+        const items = availableItems.map(it => ({ product_id: it.id, quantity: it.quantity || 1, size: (it.selected_size || it.size || null) }))
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        const resp = await fetch('/api/checkout', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ items })
+        })
+        if (resp.ok) {
+          alert('Заявка отправлена! Администратор бренда свяжется с вами в Telegram.')
+          
+          // Отправляем события удаления из корзины для всех оформленных товаров
+          try {
+            const initData = window.Telegram?.WebApp?.initData || ''
+            const removeHeaders = {
+              'Content-Type': 'application/json',
+              'x-telegram-init-data': initData
+            }
+            for (const item of availableItems) {
+              const quantity = item.quantity || 1
+              console.log(`📊 Sending cart-remove event (checkout): product_id=${item.id}, count=${quantity}`)
+              await fetch('/api/track/cart-remove', {
+                method: 'POST',
+                headers: removeHeaders,
+                body: JSON.stringify({ product_id: item.id, count: quantity })
+              }).catch(() => {})
+            }
+          } catch (e) {
+            console.warn('cart-remove telemetry after checkout failed', e)
+          }
+          
+          // Очищаем корзину после успешного оформления
+          await saveCart([])
+          await renderCart()
+        } else {
+          const data = await resp.json().catch(() => ({}))
+          alert(data?.error || 'Не удалось отправить заявку')
+        }
+      } catch (e) {
+        console.error('Checkout error', e)
+        alert('Ошибка отправки заявки')
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Оформить заказ' }
+      }
+    }
+
+    // Делаем функцию глобальной
+    window.clearUnavailableItems = async function () {
+      console.log('🗑️ clearUnavailableItems called')
+
+      const cart = await getCart()
+      const availableItems = cart.filter(item => !item.unavailable)
+      const unavailableCount = cart.length - availableItems.length
+
+      console.log(`Found ${unavailableCount} unavailable items`)
+
+      if (unavailableCount === 0) {
+        alert('Нет недоступных товаров для удаления')
+        return
+      }
+
+      if (confirm(`Удалить ${unavailableCount} недоступных товаров из корзины?`)) {
+        await saveCart(availableItems)
+        await renderCart()
+        console.log(`🗑️ Removed ${unavailableCount} unavailable items from cart`)
+        alert(`Удалено ${unavailableCount} недоступных товаров`)
+      }
+    }
+
+    // Add vibration to footer buttons
+    function addFooterVibration() {
+      document.querySelectorAll('.footer .navbtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (window.Telegram?.WebApp?.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy')
+            setTimeout(() => {
+              window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy')
+            }, 50)
+          } else if (navigator.vibrate) {
+            navigator.vibrate([200, 50, 200])
+          }
+        })
+      })
+    }
+
+    // Initialize
+    renderCart()
+    addFooterVibration()
+  </script>
+</body>
+
+</html>

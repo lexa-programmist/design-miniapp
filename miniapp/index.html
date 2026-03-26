@@ -1,0 +1,3080 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Streetwear v3</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js?v=5"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <script src="./assets/js/browser-gate.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728501920&r=10" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=14" />
+  <style>
+    /* Base minimal reset */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
+    }
+
+    /* Background blobs now in common.css */
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* Header and telegram-safe-area now in common.css */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem;
+    }
+
+    .title {
+      font-weight: 600;
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: 80px;
+    }
+
+    .surface {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+    }
+
+    .muted {
+      color: var(--color-muted);
+    }
+
+    .accent {
+      color: var(--color-accent);
+    }
+
+    .chip {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      padding: .4rem .7rem;
+      border-radius: 999px;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: 10px;
+      padding: .7rem .9rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: .75rem;
+    }
+
+    .tap:active {
+      transform: scale(0.985);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: .5rem;
+      overflow: auto;
+      padding-bottom: .25rem;
+    }
+
+    /* Общие настройки кнопок */
+    .iconbtn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    /* Состояния */
+    .iconbtn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Иконка */
+    .iconbtn .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+    }
+
+    .iconbtn .icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: #aaa;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Ensure header icons are perfectly centered (override global .icon svg translateY) */
+    .header .iconbtn .icon svg {
+      transform: none;
+    }
+
+    /* Бейдж уведомлений */
+    .notification-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ff4444;
+      display: none;
+    }
+
+    /* Контейнер меню */
+    .header-menu-container {
+      position: relative;
+    }
+
+    /* Чтобы кнопки стояли рядом */
+    .header .iconbtn {
+      margin-left: 4px;
+    }
+
+    /* Slightly reduce gap only for the top header row */
+    .header>.row {
+      gap: .5rem;
+    }
+
+    /* Notifications drawer - iPhone style from top (dark glass) */
+    .notifications-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 999999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(6px)
+    }
+
+    .notifications-overlay.show {
+      opacity: 1;
+      visibility: visible
+    }
+
+    .notifications-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.75);
+      /* black glass */
+      backdrop-filter: blur(18px) saturate(1.05);
+      border-radius: 0 0 22px 22px;
+      height: 75dvh;
+      transform: translateY(calc(-100% - 16px));
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 1000000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: none;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      max-width: 100vw
+    }
+
+    .notifications-drawer.show {
+      transform: translateY(0)
+    }
+
+    .drawer-header {
+      padding: 18px 16px 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08)
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.95)
+    }
+
+    .drawer-subtitle {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6)
+    }
+
+    .notifications-content {
+      padding: 14px 16px 6px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain
+    }
+
+    #drawerHandle {
+      touch-action: none
+    }
+
+    .notification-wrapper {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 10px
+    }
+
+    .notification-wrapper:last-child {
+      margin-bottom: 0
+    }
+
+    .notification-item {
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      position: relative;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      z-index: 1
+    }
+
+    .notification-item:hover {
+      background: rgba(0, 0, 0, 0.36);
+      transform: translateY(-1px)
+    }
+
+    .notification-item.snapback {
+      transition: transform 0.35s cubic-bezier(0.25, 1.5, 0.5, 1)
+    }
+
+    .notification-wrapper.removing {
+      transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+    }
+
+    .notification-item:last-child {
+      margin-bottom: 0
+    }
+
+    .notification-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0
+    }
+
+    .notification-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.96);
+      font-size: 15px
+    }
+
+    .notification-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 6px;
+      line-height: 1.4
+    }
+
+    .notification-brand {
+      font-size: 12px;
+      color: var(--color-accent);
+      margin-bottom: 4px;
+      font-weight: 500
+    }
+
+    .notification-time {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55)
+    }
+
+    .notification-dot {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.28)
+    }
+
+    .notification-item.unread .notification-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35)
+    }
+
+    .drawer-handle-bottom {
+      padding: 14px 16px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 0 0 22px 22px;
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .drawer-handle-bottom:hover {
+      background: rgba(255, 255, 255, 0.06)
+    }
+
+    /* Header menu (integrated with header) */
+    .header-menu-container {
+      position: relative
+    }
+
+    .menu-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--color-surface)
+    }
+
+    /* Background overlay - no darkening, above footer */
+    .menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0);
+      z-index: 4000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .15s ease;
+      pointer-events: none
+    }
+
+    .menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: none
+    }
+
+    /* Keep footer visible - only hide top header bar */
+
+    /* No blur effects - just overlay darkening */
+    /* body.menu-open #pageContent{filter:blur(3px);transition:filter .15s ease} - REMOVED */
+
+    .menu-dropdown {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      padding: 6px;
+      display: none;
+      z-index: 9000
+    }
+
+    .menu-dropdown.open {
+      display: block
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+      transition: background .2s ease
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.08)
+    }
+
+    .menu-item .icon {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center
+    }
+
+    .handle-lines {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px
+    }
+
+    .handle-line {
+      width: 28px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 2px;
+      transition: all 0.2s ease
+    }
+
+    .drawer-handle-bottom:hover .handle-line {
+      background: rgba(255, 255, 255, 0.8)
+    }
+
+    .footer button {
+      padding: .8rem 0
+    }
+
+    /* Swipe-to-delete overlay */
+    .notification-delete {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 84px;
+      background: #ef4444;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      border-radius: 0 14px 14px 0;
+      z-index: 0
+    }
+
+    .notification-delete::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      border-radius: 14px 0 0 14px;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35))
+    }
+
+    /* Product cards and actions now in common.css */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px
+    }
+
+    /* Photo gallery for products */
+    .photo-gallery {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden
+    }
+
+    .gallery-track {
+      display: flex;
+      transition: transform 0.3s ease;
+      height: 100%
+    }
+
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .gallery-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2
+    }
+
+    .gallery-nav:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-50%) scale(1.05)
+    }
+
+    .gallery-nav.prev {
+      left: 6px
+    }
+
+    .gallery-nav.next {
+      right: 6px
+    }
+
+    .gallery-nav svg {
+      width: 14px;
+      height: 14px;
+      fill: rgba(0, 0, 0, 0.6);
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.8))
+    }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      z-index: 2
+    }
+
+    .gallery-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .gallery-dot.active {
+      background: white;
+      transform: scale(1.1)
+    }
+
+    /* New Filters */
+    .filters-section {
+      margin-bottom: 16px
+    }
+
+    .filters-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .filters-toggle:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filter-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.2s ease
+    }
+
+    .filters-toggle.active .filter-icon {
+      transform: rotate(180deg)
+    }
+
+    .filters-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(10px) saturate(1.1);
+      -webkit-backdrop-filter: blur(10px) saturate(1.1);
+      animation: slideDown 0.3s ease
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .filter-group {
+      margin-bottom: 20px
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0
+    }
+
+    .filter-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      background: var(--color-bg);
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .filter-chip:hover {
+      background: var(--color-surface)
+    }
+
+    .filter-chip.active {
+      background: var(--color-accent);
+      color: white;
+      border-color: var(--color-accent)
+    }
+
+    /* Price Range Slider */
+    .price-range {
+      display: grid;
+      gap: 12px
+    }
+
+    .price-slider-container {
+      position: relative;
+      height: 56px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center
+    }
+
+    .price-slider {
+      position: absolute;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    .price-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-webkit-slider-track {
+      height: 6px;
+      background: transparent;
+      border-radius: 3px
+    }
+
+    .price-slider::-moz-range-track {
+      height: 6px;
+      background: transparent;
+      border: none;
+      border-radius: 3px
+    }
+
+    /* Разводим ползунки по вертикали, чтобы клики не перехватывались */
+    .price-slider#priceMin {
+      top: 28%;
+      z-index: 2
+    }
+
+    .price-slider#priceMax {
+      top: 72%;
+      z-index: 2
+    }
+
+    .price-track {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      width: 100%;
+      z-index: 0
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .search-container {
+      position: relative;
+      flex: 1
+    }
+
+    .searchbar {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    /* outline effect removed */
+    .searchbar .search-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 12px 48px 12px 44px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, .95);
+      font: inherit;
+      position: relative;
+      z-index: 3;
+      pointer-events: auto
+    }
+
+    .searchbar .search-input::placeholder {
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .searchbar .search-input:focus {
+      outline: none
+    }
+
+    .searchbar-ico-left {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: .85;
+      z-index: 3
+    }
+
+    .searchbar-ico-left svg {
+      width: 18px;
+      height: 18px;
+      stroke: rgba(255, 255, 255, .85);
+      fill: none;
+      stroke-width: 2
+    }
+
+    .searchbar-filter {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, .06);
+      display: grid;
+      place-items: center;
+      transition: border-color .2s ease;
+      z-index: 3
+    }
+
+    .searchbar:focus-within .searchbar-filter {
+      border-color: rgba(255, 255, 255, .9)
+    }
+
+    .searchbar-filter:active {
+      border-color: rgba(255, 255, 255, .9)
+    }
+
+    .searchbar-filter svg {
+      width: 16px;
+      height: 16px;
+      stroke: rgba(255, 255, 255, .9);
+      fill: none;
+      stroke-width: 2
+    }
+
+    /* Header icon buttons outlined */
+    .header {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      left: 0;
+      right: 0;
+      z-index: 9500;
+      backface-visibility: hidden;
+      contain: none;
+      background: transparent;
+      pointer-events: none;
+      border: 0 !important;
+      box-shadow: none !important
+    }
+
+    .header.telegram-safe-area {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important
+    }
+
+    .telegram-safe-area::before,
+    .telegram-safe-area::after {
+      content: none !important;
+      display: none !important
+    }
+
+    .container>.header,
+    #pageContent>.header {
+      margin-left: 0 !important;
+      margin-right: 0 !important
+    }
+
+    .header>.row {
+      padding: 8px 12px !important;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+      gap: .5rem;
+      backface-visibility: hidden;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      width: fit-content;
+      margin-left: auto;
+      margin-right: 1rem;
+      will-change: transform;
+      transform: translateZ(0);
+      contain: paint;
+      isolation: isolate;
+    }
+
+    .header::before,
+    .header::after,
+    .header>.row::before,
+    .header>.row::after {
+      content: none !important;
+      display: none !important
+    }
+
+    .header .iconbtn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .6);
+      pointer-events: auto;
+      background: rgba(255, 255, 255, .08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .header .iconbtn.globe {
+      border: 1px solid rgba(255, 255, 255, .6);
+      background: rgba(255, 255, 255, .08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      border-radius: 50%;
+      margin-left: 2px;
+    }
+
+    .header .iconbtn .icon svg {
+      stroke: #d9d9d9;
+    }
+
+    .globe {
+      border: none;
+      background: transparent;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      cursor: pointer
+    }
+
+    .mini-globe {
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      border-radius: 50%;
+      overflow: hidden;
+      clip-path: circle(50% at 50% 50%);
+      contain: paint;
+      will-change: transform;
+    }
+
+    .mini-globe canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 50%;
+      overflow: hidden;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      clip-path: inherit
+    }
+
+    /* iOS-specific tweaks: avoid border anti-aliased flicker and overscan canvas by 1% */
+
+
+    @media (max-width: 480px) {
+      .searchbar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(255, 255, 255, .08)
+      }
+    }
+
+    /* Floating cart button */
+    .floating-cart {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      width: 56px;
+      height: 56px;
+      background: var(--color-accent);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s ease
+    }
+
+    .floating-cart:hover {
+      background: var(--color-accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2)
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      display: grid;
+      place-items: center;
+      min-width: 20px;
+      border: 2px solid white
+    }
+
+    .price-input {
+      border: none;
+      background: transparent;
+      font: inherit;
+      width: 60px;
+      text-align: right;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .price-input::-webkit-outer-spin-button,
+    .price-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0
+    }
+
+    .price-input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield
+    }
+
+    .price-input-group span {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    /* Sort buttons */
+    .sort-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .1);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .sort-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .sort-btn.active {
+      background: rgba(96, 165, 250, .25);
+      color: rgba(96, 165, 250, .95);
+      border-color: rgba(96, 165, 250, .4)
+    }
+
+    .sort-icon {
+      font-size: 10px;
+      opacity: 0.7
+    }
+
+    /* Color filters */
+    .color-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .color-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative
+    }
+
+    .color-chip:hover {
+      transform: scale(1.1)
+    }
+
+    .color-chip.active {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 2px var(--color-accent)
+    }
+
+    .color-chip.active::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      text-shadow: 0 0 2px rgba(0, 0, 0, 0.8)
+    }
+
+    @media (max-width: 480px) {
+      .products-grid {
+        gap: 8px
+      }
+
+      /* keep inner padding and bottom space for price even on small screens */
+      .product-info {
+        padding: 12px 12px 44px
+      }
+    }
+
+    /* Product info tweaks: brand under title; price pinned to absolute bottom-left of card */
+    .product-info {
+      position: static;
+      padding: 12px 12px 44px;
+    }
+
+    .product-brand {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .product-price {
+      position: absolute;
+      left: 12px;
+      bottom: 6px;
+      font-weight: 700;
+      color: #fff;
+      font-size: 14px;
+      z-index: 2;
+    }
+
+    /* Scroll-to-top button aligned with footer */
+    .scroll-top {
+      position: fixed;
+      right: 15px;
+      bottom: 100px !important;
+      /* выше, чтобы не перекрывалось футером */
+      z-index: 1602;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.45);
+      /* добавляем затемнение */
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .scroll-top.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+
+    .scroll-top:hover {
+      transform: translateY(-3px);
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .scroll-top svg {
+      width: 20px;
+      height: 20px;
+      stroke: #fff;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Межкнопочные отступы без лишнего зазора слева у первой */
+    .header .iconbtn {
+      margin-left: 0;
+    }
+
+    .header .iconbtn+.iconbtn {
+      margin-left: 2px;
+    }
+
+    .header .iconbtn+.header-menu-container {
+      margin-left: 2px;
+    }
+
+    /* Если есть этот отступ у глобуса — убрать */
+    .header .iconbtn.globe {
+      margin-left: 0;
+    }
+
+    /* Сохранить симметричные внутренние поля капсулы */
+    .header>.row {
+      padding: 8px 16px !important;
+    }
+
+    .header>.row {
+      padding: 8px 16px !important;
+      gap: .5rem;
+
+      background: rgba(0, 0, 0, 0.5);
+      /* тёмный полупрозрачный, как у нижнего */
+      backdrop-filter: none;
+      /* без стекла */
+      -webkit-backdrop-filter: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      box-shadow: none;
+
+      width: fit-content;
+      /* компактная капсула */
+      margin-left: auto;
+      /* прижата вправо */
+      margin-right: 1rem;
+
+      will-change: transform;
+      transform: translateZ(0);
+      contain: paint;
+      isolation: isolate;
+    }
+
+
+
+    @supports (-webkit-touch-callout: none) {
+      .header>.row {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(30, 30, 30, 0.6) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="pageContent" class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <button id="backBtn" class="tap chip" aria-label="Назад" style="display:none">←</button>
+        <div class="row" style="flex:1 1 auto"></div>
+        <!-- Globe first -->
+        <button class="iconbtn globe" id="globeBtn" aria-label="Глобус" type="button">
+          <div id="miniGlobe" class="mini-globe" aria-hidden="true"></div>
+        </button>
+        <!-- Notifications next -->
+        <button class="iconbtn" id="notificationsBtn" aria-label="Уведомления">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </span>
+          <span class="notification-badge" id="notificationBadge"></span>
+        </button>
+        <!-- Menu button integrated with header -->
+        <div class="header-menu-container">
+          <button class="iconbtn" id="menuBtn" aria-label="Меню" type="button">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 7h18" />
+                <path d="M3 12h18" />
+                <path d="M3 17h18" />
+              </svg>
+            </span>
+          </button>
+          <div class="menu-dropdown" id="headerMenu" role="menu" aria-hidden="true">
+            <a class="menu-item" href="./support.html" data-action="nav-support">
+              <span>Поддержка</span>
+            </a>
+            <a class="menu-item" href="./wishes.html" data-action="nav-wishes">
+              <span>Пожелания</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global menu overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <main class="main">
+      <!-- Search and filters -->
+      <div class="row" style="margin-top:70px">
+        <div class="search-container">
+          <div class="searchbar">
+            <span class="searchbar-ico-left" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+            </span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск товаров..." />
+            <button class="searchbar-filter" id="filtersToggle" aria-label="Фильтры" type="button">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+            </button>
+            <div class="filter-outline">
+              <svg viewBox="0 0 36 36" preserveAspectRatio="none">
+                <rect x="1" y="1" width="34" height="34" rx="8" ry="8" />
+              </svg>
+            </div>
+            <div class="searchbar-outline">
+              <svg viewBox="0 0 440 52" preserveAspectRatio="none">
+                <rect x="1.5" y="1.5" width="437" height="49" rx="12" ry="12" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters-section" style="margin-top:12px">
+        <div class="filters-panel" id="filtersPanel" style="display:none">
+          <!-- Category filter (select) -->
+          <div class="filter-group">
+            <div class="filter-label">Тип товара</div>
+            <select id="categorySelect" class="input">
+              <option value="all" selected>Все</option>
+              <option value="tshirt">Футболки</option>
+              <option value="hoodie">Худи</option>
+              <option value="jacket">Куртки</option>
+              <option value="pants">Штаны</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <!-- Sort filter -->
+          <div class="filter-group">
+            <div class="filter-label">Сортировка</div>
+            <div class="sort-buttons">
+              <div class="sort-btn active" data-sort="newest">
+                <span>Новые</span>
+                <span class="sort-icon">↓</span>
+              </div>
+              <div class="sort-btn" data-sort="price-asc">
+                <span>Цена</span>
+                <span class="sort-icon">↑</span>
+              </div>
+              <div class="sort-btn" data-sort="price-desc">
+                <span>Цена</span>
+                <span class="sort-icon">↓</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sizes filter -->
+          <div class="filter-group">
+            <div class="filter-label">Размеры</div>
+            <div class="sort-buttons" id="sizesButtons"></div>
+          </div>
+
+          <!-- Price filter -->
+          <div class="filter-group">
+            <div class="filter-label">Цена</div>
+            <div class="price-range">
+              <div class="price-slider-container">
+                <div class="price-track"></div>
+                <input type="range" id="priceMin" class="price-slider" min="0" max="50000" value="0" step="1">
+                <input type="range" id="priceMax" class="price-slider" min="0" max="50000" value="50000" step="1">
+              </div>
+              <div class="price-inputs">
+                <div class="price-input-group">
+                  <label>От</label>
+                  <input type="number" id="priceMinInput" class="price-input" value="0" min="0" step="1">
+                  <span>₽</span>
+                </div>
+                <div class="price-input-group">
+                  <label>До</label>
+                  <input type="number" id="priceMaxInput" class="price-input" value="50000" min="0" step="1">
+                  <span>₽</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+          <!-- Clear filters -->
+          <div class="filter-actions">
+            <button class="clear-filters" id="clearFilters">Сбросить фильтры</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products grid -->
+      <div class="products-grid" id="productsGrid">
+        <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">
+          Загрузка товаров...
+        </div>
+      </div>
+    </main>
+
+    <!-- Notifications Drawer -->
+    <div class="notifications-overlay" id="notificationsOverlay">
+      <div class="notifications-drawer" id="notificationsDrawer">
+        <div class="drawer-header">
+          <div class="drawer-title">Уведомления</div>
+          <div class="drawer-subtitle">Загрузка...</div>
+        </div>
+        <div class="notifications-content" id="notificationsContent">
+          <!-- Уведомления загружаются динамически через JavaScript -->
+        </div>
+        <div class="drawer-handle-bottom" id="drawerHandle">
+          <div class="handle-lines">
+            <div class="handle-line"></div>
+            <div class="handle-line"></div>
+            <div class="handle-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared footer will be injected here -->
+    <button id="scrollTopBtn" class="scroll-top" aria-label="Наверх" title="Наверх">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 5l-7 7M12 5l7 7" />
+        <path d="M12 5v14" />
+      </svg>
+    </button>
+    <div id="footer-root"></div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script src="https://unpkg.com/three@0.155.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three-globe@2.30.1/dist/three-globe.min.js"></script>
+  <script>
+    // Use global functions from storage.js
+
+    // Lock/unlock body to avoid layout shift when overlay opens
+    let __bodyLocked = false; let __bodyScrollY = 0;
+    function lockBody() {
+      if (__bodyLocked) return;
+      __bodyScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${__bodyScrollY}px`;
+      document.body.style.width = '100vw';
+      document.body.style.overflow = 'hidden';
+      document.body.style.paddingRight = scrollbar + 'px';
+      __bodyLocked = true;
+    }
+    function unlockBody() {
+      if (!__bodyLocked) return;
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+      window.scrollTo(0, __bodyScrollY || 0);
+      __bodyLocked = false;
+    }
+
+    // Mini 3D globe for header button (no markers, just Earth silhouette)
+    function initMiniGlobe() {
+      try {
+        const container = document.getElementById('miniGlobe')
+        if (!container) return
+        if (!window.THREE) { console.warn('THREE not loaded'); return }
+        const GlobeCtor = window.ThreeGlobe || window.Globe || (window.THREE && (window.THREE.Globe || window.THREE.ThreeGlobe))
+        if (!GlobeCtor) { console.warn('ThreeGlobe not found'); return }
+
+        // Clear previous
+        container.innerHTML = ''
+
+        const scene = new THREE.Scene()
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+        renderer.setClearColor(0x000000, 0)
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+        const W = container.clientWidth || 40, H = container.clientHeight || 40
+        renderer.setSize(W, H, false)
+        container.appendChild(renderer.domElement)
+        renderer.domElement.style.width = '100%'
+        renderer.domElement.style.height = '100%'
+        renderer.domElement.style.display = 'block'
+
+        const camera = new THREE.PerspectiveCamera(35, (W || 1) / (H || 1), 0.1, 1000)
+        camera.position.z = 108
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.3)
+        const directional = new THREE.DirectionalLight(0xffffff, 0.8)
+        directional.position.set(1, 1, 1)
+        scene.add(ambient)
+        scene.add(directional)
+
+        const globe = new GlobeCtor()
+          .globeImageUrl('https://raw.githubusercontent.com/vasturiano/three-globe/master/example/img/earth-blue-marble.jpg')
+
+          .showAtmosphere(false)
+          .polygonsData([])
+
+        // Fit into full 40x40 button
+        try { globe.scale.set(0.33, 0.33, 0.33) } catch { }
+        scene.add(globe)
+        try {
+          const mat = globe.globeMaterial()
+          mat.shininess = 0
+          mat.specular = new THREE.Color(0x000000)
+          if (mat.map) {
+            const maxAniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 0)
+            mat.map.minFilter = THREE.LinearMipmapLinearFilter
+            mat.map.magFilter = THREE.LinearFilter
+            mat.map.generateMipmaps = true
+            mat.map.anisotropy = maxAniso
+            mat.map.needsUpdate = true
+          }
+        } catch { }
+        setTimeout(() => {
+          try {
+            const mat = globe.globeMaterial()
+            if (mat && mat.map) {
+              const maxAniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 0)
+              mat.map.minFilter = THREE.LinearMipmapLinearFilter
+              mat.map.magFilter = THREE.LinearFilter
+              mat.map.generateMipmaps = true
+              mat.map.anisotropy = maxAniso
+              mat.map.needsUpdate = true
+            }
+          } catch { }
+        }, 400)
+        try { renderer.outputColorSpace = THREE.SRGBColorSpace } catch { }
+
+        // Restore white country outlines (no fill/side) for readability
+        (async () => {
+          const urls = [
+            'https://unpkg.com/three-globe@2.30.1/example/datasets/ne_110m_admin_0_countries.geojson',
+            'https://raw.githubusercontent.com/vasturiano/three-globe/master/example/datasets/ne_110m_admin_0_countries.geojson',
+            'https://cdn.jsdelivr.net/gh/vasturiano/three-globe@master/example/datasets/ne_110m_admin_0_countries.geojson'
+          ]
+          for (const url of urls) {
+            try {
+              const res = await fetch(url, { mode: 'cors' })
+              if (!res.ok) continue
+              const data = await res.json()
+              globe
+                .polygonsData(data.features)
+                .polygonCapColor(() => 'rgba(255,255,255,0)')
+                .polygonSideColor(() => 'rgba(255,255,255,0)')
+                .polygonStrokeColor(() => 'rgba(255,255,255,1)')
+                .polygonAltitude(() => 0.008)
+                .polygonsTransitionDuration(0)
+              break
+            } catch (e) { /* try next */ }
+          }
+        })()
+
+        function onResize() {
+          const w = container.clientWidth || 40
+          const h = container.clientHeight || 40
+          renderer.setSize(w, h, false)
+          camera.aspect = (w || 1) / (h || 1)
+          camera.updateProjectionMatrix()
+        }
+        window.addEventListener('resize', onResize)
+
+        function animate() {
+          requestAnimationFrame(animate)
+          try { globe.rotation.y += 0.003 } catch { }
+          renderer.render(scene, camera)
+        }
+        animate()
+      } catch (err) { console.warn('initMiniGlobe failed', err) }
+    }
+
+    // State
+    const state = {
+      products: [],
+      filtered: [],
+      currentFilter: 'all',
+      searchQuery: '',
+      priceMin: 0,
+      priceMax: 50000,
+      priceUpper: 50000,
+      currentSort: 'newest',
+      selectedSizes: []
+    }
+
+    // Минимальный зазор между ползунками (₽) — по просьбе убираем, ставим 0
+    const PRICE_GAP = 0
+
+    // Categories state and helpers (loaded dynamically)
+    const categories = {
+      list: [], // { id, name, slug }
+      mapById: new Map(),
+    }
+    function setCategories(list) {
+      categories.list = Array.isArray(list) ? list : []
+      categories.mapById = new Map(categories.list.map(c => [Number(c.id), c]))
+      // Populate select
+      const sel = document.getElementById('categorySelect')
+      if (sel) {
+        const current = sel.value
+        sel.innerHTML = ''
+        const optAll = document.createElement('option')
+        optAll.value = 'all'
+        optAll.textContent = 'Все'
+        sel.appendChild(optAll)
+        categories.list.forEach(c => {
+          const opt = document.createElement('option')
+          opt.value = String(c.id)
+          opt.textContent = c.name || `Категория ${c.id}`
+          sel.appendChild(opt)
+        })
+        // Restore selection if possible
+        if (current && [...sel.options].some(o => o.value === current)) sel.value = current
+      }
+    }
+
+    // Load products from API
+    async function loadProducts() {
+      try {
+        console.log('Loading products...')
+        const headers = await getAuthHeaders()
+        const response = await fetch('/api/products', { headers })
+        console.log('Response status:', response.status)
+        const data = await response.json()
+        console.log('Products data:', data)
+        if (!response.ok) throw new Error(data?.error || 'failed')
+
+        state.products = data.filter(p => p.status === 'active') // Only show active products
+        // Вычисляем верхнюю границу цены по данным
+        const maxPriceRub = state.products.length
+          ? Math.max(...state.products.map(p => (p.price_cents || 0) / 100))
+          : 50000
+        state.priceUpper = Math.max(0, Math.floor(maxPriceRub))
+
+        // Применяем верхнюю границу к UI элементам
+        const priceMin = document.getElementById('priceMin')
+        const priceMax = document.getElementById('priceMax')
+        const priceMinInput = document.getElementById('priceMinInput')
+        const priceMaxInput = document.getElementById('priceMaxInput')
+
+          ;[priceMin, priceMax].forEach(el => { if (el) el.max = String(state.priceUpper) })
+          ;[priceMinInput, priceMaxInput].forEach(el => { if (el) el.max = String(state.priceUpper) })
+
+        // Устанавливаем значения по умолчанию: 0 .. priceUpper
+        state.priceMin = 0
+        state.priceMax = state.priceUpper
+        if (priceMin) priceMin.value = String(state.priceMin)
+        if (priceMax) priceMax.value = String(state.priceMax)
+        if (priceMinInput) priceMinInput.value = String(state.priceMin)
+        if (priceMaxInput) priceMaxInput.value = String(state.priceMax)
+
+        // Оставляем в селекте только реально используемые категории
+        try {
+          const usedIds = Array.from(new Set(state.products.map(p => Number(p.category_id)).filter(Boolean)))
+          if (categories.list.length) {
+            const filteredCats = categories.list.filter(c => usedIds.includes(Number(c.id)))
+            setCategories(filteredCats)
+          }
+        } catch (e) { console.warn('Category filtering failed', e) }
+
+        // Build sizes filter chips from available products
+        buildSizeFilterChips()
+
+        applyFilters()
+      } catch (e) {
+        console.error('loadProducts failed', e)
+        document.getElementById('productsGrid').innerHTML =
+          '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Ошибка загрузки товаров</div>'
+      }
+    }
+
+    // Load categories from public API
+    async function loadCategories() {
+      try {
+        const res = await fetch('/public/categories')
+        if (!res.ok) throw new Error('failed categories')
+        const cats = await res.json()
+        console.log('Categories:', cats)
+        setCategories(cats)
+      } catch (err) {
+        console.warn('Failed to load categories', err)
+        setCategories([])
+      }
+    }
+
+    // Apply search, category, price filters and sorting
+    function applyFilters() {
+      const query = state.searchQuery.toLowerCase()
+      const filter = state.currentFilter
+
+      state.filtered = state.products.filter(p => {
+        const matchesSearch = !query ||
+          (p.title || '').toLowerCase().includes(query) ||
+          (p.brand_title || '').toLowerCase().includes(query) ||
+          (p.description || '').toLowerCase().includes(query)
+
+        const matchesFilter = filter === 'all' || Number(p.category_id) === Number(filter)
+
+        const price = p.price_cents / 100
+        const matchesPrice = price >= state.priceMin && price <= state.priceMax
+
+        // Sizes filter: if any size selected, product must have at least one of them
+        const sel = state.selectedSizes
+        const sizesArr = Array.isArray(p.sizes) ? p.sizes : []
+        const matchesSizes = !sel.length || sel.some(sz => sizesArr.includes(sz))
+
+        return matchesSearch && matchesFilter && matchesPrice && matchesSizes
+      })
+
+      // Apply sorting
+      applySorting()
+
+      renderProducts()
+    }
+
+    // Apply sorting to filtered products
+    function applySorting() {
+      const sort = state.currentSort
+      state.filtered.sort((a, b) => {
+        switch (sort) {
+          case 'price-asc':
+            return (a.price_cents || 0) - (b.price_cents || 0)
+          case 'price-desc':
+            return (b.price_cents || 0) - (a.price_cents || 0)
+          case 'newest':
+          default:
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        }
+      })
+    }
+
+    // Build sizes chips based on current products
+    function buildSizeFilterChips() {
+      const host = document.getElementById('sizesButtons')
+      if (!host) return
+      // Collect unique sizes from products
+      const set = new Set()
+      state.products.forEach(p => {
+        const arr = Array.isArray(p.sizes) ? p.sizes : []
+        arr.filter(Boolean).forEach(s => set.add(String(s)))
+      })
+      const sizes = Array.from(set)
+        .sort((a, b) => {
+          const na = Number(a), nb = Number(b)
+          const an = Number.isFinite(na), bn = Number.isFinite(nb)
+          if (an && bn) return na - nb
+          if (an) return -1
+          if (bn) return 1
+          return a.localeCompare(b, 'ru')
+        })
+      host.innerHTML = sizes.map(sz => `
+        <div class="sort-btn ${state.selectedSizes.includes(sz) ? 'active' : ''}" data-size="${sz}">${sz}</div>
+      `).join('')
+
+      // Bind clicks
+      host.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sz = btn.dataset.size
+          const idx = state.selectedSizes.indexOf(sz)
+          if (idx >= 0) state.selectedSizes.splice(idx, 1); else state.selectedSizes.push(sz)
+          btn.classList.toggle('active')
+          applyFilters()
+        })
+      })
+    }
+
+    // Render products grid
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid')
+      if (!grid) return
+
+      grid.innerHTML = ''
+
+      if (!state.filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Товары не найдены</div>'
+        return
+      }
+
+      const tgPlatform = window?.Telegram?.WebApp?.platform || ''
+      const showAnimatedInIndex = /android|ios/i.test(tgPlatform)
+
+      function normalizeUploadUrl(u) {
+        try {
+          if (!u) return ''
+          const s = String(u)
+          if (s.startsWith('/uploads/')) return s
+          const parsed = new URL(s, window.location.origin)
+          return parsed.pathname.startsWith('/uploads/') ? parsed.pathname : s
+        } catch { return u || '' }
+      }
+
+      state.filtered.forEach(p => {
+        const images = Array.isArray(p.images) ? p.images : []
+        const card = document.createElement('div')
+        card.className = 'product-card'
+
+        // Create gallery HTML
+        let imageHTML = ''
+        if (images.length > 0) {
+          imageHTML = `
+            <div class="photo-gallery" data-product-id="${p.id}">
+              <div class="gallery-track" data-current="0">
+                ${images.map((src, idx) => {
+            const srcN = normalizeUploadUrl(src)
+            const lower = String(srcN).toLowerCase()
+            const isVideo = /\.(mp4|webm|ogg)$/.test(lower)
+            if (isVideo && showAnimatedInIndex) {
+              const poster = srcN.replace(/\.(mp4|webm|ogg)$/i, '-poster.jpg')
+              return `
+                      <div class="gallery-slide">
+                        <video src="${srcN}" poster="${poster}" preload="metadata" playsinline autoplay loop muted controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+                      </div>
+                    `
+            } else {
+              const displaySrc = isVideo ? srcN.replace(/\.(mp4|webm|ogg)$/i, '-poster.jpg') : srcN
+              const lazyAttr = idx > 0 ? 'loading="lazy"' : ''
+              const srcAttr = idx === 0 ? `src="${displaySrc}"` : `data-src="${displaySrc}"`
+              return `
+                      <div class="gallery-slide">
+                        <img ${srcAttr} alt="${p.title}" ${lazyAttr}>
+                      </div>
+                    `
+            }
+          }).join('')}
+              </div>
+              ${images.length > 1 ? `
+                <button class="gallery-nav prev" data-dir="prev">
+                  <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button class="gallery-nav next" data-dir="next">
+                  <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <div class="gallery-dots">
+                  ${images.map((_, idx) => `<div class="gallery-dot ${idx === 0 ? 'active' : ''}" data-slide="${idx}"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `
+        } else {
+          imageHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--color-muted);font-size:12px">нет фото</div>'
+        }
+
+        card.innerHTML = `
+          <div class="product-image">
+            ${imageHTML}
+          </div>
+          <div class="product-info">
+            <div class="product-title">${p.title}</div>
+            <div class="product-brand">${p.brand_title || ''}</div>
+            <div class="product-price">${(p.price_cents / 100).toLocaleString('ru-RU')} ₽</div>
+          </div>
+        `
+
+        // Переход на страницу товара
+        card.addEventListener('click', () => {
+          window.navigateTo(`./product.html?id=${p.id}`)
+        })
+
+        grid.appendChild(card)
+      })
+
+      // Bind gallery navigation
+      bindGalleryEvents()
+    }
+
+    // Bind gallery navigation events
+    function bindGalleryEvents() {
+      const grid = document.getElementById('productsGrid')
+
+      // Navigation buttons
+      grid.querySelectorAll('.gallery-nav').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const slides = gallery.querySelectorAll('.gallery-slide')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const direction = e.currentTarget.dataset.dir
+
+          let current = parseInt(track.dataset.current)
+          if (direction === 'next') {
+            current = (current + 1) % slides.length
+          } else {
+            current = (current - 1 + slides.length) % slides.length
+          }
+          const newIndex = current
+          track.dataset.current = current
+          track.style.transform = `translateX(-${newIndex * 100}%)`
+          track.dataset.current = newIndex
+
+          // Lazy load image for current slide
+          const currentSlide = slides[newIndex]
+          const img = currentSlide.querySelector('img[data-src]')
+          if (img && img.dataset.src) {
+            img.src = img.dataset.src
+            img.removeAttribute('data-src')
+          }
+
+          dots.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === newIndex)
+          })
+        })
+      })
+
+      // Dots
+      grid.querySelectorAll('.gallery-dot').forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const slides = gallery.querySelectorAll('.gallery-slide')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const targetSlide = parseInt(e.currentTarget.dataset.slide)
+
+          track.dataset.current = targetSlide
+          track.style.transform = `translateX(-${targetSlide * 100}%)`
+
+          // Lazy load current and neighbor
+          const loadIdx = (idx) => {
+            if (idx < 0 || idx >= slides.length) return
+            const img = slides[idx].querySelector('img[data-src]')
+            if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src') }
+          }
+          loadIdx(targetSlide)
+          loadIdx(targetSlide + 1)
+
+          dots.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === targetSlide)
+          })
+        })
+      })
+
+      // Touch/swipe support
+      grid.querySelectorAll('.photo-gallery').forEach(gallery => {
+        let startX = 0
+        let isDragging = false
+
+        gallery.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX
+          isDragging = true
+        }, { passive: true })
+
+        gallery.addEventListener('touchend', (e) => {
+          if (!isDragging) return
+          isDragging = false
+
+          const endX = e.changedTouches[0].clientX
+          const diff = startX - endX
+          const threshold = 50
+
+          if (Math.abs(diff) > threshold) {
+            const track = gallery.querySelector('.gallery-track')
+            const slides = gallery.querySelectorAll('.gallery-slide')
+            const dots = gallery.querySelectorAll('.gallery-dot')
+
+            let current = parseInt(track.dataset.current)
+            if (diff > 0 && current < slides.length - 1) {
+              current++
+            } else if (diff < 0 && current > 0) {
+              current--
+            }
+
+            track.dataset.current = current
+            track.style.transform = `translateX(-${current * 100}%)`
+
+            // Lazy load current and neighbor
+            const loadIdx = (idx) => {
+              if (idx < 0 || idx >= slides.length) return
+              const img = slides[idx].querySelector('img[data-src]')
+              if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src') }
+            }
+            loadIdx(current)
+            loadIdx(current + 1)
+
+            dots.forEach((dot, idx) => {
+              dot.classList.toggle('active', idx === current)
+            })
+          }
+        }, { passive: true })
+      })
+    }
+
+    // Search input: live filter only (outline removed)
+    const searchInput = document.getElementById('searchInput')
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value
+        applyFilters()
+      })
+    }
+
+    // Filters toggle
+    const filtersToggle = document.getElementById('filtersToggle')
+    const filtersPanel = document.getElementById('filtersPanel')
+
+    filtersToggle.addEventListener('click', () => {
+      const isVisible = filtersPanel.style.display !== 'none'
+      filtersPanel.style.display = isVisible ? 'none' : 'block'
+      filtersToggle.classList.toggle('active', !isVisible)
+    })
+
+    // Category filter (select)
+    const categorySelect = document.getElementById('categorySelect')
+    if (categorySelect) {
+      categorySelect.addEventListener('change', (e) => {
+        const v = e.target.value || 'all'
+        state.currentFilter = v
+        applyFilters()
+      })
+    }
+
+    // Price range sliders
+    const priceMin = document.getElementById('priceMin')
+    const priceMax = document.getElementById('priceMax')
+    const priceMinInput = document.getElementById('priceMinInput')
+    const priceMaxInput = document.getElementById('priceMaxInput')
+
+    function syncPriceState() {
+      const minVal = parseInt(priceMin.value)
+      const maxVal = parseInt(priceMax.value)
+      state.priceMin = minVal
+      state.priceMax = maxVal
+      priceMinInput.value = state.priceMin
+      priceMaxInput.value = state.priceMax
+      applyFilters()
+    }
+
+    // Не даём ползункам пересекаться и держим минимальный зазор
+    priceMin.addEventListener('input', () => {
+      let minVal = parseInt(priceMin.value)
+      const maxVal = parseInt(priceMax.value)
+      if (maxVal - minVal < PRICE_GAP) {
+        minVal = Math.max(0, maxVal - PRICE_GAP)
+        priceMin.value = minVal
+      }
+      syncPriceState()
+    })
+    priceMax.addEventListener('input', () => {
+      const minVal = parseInt(priceMin.value)
+      let maxVal = parseInt(priceMax.value)
+      if (maxVal - minVal < PRICE_GAP) {
+        maxVal = Math.min(state.priceUpper, minVal + PRICE_GAP)
+        priceMax.value = maxVal
+      }
+      syncPriceState()
+    })
+
+    // Bring active slider to front
+    priceMin.addEventListener('mousedown', () => {
+      priceMin.style.zIndex = '3'
+      priceMax.style.zIndex = '1'
+    })
+    priceMax.addEventListener('mousedown', () => {
+      priceMax.style.zIndex = '3'
+      priceMin.style.zIndex = '1'
+    })
+    // Touch support for z-index swap
+    priceMin.addEventListener('touchstart', () => {
+      priceMin.style.zIndex = '3'
+      priceMax.style.zIndex = '1'
+    }, { passive: true })
+    priceMax.addEventListener('touchstart', () => {
+      priceMax.style.zIndex = '3'
+      priceMin.style.zIndex = '1'
+    }, { passive: true })
+
+    priceMinInput.addEventListener('change', (e) => {
+      let val = parseInt(e.target.value) || 0
+      val = Math.max(0, val)
+      // enforce gap
+      const maxAllowed = parseInt(priceMax.value) - PRICE_GAP
+      if (val > maxAllowed) val = Math.max(0, maxAllowed)
+      priceMin.value = val
+      syncPriceState()
+    })
+
+    priceMaxInput.addEventListener('change', (e) => {
+      let val = parseInt(e.target.value) || 50000
+      val = Math.min(state.priceUpper, val)
+      // enforce gap
+      const minAllowed = parseInt(priceMin.value) + PRICE_GAP
+      if (val < minAllowed) val = Math.min(state.priceUpper, minAllowed)
+      priceMax.value = val
+      syncPriceState()
+    })
+
+    // Sort buttons
+    document.querySelectorAll('.sort-btn[data-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+        state.currentSort = btn.dataset.sort
+        applyFilters()
+      })
+    })
+
+    // Removed color filter logic
+
+    // Clear filters
+    const clearFiltersBtn = document.getElementById('clearFilters')
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        // Reset category
+        if (categorySelect) categorySelect.value = 'all'
+        state.currentFilter = 'all'
+
+        // Reset sort
+        document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active'))
+        const newestBtn = document.querySelector('.sort-btn[data-sort="newest"]')
+        if (newestBtn) newestBtn.classList.add('active')
+        state.currentSort = 'newest'
+
+        // Reset search and price
+        state.searchQuery = ''
+        state.priceMin = 0
+        state.priceMax = state.priceUpper
+        if (searchInput) searchInput.value = ''
+        const priceMin = document.getElementById('priceMin')
+        const priceMax = document.getElementById('priceMax')
+        const priceMinInput = document.getElementById('priceMinInput')
+        const priceMaxInput = document.getElementById('priceMaxInput')
+        if (priceMin) priceMin.value = String(state.priceMin)
+        if (priceMax) priceMax.value = String(state.priceMax)
+        if (priceMinInput) priceMinInput.value = String(state.priceMin)
+        if (priceMaxInput) priceMaxInput.value = String(state.priceMax)
+
+        // Reset sizes chips
+        state.selectedSizes = []
+        const sizesHost = document.getElementById('sizesButtons')
+        if (sizesHost) sizesHost.querySelectorAll('.sort-btn.active').forEach(b => b.classList.remove('active'))
+
+        applyFilters()
+      })
+    }
+
+    // Cart functions - используем глобальные функции из storage.js
+    async function updateCartBadge() {
+      const cart = await getCart()
+      const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+      const badge = document.getElementById('cartBadgeNav')
+      if (badge) {
+        if (totalItems > 0) {
+          badge.textContent = totalItems
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      }
+    }
+
+    // Header menu setup function
+    function setupHeaderMenu() {
+      if (window.__headerMenuInit) {
+        console.log('🔧 Menu already initialized - skipping')
+        return
+      }
+      window.__headerMenuInit = true
+      console.log('🔧 Starting menu setup...')
+      const menuBtn = document.getElementById('menuBtn')
+      const menu = document.getElementById('headerMenu')
+      const overlay = document.getElementById('menuOverlay')
+      const menuContainer = document.querySelector('.header-menu-container')
+
+      console.log('🔧 Menu elements:', {
+        menuBtn: !!menuBtn,
+        menu: !!menu,
+        overlay: !!overlay,
+        menuContainer: !!menuContainer
+      })
+
+      // Render dropdown in a fixed portal to avoid being under footer
+      let portal = null
+      let boundReposition = null
+      function positionMenu() {
+        try {
+          const pill = document.querySelector('.header > .row')
+          const rect = (pill ? pill.getBoundingClientRect() : menuBtn.getBoundingClientRect())
+          const margin = 8
+          const gap = 8
+          let width = Math.round(rect.width)
+          width = Math.min(width, window.innerWidth - margin * 2)
+          const top = Math.round(rect.bottom + gap)
+          let left = Math.round(rect.left)
+          left = Math.min(Math.max(margin, left), window.innerWidth - margin - width)
+          Object.assign(menu.style, {
+            position: 'fixed',
+            top: top + 'px',
+            left: left + 'px',
+            right: 'auto',
+            width: width + 'px',
+            minWidth: width + 'px'
+          })
+        } catch { }
+      }
+
+      const openMenu = () => {
+        if (!(menu && overlay)) return
+        // create portal container if needed
+        if (!portal) {
+          portal = document.getElementById('menu-portal') || document.createElement('div')
+          portal.id = 'menu-portal'
+          portal.style.position = 'fixed'
+          portal.style.inset = '0'
+          portal.style.zIndex = 999998
+          portal.style.pointerEvents = 'none'
+          document.body.appendChild(portal)
+        }
+        // move menu into portal
+        try { portal.appendChild(menu) } catch { }
+        menu.style.display = 'block'
+        menu.style.pointerEvents = 'auto'
+        menu.classList.add('open')
+        overlay.classList.add('open')
+        positionMenu()
+        // bind reposition on scroll/resize
+        boundReposition = () => positionMenu()
+        window.addEventListener('resize', boundReposition, { passive: true })
+        window.addEventListener('scroll', boundReposition, { passive: true })
+        addClickHandler()
+        console.log('🔧 Menu opened in portal')
+      }
+
+      const closeMenu = () => {
+        if (!(menu && overlay)) return
+        menu.classList.remove('open')
+        overlay.classList.remove('open')
+        menu.style.display = 'none'
+        // unbind
+        try {
+          if (boundReposition) {
+            window.removeEventListener('resize', boundReposition)
+            window.removeEventListener('scroll', boundReposition)
+            boundReposition = null
+          }
+        } catch { }
+        // move back into header container
+        try { if (menuContainer) menuContainer.appendChild(menu) } catch { }
+        console.log('🔧 Menu closed')
+      }
+
+      if (menuBtn && menu && overlay) {
+        console.log('🔧 Adding menu listeners...')
+        console.log('🔧 Menu HTML:', menu.innerHTML)
+
+        // Menu button click
+        menuBtn.onclick = function (e) {
+          console.log('🔧 Menu button clicked!')
+          e.preventDefault()
+          e.stopPropagation()
+
+          const isOpen = menu.classList.contains('open')
+          if (isOpen) {
+            closeMenu()
+          } else {
+            openMenu()
+          }
+        }
+
+        // Overlay is non-interactive (pointer-events:none). No click handler needed.
+
+        // Click outside to close
+        let clickHandler = null
+        const addClickHandler = () => {
+          if (clickHandler) return
+          clickHandler = (e) => {
+            if (!menu.classList.contains('open')) return
+            if (!menu.contains(e.target) && e.target !== menuBtn) {
+              closeMenu()
+              document.removeEventListener('click', clickHandler)
+              clickHandler = null
+            }
+          }
+          setTimeout(() => document.addEventListener('click', clickHandler), 100)
+        }
+
+        // ESC to close
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeMenu()
+          }
+        })
+
+        // Menu item clicks
+        const menuItems = menu.querySelectorAll('.menu-item')
+        console.log('🔧 Found menu items:', menuItems.length, Array.from(menuItems).map(item => ({
+          href: item.getAttribute('href'),
+          action: item.getAttribute('data-action'),
+          text: item.textContent.trim()
+        })))
+
+        menuItems.forEach((a, index) => {
+          console.log(`🔧 Adding listener to menu item ${index}:`, a.getAttribute('data-action'))
+
+          a.addEventListener('click', async (e) => {
+            e.preventDefault()
+            e.stopPropagation() // Prevent overlay from catching this click
+            const action = a.getAttribute('data-action')
+            const href = a.getAttribute('href')
+
+            console.log('Menu item clicked:', action, href)
+
+            // Special handling for support - redirect to support page
+            if (action === 'nav-support') {
+              console.log('Support button clicked!')
+              closeMenu()
+              window.navigateTo('./support.html')
+              return
+            }
+
+            // Regular navigation for other items
+            closeMenu()
+            setTimeout(() => {
+              if (href) {
+                window.location.href = href
+              }
+            }, 100)
+          })
+        })
+
+      } else {
+        console.log('🔧 ERROR: Missing menu elements!')
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      await updateCartBadge()
+      await loadCategories()
+      await loadProducts()
+
+      // Notifications drawer
+      setupNotificationsDrawer()
+
+      // Header dropdown menu
+      setupHeaderMenu()
+
+      // Globe button action
+      const globeBtn = document.getElementById('globeBtn')
+      if (globeBtn) {
+        globeBtn.addEventListener('click', () => {
+          window.navigateTo('./brands.html')
+        })
+      }
+      // Initialize mini globe renderer
+      try { initMiniGlobe() } catch { }
+
+      // Notification badge будет показан только при наличии реальных уведомлений
+      // const notificationBadge = document.getElementById('notificationBadge')
+      // if (notificationBadge) {
+      //   notificationBadge.style.display = 'grid'
+      // }
+
+      // Обработка deep linking из Telegram
+      checkDeepLink()
+    })
+
+    async function checkDeepLink() {
+      try {
+        // Проверяем startapp параметр из Telegram WebApp
+        if (window.Telegram?.WebApp?.initDataUnsafe?.start_param) {
+          const startParam = window.Telegram.WebApp.initDataUnsafe.start_param
+          console.log('Start param from Telegram:', startParam)
+
+          // Если параметр начинается с "product_", переходим на страницу товара
+          if (startParam.startsWith('product_')) {
+            const productId = startParam.replace('product_', '')
+            if (productId && !isNaN(productId)) {
+              // Защита от зацикливания: обрабатываем только один раз за сессию
+              const key = 'tg_start_param_consumed'
+              const prev = sessionStorage.getItem(key)
+              if (prev === startParam) return
+              sessionStorage.setItem(key, startParam)
+              console.log('Redirecting to product:', productId)
+              window.navigateTo(`./product.html?id=${productId}`)
+              return
+            }
+          }
+
+          // Если параметр начинается с "brand_", переходим на страницу бренда
+          if (startParam.startsWith('brand_')) {
+            const brandId = startParam.replace('brand_', '')
+            if (brandId && !isNaN(brandId)) {
+              const key = 'tg_start_param_consumed'
+              const prev = sessionStorage.getItem(key)
+              if (prev === startParam) return
+              sessionStorage.setItem(key, startParam)
+              console.log('Redirecting to brand:', brandId)
+              window.navigateTo(`./brand.html?id=${brandId}`)
+              return
+            }
+          }
+
+          // Если параметр начинается с "bref_", это реферальная ссылка бренда
+          if (startParam.startsWith('bref_')) {
+            const refCode = startParam.replace('bref_', '')
+            if (refCode) {
+              const key = 'tg_start_param_consumed'
+              const prev = sessionStorage.getItem(key)
+              if (prev === startParam) return
+              sessionStorage.setItem(key, startParam)
+              console.log('Processing brand referral:', refCode)
+              // Логируем клик и получаем brand_id
+              fetch('/api/referral/click', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
+                body: JSON.stringify({ ref_code: refCode })
+              }).then(res => res.json()).then(data => {
+                if (data?.product_id) {
+                  console.log('Redirecting to product from referral:', data.product_id)
+                  window.navigateTo(`./product.html?id=${data.product_id}&ref=${refCode}`)
+                } else if (data?.brand_id) {
+                  console.log('Redirecting to brand from referral:', data.brand_id)
+                  window.navigateTo(`./brand.html?id=${data.brand_id}&ref=${refCode}`)
+                }
+              }).catch(err => {
+                console.error('Failed to log referral click:', err)
+              })
+              return
+            }
+          }
+        }
+
+        // Fallback: проверяем URL параметры
+        const urlParams = new URLSearchParams(window.location.search)
+        const startapp = urlParams.get('startapp')
+        if (startapp && startapp.startsWith('product_')) {
+          const productId = startapp.replace('product_', '')
+          if (productId && !isNaN(productId)) {
+            // Удалим параметр из адресной строки, чтобы back не зацикливался
+            const cleanUrl = window.location.pathname
+            try { history.replaceState({}, '', cleanUrl) } catch { }
+            console.log('Redirecting to product from URL:', productId)
+            window.navigateTo(`./product.html?id=${productId}`)
+          }
+        } else if (startapp && startapp.startsWith('brand_')) {
+          const brandId = startapp.replace('brand_', '')
+          if (brandId && !isNaN(brandId)) {
+            const cleanUrl = window.location.pathname
+            try { history.replaceState({}, '', cleanUrl) } catch { }
+            console.log('Redirecting to brand from URL:', brandId)
+            window.navigateTo(`./brand.html?id=${brandId}`)
+          }
+        } else if (startapp && startapp.startsWith('bref_')) {
+          const refCode = startapp.replace('bref_', '')
+          if (refCode) {
+            const cleanUrl = window.location.pathname
+            try { history.replaceState({}, '', cleanUrl) } catch { }
+            console.log('Processing brand referral from URL:', refCode)
+            fetch('/api/referral/click', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
+              body: JSON.stringify({ ref_code: refCode })
+            }).then(res => res.json()).then(data => {
+              if (data?.product_id) {
+                console.log('Redirecting to product from referral:', data.product_id)
+                window.navigateTo(`./product.html?id=${data.product_id}&ref=${refCode}`)
+              } else if (data?.brand_id) {
+                console.log('Redirecting to brand from referral:', data.brand_id)
+                window.navigateTo(`./brand.html?id=${data.brand_id}&ref=${refCode}`)
+              }
+            }).catch(err => {
+              console.error('Failed to log referral click:', err)
+            })
+          }
+        }
+      } catch (err) {
+        console.error('Error processing deep link:', err)
+      }
+    }
+
+    function setupNotificationsDrawer() {
+      const notificationsBtn = document.getElementById('notificationsBtn')
+      const overlay = document.getElementById('notificationsOverlay')
+      const drawer = document.getElementById('notificationsDrawer')
+      const handle = document.getElementById('drawerHandle')
+
+      console.log('Setting up notifications drawer:', {
+        notificationsBtn: !!notificationsBtn,
+        overlay: !!overlay,
+        drawer: !!drawer,
+        handle: !!handle
+      })
+
+      let startY = 0
+      let currentY = 0
+      let isDragging = false
+
+      // Open drawer
+      function openDrawer() {
+        console.log('🔔 Opening notifications drawer...')
+        overlay.classList.add('show')
+        drawer.classList.add('show')
+        lockBody()
+
+        // Load fresh notifications when drawer opens
+        loadNotifications()
+      }
+
+      // Close drawer
+      function closeDrawer() {
+        overlay.classList.remove('show')
+        drawer.classList.remove('show')
+        unlockBody()
+        drawer.style.transform = ''
+      }
+
+      if (notificationsBtn) {
+        notificationsBtn.addEventListener('click', (e) => {
+          console.log('Notifications button clicked!')
+          e.preventDefault()
+          e.stopPropagation()
+          openDrawer()
+        })
+      } else {
+        console.error('notificationsBtn not found!')
+      }
+      handle.addEventListener('click', closeDrawer)
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeDrawer()
+      })
+
+      // Touch events for swipe UP to close (restricted to handle only)
+      handle.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY
+        isDragging = true
+      }, { passive: true })
+
+      handle.addEventListener('touchmove', (e) => {
+        if (!isDragging) return
+
+        currentY = e.touches[0].clientY
+        const deltaY = currentY - startY
+
+        // Only allow upward movement (negative deltaY)
+        if (deltaY < 0) {
+          drawer.style.transform = `translateY(${deltaY}px)`
+        }
+      }, { passive: true })
+
+      handle.addEventListener('touchend', () => {
+        if (!isDragging) return
+
+        const deltaY = currentY - startY
+
+        // If swiped up more than 50px, close drawer
+        if (deltaY < -50) {
+          closeDrawer()
+        } else {
+          drawer.style.transform = 'translateY(0)'
+        }
+
+        isDragging = false
+      })
+
+      // Mouse events for desktop
+      handle.addEventListener('mousedown', (e) => {
+        startY = e.clientY
+        isDragging = true
+        handle.style.cursor = 'grabbing'
+        e.preventDefault()
+      })
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return
+
+        currentY = e.clientY
+        const deltaY = currentY - startY
+
+        // Only allow upward movement
+        if (deltaY < 0) {
+          drawer.style.transform = `translateY(${deltaY}px)`
+        }
+      })
+
+      document.addEventListener('mouseup', () => {
+        if (!isDragging) return
+
+        const deltaY = currentY - startY
+
+        if (deltaY < -50) {
+          closeDrawer()
+        } else {
+          drawer.style.transform = 'translateY(0)'
+        }
+
+        isDragging = false
+        if (handle) handle.style.cursor = 'pointer'
+      })
+    }
+
+    // Load notifications from API
+    async function loadNotifications() {
+      try {
+        console.log('🔔 Loading notifications...')
+        const headers = await getAuthHeaders()
+        console.log('📡 Using headers:', headers)
+
+        const response = await fetch('/api/notifications', {
+          headers: headers
+        })
+
+        console.log('📥 Response status:', response.status)
+
+        if (!response.ok) {
+          console.warn('❌ Failed to load notifications:', response.status)
+          return
+        }
+
+        const notifications = await response.json()
+        console.log('📋 Received notifications:', notifications)
+        console.log('📊 Notifications count:', notifications.length)
+
+        renderNotifications(notifications)
+        updateNotificationBadge(notifications)
+      } catch (error) {
+        console.error('💥 Error loading notifications:', error)
+      }
+    }
+
+    // Render notifications in drawer
+    function renderNotifications(notifications) {
+      console.log('🎨 Rendering notifications:', notifications)
+
+      const content = document.querySelector('.notifications-content')
+      const subtitle = document.querySelector('.drawer-subtitle')
+
+      console.log('📱 Content element:', !!content)
+      console.log('📝 Subtitle element:', !!subtitle)
+
+      if (!content) {
+        console.error('❌ Notifications content element not found!')
+        return
+      }
+
+      const unreadCount = notifications.filter(n => !n.read).length
+      console.log('📊 Unread count:', unreadCount)
+
+      if (subtitle) {
+        subtitle.textContent = unreadCount > 0 ? `${unreadCount} новых уведомлений` : 'Нет новых уведомлений'
+      }
+
+      if (notifications.length === 0) {
+        console.log('📭 No notifications to display')
+        content.innerHTML = `
+          <div style="text-align:center;padding:2rem;color:rgba(255,255,255,0.6)">
+            <div style="font-size:48px;margin-bottom:16px">🔔</div>
+            <div style="font-size:16px;margin-bottom:8px">Уведомлений пока нет</div>
+            <div style="font-size:13px">Мы уведомим вас о важных событиях</div>
+          </div>
+        `
+        return
+      }
+
+      console.log('✅ Rendering', notifications.length, 'notifications')
+
+      content.innerHTML = notifications.map(notification => {
+        const data = notification.data ? JSON.parse(notification.data) : {}
+        const timeAgo = formatTimeAgo(new Date(notification.created_at))
+
+        // Get icon and color based on notification type
+        let icon = '🔔'
+        let iconColor = 'rgba(255,255,255,0.8)'
+
+        if (notification.type === 'price_change') {
+          if (data.is_increase) {
+            icon = '📈'
+            iconColor = '#ef4444' // red for price increase
+          } else {
+            icon = '📉'
+            iconColor = '#22c55e' // green for price decrease
+          }
+        } else if (notification.type === 'new_drop') {
+          icon = '🆕'
+          iconColor = '#3b82f6' // blue for new drops
+        } else if (notification.type === 'message') {
+          icon = '💬'
+          iconColor = '#8b5cf6' // purple for messages
+        }
+        const deeplink = (data && typeof data.deep_link === 'string' && data.deep_link.length > 0) ? encodeURIComponent(data.deep_link) : ''
+
+        return `
+          <div class="notification-wrapper" data-id="${notification.id}">
+            <div class="notification-delete">Удалить</div>
+            <div class="notification-item ${notification.read ? '' : 'unread'}" ${deeplink ? `data-deeplink="${deeplink}"` : ''}>
+              <div class="notification-dot"></div>
+              <div class="notification-icon" style="color: ${iconColor}">${icon}</div>
+              <div class="notification-content">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-text">${notification.message}</div>
+                ${data.brand_title ? `<div class="notification-brand">${data.brand_title}</div>` : ''}
+                <div class="notification-time">${timeAgo}</div>
+              </div>
+            </div>
+          </div>
+        `
+      }).join('')
+
+      // Add interaction handlers: mark as read, deep_link navigation, swipe-to-delete
+      content.querySelectorAll('.notification-item').forEach(item => {
+        const wrapper = item.closest('.notification-wrapper')
+        // Click to mark read and optionally open deep link
+        let suppressedClick = false
+        item.addEventListener('click', async (e) => {
+          if (e.target.closest('.notification-delete')) return // handled by delete button
+          if (suppressedClick) { // ignore click just after a swipe gesture
+            suppressedClick = false
+            return
+          }
+          // If stuck open (revealed delete), first tap should close instead of navigate
+          if (wrapper?.dataset?.stuck === '1') {
+            item.classList.add('snapback')
+            item.style.transition = 'transform 0.3s cubic-bezier(0.25,1.5,0.5,1)'
+            item.style.transform = 'translateX(0)'
+            wrapper.dataset.stuck = ''
+            setTimeout(() => item.classList.remove('snapback'), 350)
+            return
+          }
+          const id = wrapper?.dataset?.id
+          if (item.classList.contains('unread')) {
+            await markNotificationAsRead(id)
+            item.classList.remove('unread')
+            const unreadCount = content.querySelectorAll('.notification-item.unread').length
+            updateNotificationBadge(null, unreadCount)
+          }
+          const raw = item.dataset.deeplink ? decodeURIComponent(item.dataset.deeplink) : null
+          const link = raw ? resolveDeepLink(raw) : null
+          if (link) {
+            try {
+              const wasConverted = link !== raw  // проверяем, изменилась ли ссылка после resolveDeepLink
+              if (wasConverted) {
+                // Внутренние ссылки (товары, бренды) → сразу открываем внутри миниапки
+                window.location.href = link
+              } else {
+                // Внешние ссылки
+                const isTelegramLink = /^https?:\/\/t\.me\//i.test(link) || /^tg:\/\//i.test(link)
+                if (isTelegramLink && window.Telegram?.WebApp?.openTelegramLink) {
+                  window.Telegram.WebApp.openTelegramLink(link)
+                } else if (window.Telegram?.WebApp?.openLink) {
+                  window.Telegram.WebApp.openLink(link)
+                } else {
+                  window.location.href = link
+                }
+              }
+            } catch { }
+          }
+        })
+
+        // Delete button
+        const delBtn = wrapper.querySelector('.notification-delete')
+        if (delBtn) {
+          delBtn.addEventListener('click', async (e) => {
+            e.stopPropagation()
+            const id = wrapper.dataset.id
+            try {
+              const resp = await fetch(`/api/notifications/${id}`, { method: 'DELETE', headers: await getAuthHeaders() })
+              if (!resp.ok) throw new Error('delete_failed')
+            } catch (err) {
+              console.warn('DELETE endpoint not available or failed. Hiding locally.', err)
+            } finally {
+              animateNotificationRemoval(wrapper, () => updateNotificationBadge(null, content.querySelectorAll('.notification-item.unread').length))
+            }
+          })
+        }
+
+        // Swipe left gesture
+        let startX = 0
+        let currentX = 0
+        let dragging = false
+        let baseOffset = 0 // if stuck, baseOffset = -deleteWidth
+        const deleteWidth = (wrapper.querySelector('.notification-delete')?.offsetWidth || 84)
+        const maxLeft = - deleteWidth
+        const delOverlay = wrapper.querySelector('.notification-delete')
+        item.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX
+          currentX = startX
+          dragging = true
+          item.style.transition = 'none'
+          // If currently stuck, start from revealed position
+          baseOffset = (wrapper?.dataset?.stuck === '1') ? -deleteWidth : 0
+        }, { passive: true })
+        item.addEventListener('touchmove', (e) => {
+          if (!dragging) return
+          const x = e.touches[0].clientX
+          const dx = x - startX
+          if (dx < 0 || baseOffset < 0) {
+            // Allow moving left from either 0 or stuck offset
+            const val = Math.max(maxLeft, baseOffset + dx)
+            item.style.transform = `translateX(${val}px)`
+            // Haptic feedback при достижении 60px
+            if (Math.abs(val) >= 60 && !item.dataset.hapticTriggered) {
+              item.dataset.hapticTriggered = 'true'
+              if (window.Telegram?.WebApp?.HapticFeedback) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('medium')
+              }
+            }
+          }
+        }, { passive: true })
+        item.addEventListener('touchend', async () => {
+          if (!dragging) return
+          dragging = false
+          item.dataset.hapticTriggered = '' // Сброс haptic флага
+          const matrix = new WebKitCSSMatrix(getComputedStyle(item).transform)
+          const translated = matrix.m41 || 0
+          if (translated <= maxLeft + 10) {
+            // Feedback на пороге удаления - небольшой "оверскролл"
+            item.style.transition = 'transform 0.15s ease'
+            item.style.transform = `translateX(${maxLeft - 12}px)`
+            if (window.Telegram?.WebApp?.HapticFeedback) {
+              window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy')
+            }
+            setTimeout(async () => {
+              const id = wrapper.dataset.id
+              try {
+                const resp = await fetch(`/api/notifications/${id}`, { method: 'DELETE', headers: await getAuthHeaders() })
+                if (!resp.ok) throw new Error('delete_failed')
+              } catch (err) {
+                console.warn('DELETE endpoint not available or failed. Hiding locally.', err)
+              } finally {
+                animateNotificationRemoval(wrapper, () => updateNotificationBadge(null, content.querySelectorAll('.notification-item.unread').length))
+              }
+            }, 80)
+            suppressedClick = true
+          } else if (translated <= (maxLeft / 2)) {
+            // Stick open at delete width
+            item.classList.add('snapback')
+            item.style.transition = 'transform 0.28s cubic-bezier(.2,.8,.2,1)'
+            item.style.transform = `translateX(${maxLeft}px)`
+            wrapper.dataset.stuck = '1'
+            setTimeout(() => item.classList.remove('snapback'), 320)
+          } else {
+            // Пружинящий возврат
+            item.classList.add('snapback')
+            item.style.transition = 'transform 0.35s cubic-bezier(0.25,1.5,0.5,1)'
+            item.style.transform = 'translateX(0)'
+            wrapper.dataset.stuck = ''
+            setTimeout(() => item.classList.remove('snapback'), 400)
+          }
+        })
+      })
+    }
+    function animateNotificationRemoval(el, onDone) {
+      try {
+        // Fix current height to allow transition
+        const h = el.getBoundingClientRect().height
+        el.style.height = h + 'px'
+        el.style.willChange = 'height, margin, padding, transform, opacity'
+        // Next frame: start transitions
+        requestAnimationFrame(() => {
+          el.classList.add('removing')
+          // Используем новые стили из CSS
+          el.style.marginBottom = '0px'
+          el.style.paddingTop = '0px'
+          el.style.paddingBottom = '0px'
+          el.style.height = '0px'
+          const done = () => {
+            el.removeEventListener('transitionend', done)
+            el.remove()
+            if (typeof onDone === 'function') onDone()
+          }
+          // Fallback in case transitionend doesn't fire
+          let safety = setTimeout(done, 400)
+          el.addEventListener('transitionend', () => { clearTimeout(safety); done() })
+        })
+      } catch {
+        // Fallback immediate remove
+        el.remove()
+        if (typeof onDone === 'function') onDone()
+      }
+    }
+
+
+
+    // Normalize deep links so that internal targets open inside the miniapp
+    function resolveDeepLink(raw) {
+      try {
+        // If it's a t.me link with startapp=brand_123 or product_456, convert to local page
+        const url = new URL(raw, window.location.origin)
+        const isTMe = /t\.me$/i.test(url.hostname)
+        const startapp = url.searchParams.get('startapp')
+        if (isTMe && startapp) {
+          const mBrand = startapp.match(/^brand_(\d+)$/)
+          if (mBrand) return `./brand.html?id=${mBrand[1]}`
+          const mProd = startapp.match(/^product_(\d+)$/)
+          if (mProd) return `./product.html?id=${mProd[1]}`
+        }
+        return raw
+      } catch {
+        return raw
+      }
+    }
+
+    // Update notification badge
+    function updateNotificationBadge(notifications, unreadCount = null) {
+      const badge = document.getElementById('notificationBadge')
+      if (!badge) return
+
+      const count = unreadCount !== null ? unreadCount :
+        (notifications ? notifications.filter(n => !n.read).length : 0)
+
+      if (count > 0) {
+        badge.textContent = ''
+        badge.style.display = 'block'
+      } else {
+        badge.style.display = 'none'
+      }
+    }
+
+    // Mark notification as read
+    async function markNotificationAsRead(id) {
+      try {
+        await fetch(`/api/notifications/${id}/read`, {
+          method: 'PUT',
+          headers: await getAuthHeaders()
+        })
+      } catch (error) {
+        console.error('Error marking notification as read:', error)
+      }
+    }
+
+
+
+    // Format time ago
+    function formatTimeAgo(date) {
+      const now = new Date()
+      const diff = now - date
+      const minutes = Math.floor(diff / 60000)
+      const hours = Math.floor(diff / 3600000)
+      const days = Math.floor(diff / 86400000)
+
+      if (minutes < 1) return 'только что'
+      if (minutes < 60) return `${minutes} мин назад`
+      if (hours < 24) return `${hours} час${hours === 1 ? '' : hours < 5 ? 'а' : 'ов'} назад`
+      if (days < 7) return `${days} дн${days === 1 ? 'ь' : days < 5 ? 'я' : 'ей'} назад`
+      return date.toLocaleDateString('ru-RU')
+    }
+
+    // Footer haptics now handled centrally in assets/js/footer.js
+
+  </script>
+
+  <script>
+    // Scroll-to-top logic (устойчивый вариант)
+    // Scroll-to-top logic (fixed position)
+    document.addEventListener('DOMContentLoaded', () => {
+      const scrollBtn = document.getElementById('scrollTopBtn');
+      if (!scrollBtn) return;
+
+      const SHOW_AFTER = 125; // Show after 350px of scrolling
+      let isVisible = false;
+
+      // Handle scroll events
+      const checkScroll = () => {
+        const y = window.scrollY ||
+          document.documentElement.scrollTop ||
+          document.body.scrollTop || 0;
+
+        if (y > SHOW_AFTER && !isVisible) {
+          scrollBtn.classList.add('show');
+          isVisible = true;
+        } else if (y <= SHOW_AFTER && isVisible) {
+          scrollBtn.classList.remove('show');
+          isVisible = false;
+        }
+      };
+
+      // Handle click
+      scrollBtn.addEventListener('click', () => {
+        try {
+          // Скрываем кнопку сразу при клике
+          scrollBtn.classList.remove('show');
+          isVisible = false;
+
+          // Вибрация (если поддерживается)
+          window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
+        } catch (e) {
+          console.error('Error:', e);
+        }
+
+        // Прокрутка наверх
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+
+        // Fallback для старых браузеров
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      });
+
+      // Инициализация
+      checkScroll();
+      window.addEventListener('scroll', checkScroll, { passive: true });
+      window.addEventListener('touchmove', checkScroll, { passive: true });
+      window.addEventListener('wheel', checkScroll, { passive: true });
+    });
+
+
+
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Streetwear — Новый товар</title>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=3" />
+  <link rel="stylesheet" href="./assets/css/common.css?v=2" />
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 16px
+    }
+
+    /* Отступ для fullscreen режима Telegram WebApp */
+    .telegram-safe-area { padding-top: env(safe-area-inset-top, 0) }
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      /* Увеличиваем непрозрачность */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      /* Делаем обводку заметнее */
+      margin-left: 0;
+      /* Убираем отрицательный отступ */
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      /* Добавляем тень для лучшей видимости */
+      margin-top: 8px !important; /* ↓ смещаем вниз */
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .main {
+      padding: 1rem
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: 10px;
+      padding: .6rem .75rem
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--color-muted)
+    }
+
+    .chip {
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: .35rem .7rem
+    }
+
+    .muted {
+      color: var(--color-muted)
+    }
+
+    /* Textarea: only vertical resize, wrap long lines */
+    #desc {
+      resize: vertical;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Images grid */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .img-tile {
+      position: relative;
+      aspect-ratio: 1/1;
+      border: 1px dashed var(--color-border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--color-surface);
+      display: grid;
+      place-items: center
+    }
+
+    .img-tile img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .img-del {
+      position: absolute;
+      top: 6px;
+      right: 6px
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        max-width: 420px
+      }
+
+      .main {
+        padding: .75rem
+      }
+
+      .px {
+        padding-left: .75rem;
+        padding-right: .75rem
+      }
+
+      .py {
+        padding-top: .6rem;
+        padding-bottom: .6rem
+      }
+
+      .two {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" href="./brand-dashboard.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card">
+        <div class="grid">
+          <div class="two">
+            <div>
+              <label class="label">Название *</label>
+              <input id="title" class="input" placeholder="Например, Худи Oversize" required />
+            </div>
+            <div>
+              <label class="label">Категория *</label>
+              <select id="category" class="input" required></select>
+            </div>
+          </div>
+          <div class="two">
+            <div>
+              <label class="label">Цена (₽) *</label>
+              <input id="price" class="input" type="number" min="0" step="1" placeholder="3990" required />
+            </div>
+            <div>
+              <label class="label">Статус</label>
+              <select id="status" class="input">
+                <option value="active">Активный</option>
+                <option value="draft">Черновик</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="label">Доставка</label>
+            <select id="delivery" class="input">
+              <option value="cdek">СДЭК</option>
+              <option value="worldwide">По всему миру</option>
+              <option value="ask">Уточнять у продавца</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Размеры</label>
+            <div id="sizesWrap" class="row" style="flex-wrap:wrap; gap:8px"></div>
+          </div>
+          <div>
+            <label class="label">Фотографии</label>
+            <input id="imgInput" type="file" accept="image/*" multiple style="display:none" />
+            <div class="img-grid" id="imgGrid">
+              <button id="addImgTile" type="button" class="img-tile" aria-label="Добавить изображение">+
+              </button>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:4px">До 8 фото. Изображения загружаются сразу.</div>
+          </div>
+          <div>
+            <label class="label">Описание</label>
+            <textarea id="desc" class="input" rows="3" placeholder="Краткое описание товара"></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <a class="chip" href="./brand-dashboard.html">Отмена</a>
+            <button id="saveBtn" class="button">Сохранить товар</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script>
+    const state = { sizes: [], images: [], categories: [] } // images = array of URLs
+
+    // Sizes predefined multi-select
+    const sizesWrap = document.getElementById('sizesWrap')
+    function clothingSizes() { return ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'] }
+    function shoeSizes() { return Array.from({ length: 50 - 32 + 1 }, (_, i) => String(32 + i)) }
+    function isShoesCategoryName(name) {
+      const n = String(name || '').toLowerCase()
+      return /(обув|ботин|крос|кеды|sneak|shoe|boots)/.test(n)
+    }
+    function renderSizeOptions() {
+      sizesWrap.innerHTML = ''
+      const sel = document.getElementById('category')
+      const name = sel?.selectedOptions?.[0]?.textContent || ''
+      const options = isShoesCategoryName(name) ? shoeSizes() : clothingSizes()
+      options.forEach(sz => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'chip'
+        const active = state.sizes.includes(sz)
+        // Active state: white outline only
+        btn.style.background = 'var(--color-bg)'
+        btn.style.color = 'inherit'
+        btn.style.border = active ? '1px solid #ffffff' : '1px solid var(--color-border)'
+        btn.textContent = sz
+        btn.addEventListener('click', () => {
+          const idx = state.sizes.indexOf(sz)
+          if (idx >= 0) state.sizes.splice(idx, 1); else state.sizes.push(sz)
+          renderSizeOptions()
+        })
+        sizesWrap.appendChild(btn)
+      })
+    }
+
+    // Images upload (immediate upload to /upload/image)
+    const imgInput = document.getElementById('imgInput')
+    const imgGrid = document.getElementById('imgGrid')
+    const addImgTile = document.getElementById('addImgTile')
+    addImgTile.addEventListener('click', () => imgInput.click())
+    imgInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || [])
+      for (const f of files) {
+        if (state.images.length >= 8) break
+        try {
+          const form = new FormData()
+          form.append('file', f)
+
+          // For file upload, use regular fetch with auth headers manually
+          const headers = await getAuthHeaders()
+          delete headers['Content-Type'] // Let browser set multipart boundary
+
+          const resp = await fetch('/upload/image', {
+            method: 'POST',
+            headers: headers,
+            body: form
+          })
+          const data = await resp.json()
+          if (resp.ok && data.url) {
+            state.images.push(data.url)
+            renderImages()
+          }
+        } catch (err) { console.error('upload failed', err) }
+      }
+      imgInput.value = ''
+    })
+    function renderImages() {
+      imgGrid.innerHTML = ''
+      state.images.forEach((url, idx) => {
+        const tile = document.createElement('div')
+        tile.className = 'img-tile'
+        const img = document.createElement('img')
+        const lower = String(url).toLowerCase()
+        const isVideo = /\.(mp4|webm|ogg)$/.test(lower)
+        const displaySrc = isVideo ? url.replace(/\.(mp4|webm|ogg)$/i, '-poster.jpg') : url
+        img.src = displaySrc
+        const del = document.createElement('button')
+        del.className = 'chip img-del'
+        del.textContent = '✕'
+        del.addEventListener('click', () => { state.images.splice(idx, 1); renderImages() })
+        tile.append(img, del)
+        imgGrid.appendChild(tile)
+      })
+      if (state.images.length < 8) imgGrid.appendChild(addImgTile)
+    }
+
+    // Load categories
+    async function loadCategories() {
+      const sel = document.getElementById('category')
+      sel.innerHTML = ''
+      // default option
+      const optPlaceholder = document.createElement('option')
+      optPlaceholder.value = ''
+      optPlaceholder.textContent = 'Выберите категорию'
+      sel.appendChild(optPlaceholder)
+      try {
+        const resp = await fetch('/public/categories')
+        const list = await resp.json()
+        state.categories = Array.isArray(list) ? list : []
+        state.categories.forEach(c => {
+          const o = document.createElement('option')
+          o.value = String(c.id)
+          o.textContent = c.name
+          sel.appendChild(o)
+        })
+      } catch (e) { console.warn('categories load failed', e) }
+      // Re-render sizes on category change
+      sel.addEventListener('change', renderSizeOptions)
+    }
+
+    // Save product
+    document.getElementById('saveBtn').addEventListener('click', async (e) => {
+      e.preventDefault()
+      const saveBtn = document.getElementById('saveBtn')
+
+      // Disable button during save
+      saveBtn.disabled = true
+      saveBtn.textContent = 'Сохранение...'
+      const title = document.getElementById('title').value.trim()
+      const categoryVal = document.getElementById('category').value
+      const price = Number(document.getElementById('price').value)
+      const status = document.getElementById('status').value
+      const desc = document.getElementById('desc').value.trim()
+      const delivery = document.getElementById('delivery').value
+
+      console.log('Form values:', { title, categoryVal, price, status, desc, delivery }) // Debug log
+
+      // Helper function to restore button
+      const restoreButton = () => {
+        saveBtn.disabled = false
+        saveBtn.textContent = 'Сохранить товар'
+      }
+
+      if (!title) {
+        alert('Введите название товара')
+        restoreButton()
+        return
+      }
+      if (title.length < 3) {
+        alert('Название должно содержать минимум 3 символа')
+        restoreButton()
+        return
+      }
+      if (!price || price <= 0) {
+        alert('Введите корректную цену')
+        restoreButton()
+        return
+      }
+      if (!categoryVal) {
+        alert('Выберите категорию')
+        restoreButton()
+        return
+      }
+      if (!state.sizes.length) {
+        if (!confirm('Вы не выбрали размеры. Продолжить без размеров?')) {
+          restoreButton()
+          return
+        }
+      }
+
+      const payload = {
+        title,
+        price_cents: Math.round(price * 100),
+        description: desc || null,
+        category_id: Number(categoryVal) || null,
+        images: state.images,
+        sizes: state.sizes,
+        tags: [],
+        status,
+        delivery
+      }
+
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        console.log('Auth headers:', headers) // Debug log
+        console.log('Sending payload:', payload) // Debug log
+        console.log('Payload JSON:', JSON.stringify(payload)) // Debug log
+
+        const resp = await fetch('/api/my/products', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify(payload)
+        })
+        const data = await resp.json()
+        console.log('Server response:', { status: resp.status, data }) // Debug log
+
+        if (!resp.ok || !data.success) {
+          const errorMsg = data?.error || data?.message || 'не удалось сохранить'
+          console.error('Server error:', errorMsg)
+          alert('Ошибка: ' + errorMsg)
+          restoreButton()
+          return
+        }
+        alert('Товар добавлен')
+        window.navigateTo('./brand-dashboard.html')
+      } catch (e) {
+        console.error(e)
+        alert('Ошибка сети')
+        restoreButton()
+      }
+    })
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadCategories();
+      renderSizeOptions();
+      // Hint: focus first input to ensure keyboard opens in Telegram
+      try { document.getElementById('title')?.focus() } catch { }
+    })
+  </script>
+</body>
+
+</html>

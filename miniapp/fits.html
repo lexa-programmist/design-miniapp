@@ -1,0 +1,2077 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Фиты — Streetwear</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728500286&r=4" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      overflow-x: hidden
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    .header {
+      display: none;
+    }
+
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 60px)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .header>.row {
+      gap: .5rem
+    }
+
+    .header-spacer {
+      width: 38px;
+      height: 38px
+    }
+
+    .main {
+      margin-top: 50px;
+      /* Height of the fixed tabs */
+      padding: 16px;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px);
+    }
+
+    /* Fit cards */
+    .fits-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px
+    }
+
+    .fit-card {
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(12px) saturate(1.1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .fit-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .fit-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      display: grid;
+      place-items: center;
+      font-size: 18px
+    }
+
+    .fit-user {
+      flex: 1
+    }
+
+    .fit-username {
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .fit-time {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .fit-image {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .05);
+      margin-bottom: 12px;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, .4);
+      overflow: hidden
+    }
+
+    /* Collage */
+    .fit-collage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      box-sizing: border-box
+    }
+
+    .fit-collage .tile {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .fit-collage .tile img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .fit-collage .tile.more::after {
+      content: attr(data-more);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, .45);
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px
+    }
+
+    /* Products grid inside fit */
+    .fit-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    .fit-product-tile {
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 0;
+      min-width: 0
+    }
+
+    .mini-gallery {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 12px
+    }
+
+    .mini-track {
+      display: flex;
+      height: 100%;
+      transition: transform .25s ease
+    }
+
+    .mini-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .mini-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .mini-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .mini-nav.prev {
+      left: 4px
+    }
+
+    .mini-nav.next {
+      right: 4px
+    }
+
+    .mini-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      z-index: 2
+    }
+
+    .mini-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .5)
+    }
+
+    .mini-dot.active {
+      background: white
+    }
+
+    .fit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px
+    }
+
+    .fit-likes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px
+    }
+
+    .like-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 8px;
+      border-radius: 10px
+    }
+
+    .like-btn.liked {
+      color: #ff6b6b
+    }
+
+    .like-btn:hover {
+      color: #ff6b6b;
+      transform: scale(1.08)
+    }
+
+    .like-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      transition: all .2s ease
+    }
+
+    .like-btn.liked svg {
+      fill: currentColor;
+      stroke: currentColor
+    }
+
+    .fit-description {
+      margin-bottom: 12px;
+      color: rgba(255, 255, 255, .85);
+      line-height: 1.4
+    }
+
+    .fit-user-link.disabled {
+      pointer-events: none;
+      cursor: default
+    }
+
+    /* Filter tabs (like brands.html) */
+    .filter-tabs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: transparent;
+      /* Делаем фон прозрачным */
+      backdrop-filter: none;
+      /* Убираем размытие */
+      -webkit-backdrop-filter: none;
+      /* Для Safari */
+      display: flex;
+      padding: 12px 16px;
+      /* Увеличиваем отступы для лучшего касания */
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      border-bottom: none;
+      /* Убираем нижнюю границу */
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      flex: 1;
+      min-width: 80px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.4);
+      /* Darker background for better visibility */
+      color: rgba(255, 255, 255, 0.95);
+      /* Brighter text */
+      text-align: center;
+      white-space: nowrap;
+      font-size: 14px;
+      border: 1px solid transparent;
+      /* Add transparent border for smooth transition */
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      /* Subtle shadow for depth */
+    }
+
+    .filter-tab:hover {
+      background: rgba(0, 0, 0, 0.5);
+      /* Slightly lighter on hover */
+      transform: translateY(-1px);
+      /* Slight lift effect */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .filter-tab.active {
+      background: rgba(0, 0, 0, 0.6);
+      /* Darker background for active state */
+      color: #fff;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      /* White outline */
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9),
+        /* Inner white outline */
+        0 2px 10px rgba(0, 0, 0, 0.3);
+      /* Deeper shadow when active */
+    }
+
+    .filter-tab.active:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9),
+        0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, .8)
+    }
+
+    .empty-desc {
+      font-size: 14px;
+      line-height: 1.4
+    }
+
+    /* Create Fit (embedded) */
+    .cf-root {
+      padding: 12px
+    }
+
+    .cf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 8px 0 16px
+    }
+
+    .cf-slot {
+      aspect-ratio: 1;
+      border: 2px dashed rgba(255, 255, 255, .3);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .cf-slot:hover {
+      border-color: rgba(255, 255, 255, .5);
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .cf-slot.filled {
+      border: 2px solid rgba(59, 130, 246, .6);
+      background: rgba(59, 130, 246, .1);
+      position: relative;
+      overflow: hidden
+    }
+
+    .cf-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px
+    }
+
+    .cf-slot-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 0, 0, .8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity .2s
+    }
+
+    .cf-slot.filled:hover .cf-slot-remove {
+      opacity: 1
+    }
+
+    .cf-description textarea {
+      width: 100%;
+      min-height: 80px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      padding: 12px;
+      color: rgba(255, 255, 255, .9);
+      resize: vertical
+    }
+
+    .cf-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px
+    }
+
+    .cf-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600
+    }
+
+    .cf-btn-cancel {
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .cf-btn-publish {
+      background: rgba(59, 130, 246, .8);
+      border: 1px solid rgba(59, 130, 246, .3);
+      color: white
+    }
+
+    .cf-btn-publish:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    /* Product selector */
+    .cf-selector {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, .8);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end
+    }
+
+    .cf-selector.show {
+      display: flex
+    }
+
+    .cf-selector-content {
+      width: 100%;
+      max-height: 80vh;
+      background: var(--color-bg);
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      overflow-y: auto
+    }
+
+    .cf-products {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, .12);
+      grid-auto-rows: 1fr
+    }
+
+    .cf-card {
+      background: rgba(0, 0, 0, .25);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      height: 100%
+    }
+
+    .cf-pimg {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, .4);
+      overflow: hidden
+    }
+
+    .cf-pimg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px
+    }
+
+    .cf-add {
+      width: 100%;
+      padding: 10px;
+      background: rgba(59, 130, 246, .85);
+      border: 1px solid rgba(59, 130, 246, .3);
+      border-radius: 10px;
+      color: #fff;
+      margin-top: auto
+    }
+
+    /* Filters UI (copied from index.html) */
+    .filters-section {
+      margin-top: 12px;
+      margin-bottom: 16px
+    }
+
+    .filters-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .filters-toggle:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filter-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.2s ease
+    }
+
+    .filters-toggle.active .filter-icon {
+      transform: rotate(180deg)
+    }
+
+    .filters-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(10px) saturate(1.1);
+      -webkit-backdrop-filter: blur(10px) saturate(1.1);
+      animation: slideDown 0.3s ease
+    }
+
+    .filter-group {
+      margin-bottom: 20px
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0
+    }
+
+    .filter-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .sort-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .1);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .sort-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .sort-btn.active {
+      background: rgba(96, 165, 250, .25);
+      color: rgba(96, 165, 250, .95);
+      border-color: rgba(96, 165, 250, .4)
+    }
+
+    .sort-icon {
+      font-size: 10px;
+      opacity: 0.7
+    }
+
+    .price-range {
+      display: grid;
+      gap: 12px
+    }
+
+    .price-slider-container {
+      position: relative;
+      height: 56px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center
+    }
+
+    .price-slider {
+      position: absolute;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    .price-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-webkit-slider-track {
+      height: 6px;
+      background: transparent;
+      border-radius: 3px
+    }
+
+    .price-slider::-moz-range-track {
+      height: 6px;
+      background: transparent;
+      border: none;
+      border-radius: 3px
+    }
+
+    .price-track {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      width: 100%;
+      z-index: 0
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .price-input {
+      border: none;
+      background: transparent;
+      font: inherit;
+      width: 60px;
+      text-align: right;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    /* separate vertical lanes for sliders to avoid pointer conflicts */
+    #cfPriceMin {
+      top: 28%;
+      z-index: 2
+    }
+
+    #cfPriceMax {
+      top: 72%;
+      z-index: 2
+    }
+
+    /* select/input base */
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      color: rgba(255, 255, 255, .9);
+      font-size: 14px
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: rgba(59, 130, 246, .5);
+      background: rgba(255, 255, 255, .15)
+    }
+
+    .input option {
+      background: rgba(0, 0, 0, .9);
+      color: rgba(255, 255, 255, .9);
+      padding: 8px
+    }
+
+    .input option:hover {
+      background: rgba(59, 130, 246, .3)
+    }
+
+    /* Search input with icon */
+    .cf-search {
+      position: relative
+    }
+
+    .cf-search .cf-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, .65);
+      pointer-events: none
+    }
+
+    .cf-search .cf-search-input {
+      padding-left: 36px
+    }
+
+    /* Base search input (match index.html) */
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      color: rgba(255, 255, 255, .95);
+      font: inherit;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, .4);
+      background: rgba(255, 255, 255, .15)
+    }
+
+    /* Incomplete fit tooltip */
+    .incomplete-tooltip {
+      position: fixed;
+      z-index: 10000;
+      max-width: 280px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .incomplete-tooltip-content {
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="telegram-safe-area">
+
+
+    <main class="main">
+      <div class="container">
+        <!-- Tabs under header -->
+
+        <div class="filter-tabs">
+          <button id="tabNew" class="filter-tab active">Новое</button>
+          <button id="tabCreate" class="filter-tab">Создать</button>
+          <button id="tabLiked" class="filter-tab">Лайки</button>
+          <button id="tabMine" class="filter-tab">Ваши</button>
+        </div>
+      </div>
+      <!-- Fits Grid -->
+      <div id="fitsGrid" class="fits-grid">
+        <!-- Empty state -->
+        <div class="empty-state">
+          <div class="empty-icon">👔</div>
+          <div class="empty-title">Пока нет фитов</div>
+          <div class="empty-desc">Будь первым, кто поделится своим стилем!</div>
+        </div>
+      </div>
+      <!-- Create Fit Panel (embedded, no header) -->
+      <section id="createPanel"
+        style="display:none;margin-top:16px;border:1px solid var(--color-border);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04)">
+        <div class="cf-root">
+          <div style="font-weight:600;margin-bottom:8px;color:rgba(255,255,255,.85)">Выберите товары (до 9 штук)</div>
+          <div class="cf-grid" id="cfGrid">
+            <div class="cf-slot" data-slot="0">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="1">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="2">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="3">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="4">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="5">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="6">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="7">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+            <div class="cf-slot" data-slot="8">
+              <div class="cf-slot-placeholder">+</div>
+            </div>
+          </div>
+          <div class="cf-description">
+            <textarea id="cfDescription" placeholder="Расскажите о своем образе..."></textarea>
+          </div>
+          <div class="cf-actions">
+            <button class="cf-btn-cancel" id="cfCancel">Отмена</button>
+            <button class="cf-btn-publish" id="cfPublish" disabled>Опубликовать</button>
+          </div>
+        </div>
+      </section>
+      <!-- Product selector overlay for create-fit embedded -->
+      <div class="cf-selector" id="cfSelector">
+        <div class="cf-selector-content">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-weight:600">Выберите товар</div>
+            <button id="cfCloseSel" class="filter-tab" style="flex:0;padding:6px 10px">Закрыть</button>
+          </div>
+          <div class="search-container cf-search" style="margin-bottom:12px">
+            <span class="cf-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" style="display:block">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" fill="none" />
+                <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" fill="none" />
+              </svg>
+            </span>
+            <input type="text" id="cfSearch" class="search-input cf-search-input" placeholder="Поиск товаров...">
+          </div>
+          <div class="filters-section">
+            <button class="filters-toggle" id="cfFiltersToggle">
+              <span>Фильтры</span>
+              <svg class="filter-icon" viewBox="0 0 24 24">
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+            </button>
+            <div class="filters-panel" id="cfFiltersPanel" style="display:none">
+              <div class="filter-group">
+                <div class="filter-label">Тип товара</div>
+                <select id="cfCategorySelect" class="input">
+                  <option value="all" selected>Все</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <div class="filter-label">Сортировка</div>
+                <div class="sort-buttons">
+                  <div class="sort-btn active" data-sort="newest"><span>Новые</span><span class="sort-icon">↓</span>
+                  </div>
+                  <div class="sort-btn" data-sort="price-asc"><span>Цена</span><span class="sort-icon">↑</span></div>
+                  <div class="sort-btn" data-sort="price-desc"><span>Цена</span><span class="sort-icon">↓</span></div>
+                </div>
+              </div>
+              <div class="filter-group">
+                <div class="filter-label">Размеры</div>
+                <div class="sort-buttons" id="cfSizesButtons"></div>
+              </div>
+              <div class="filter-group">
+                <div class="filter-label">Цена</div>
+                <div class="price-range">
+                  <div class="price-slider-container">
+                    <div class="price-track"></div>
+                    <input type="range" id="cfPriceMin" class="price-slider" min="0" max="50000" value="0" step="1">
+                    <input type="range" id="cfPriceMax" class="price-slider" min="0" max="50000" value="50000" step="1">
+                  </div>
+                  <div class="price-inputs">
+                    <div class="price-input-group"><label>От</label><input type="number" id="cfPriceMinInput"
+                        class="price-input" value="0" min="0" step="1"></div>
+                    <div class="price-input-group"><label>До</label><input type="number" id="cfPriceMaxInput"
+                        class="price-input" value="50000" min="0" step="1"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="filter-actions">
+                <button class="clear-filters" id="cfClearFilters">Сбросить фильтры</button>
+              </div>
+            </div>
+          </div>
+          <div id="cfProducts" class="cf-products"></div>
+        </div>
+      </div>
+  </div>
+  </main>
+
+  <!-- Removed floating create button in favor of tabs -->
+
+  <!-- Shared footer will be injected here -->
+  <div id="footer-root"></div>
+  </div>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/dates.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    // State for mini galleries
+    const miniIdx = {}
+    function mgKey(fitId, pid) { return `${fitId}:${pid}` }
+    function mgGo(fitId, pid, idx) {
+      const key = mgKey(fitId, pid)
+      miniIdx[key] = idx
+      const track = document.getElementById(`mg-track-${fitId}-${pid}`)
+      const dots = document.getElementById(`mg-dots-${fitId}-${pid}`)
+      if (track) { track.style.transform = `translateX(-${idx * 100}%)` }
+      if (dots) { Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === idx)) }
+    }
+
+    // Load fits created by current user
+    async function loadMyFits() {
+      try {
+        const headers = await getAuthHeaders()
+        // resolve current user id
+        let tg = null
+        try { const meRes = await fetch('/me', { headers }); const me = await meRes.json(); tg = me?.telegram_id || null } catch { }
+        if (!tg) { try { tg = window?.Telegram?.WebApp?.initDataUnsafe?.user?.id || headers['x-mock-tg-id'] || null } catch { } }
+        if (!tg) {
+          document.getElementById('fitsGrid').innerHTML = '<div class="empty-state"><div class="empty-title">Авторизуйтесь, чтобы увидеть свои фиты</div></div>'
+          return
+        }
+        // load all, then filter by owner
+        let apiFits = []
+        try {
+          let resp = await fetch('/public/fits', { headers })
+          if (!resp.ok) resp = await fetch('/api/fits', { headers })
+          if (resp.ok) { const data = await resp.json().catch(() => []); apiFits = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : (Array.isArray(data?.fits) ? data.fits : [])) }
+        } catch { }
+        let localFits = []
+        try { localFits = JSON.parse(localStorage.getItem('fits') || '[]') } catch { }
+        const merged = [...apiFits, ...localFits]
+        const mine = merged.filter(f => String(f.owner_telegram_id || f.telegram_id || (f.user && f.user.telegram_id) || '') === String(tg))
+        renderFits(mine)
+      } catch (e) {
+        console.warn('loadMyFits failed', e)
+        document.getElementById('fitsGrid').innerHTML = '<div class="empty-state"><div class="empty-title">Не удалось загрузить ваши фиты</div></div>'
+      }
+    }
+    function mgPrev(fitId, pid) {
+      const key = mgKey(fitId, pid)
+      const dots = document.getElementById(`mg-dots-${fitId}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[key] || 0
+      const next = (cur - 1 + total) % Math.max(1, total)
+      mgGo(fitId, pid, next)
+    }
+    function mgNext(fitId, pid) {
+      const key = mgKey(fitId, pid)
+      const dots = document.getElementById(`mg-dots-${fitId}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[key] || 0
+      const next = (cur + 1) % Math.max(1, total)
+      mgGo(fitId, pid, next)
+    }
+
+    // Build 2x2 collage for fit images
+    function buildCollage(images) {
+      const imgs = Array.isArray(images) ? images.slice() : []
+      if (!imgs.length) return '<div class="fit-image">📷 Фото фита</div>'
+      if (imgs.length === 1) return `<div class="fit-image"><img src="${imgs[0]}" alt="Фит" style="width:100%;height:100%;object-fit:cover"/></div>`
+      const base = imgs.slice(0, 4)
+      if (imgs.length === 2) { base[2] = imgs[1]; base[3] = imgs[1] }
+      if (imgs.length === 3) { base[3] = imgs[2] }
+      const extra = Math.max(0, imgs.length - 4)
+      const tiles = base.map((src, idx) => {
+        if (!src) return '<div class="tile"></div>'
+        if (idx === 3 && extra > 0) return `<div class="tile more" data-more="+${extra}"><img src="${src}" alt=""/></div>`
+        return `<div class="tile"><img src="${src}" alt=""/></div>`
+      }).join('')
+      return `<div class="fit-image"><div class="fit-collage">${tiles}</div></div>`
+    }
+
+    function formatTimeAgo(date) {
+      const dt = parseDateSafe(date)
+      if (isNaN(dt.getTime())) return ''
+      const now = new Date()
+      const diff = now.getTime() - dt.getTime()
+      const minutes = Math.floor(diff / (1000 * 60))
+      const hours = Math.floor(diff / (1000 * 60 * 60))
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+
+      if (minutes < 1) return 'только что'
+      if (minutes < 60) return `${minutes} мин`
+      if (hours < 24) return `${hours} ч`
+      if (days < 7) return `${days} дн`
+      return dt.toLocaleDateString('ru-RU')
+    }
+
+    function buildProductsGrid(products, fitId) {
+      const items = (Array.isArray(products) ? products : []).slice(0, 9)
+      if (!items.length) return buildSingleTileGallery([], fitId)
+      const tiles = items.map(p => {
+        const pidKey = p?.id ? String(p.id) : Math.random().toString(36).slice(2)
+        const prodId = p?.id ? String(p.id) : ''
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : []
+        const title = p.title || ''
+        const brand = p.brand_title || ''
+        const hasMany = imgs.length > 1
+        return `
+          <div class="fit-product-tile" ${prodId ? `data-pid="${prodId}"` : ''}>
+            <div class="mini-gallery">
+              <div class="mini-track" id="mg-track-${fitId}-${pidKey}">
+                ${imgs.map(src => `<div class=\"mini-slide\"><img src=\"${src}\" alt=\"\" loading=\"lazy\"></div>`).join('')}
+              </div>
+              ${hasMany ? `
+                <button class="mini-nav prev" onclick="mgPrev('${fitId}','${pidKey}')">‹</button>
+                <button class="mini-nav next" onclick="mgNext('${fitId}','${pidKey}')">›</button>
+                <div class="mini-dots" id="mg-dots-${fitId}-${pidKey}">
+                  ${imgs.map((_, i) => `<div class=\"mini-dot ${i === 0 ? 'active' : ''}\" onclick=\"mgGo('${fitId}','${pidKey}',${i})\"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `
+      }).join('')
+      return `<div class="fit-products-grid">${tiles}</div>`
+    }
+
+    function convertImageUrlToWebPBlob(url, size = 200) {
+      return new Promise((resolve, reject) => {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas')
+            const ctx = canvas.getContext('2d')
+            canvas.width = size
+            canvas.height = size
+            const iw = img.naturalWidth || img.width
+            const ih = img.naturalHeight || img.height
+            const scale = Math.max(size / iw, size / ih)
+            const nw = iw * scale
+            const nh = ih * scale
+            const dx = (size - nw) / 2
+            const dy = (size - nh) / 2
+            ctx.drawImage(img, dx, dy, nw, nh)
+            canvas.toBlob((blob) => { if (blob) resolve(blob); else reject(new Error('toBlob failed')) }, 'image/webp', 0.9)
+          } catch (e) { reject(e) }
+        }
+        img.onerror = () => reject(new Error('Image load failed'))
+        img.src = url
+      })
+    }
+
+    async function autoUploadTelegramAvatarIfMissing(prevAvatarUrl = '') {
+      try {
+        const tgUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+        if (!tgUser?.id || !tgUser?.photo_url) return
+        const uploadedFlagKey = `tg_avatar_uploaded:${tgUser.id}`
+        if (localStorage.getItem(uploadedFlagKey) === '1') return
+        let needUpload = true
+        try {
+          const r = await fetch('/api/profile', { headers: await getAuthHeaders() })
+          if (r.ok) { const p = await r.json().catch(() => null); if (p?.avatar_url) { localStorage.setItem(uploadedFlagKey, '1'); needUpload = false } }
+        } catch { }
+        if (!needUpload) return
+        const blob = await convertImageUrlToWebPBlob(tgUser.photo_url, 200)
+        const form = new FormData()
+        form.append('avatar', blob, 'avatar.webp')
+        if (prevAvatarUrl) form.append('old_avatar_url', prevAvatarUrl)
+        form.append('source', 'telegram')
+        form.append('original_url', tgUser.photo_url)
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/profile/avatar', { method: 'POST', headers, body: form })
+        if (resp.ok) {
+          const result = await resp.json().catch(() => ({}))
+          const url = result?.avatar_url || ''
+          if (url) {
+            try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); cache.avatar_url = url; localStorage.setItem('profile_cache', JSON.stringify(cache)) } catch { }
+            localStorage.setItem(uploadedFlagKey, '1')
+          }
+        }
+      } catch { }
+    }
+
+    // Resolve Telegram owner ID from various possible backend field shapes
+    function resolveOwnerTg(f) {
+      const candidates = [
+        f?.owner_telegram_id,
+        f?.owner_tg,
+        f?.owner_tgid,
+        f?.telegram_id,
+        f?.owner_id,
+        f?.ownerId,
+        f?.owner?.telegram_id,
+        f?.owner?.tg_id,
+        f?.owner?.id,
+        f?.user?.telegram_id,
+        f?.user?.tg_id,
+        f?.user?.telegramId,
+      ].map(x => (x == null ? '' : String(x))).map(s => s.trim()).filter(Boolean)
+      return candidates[0] || ''
+    }
+
+    // Fallback: render a single tile with a gallery across all fit images (does not occupy multiple cells)
+    function buildSingleTileGallery(images, fitId) {
+      const imgs = Array.isArray(images) ? images.filter(Boolean) : []
+      if (!imgs.length) return '<div class="fit-image">📷 Фото фита</div>'
+      const pid = 'all'
+      const hasMany = imgs.length > 1
+      return `
+        <div class="fit-products-grid">
+          <div class="fit-product-tile">
+            <div class="mini-gallery">
+              <div class="mini-track" id="mg-track-${fitId}-${pid}">
+                ${imgs.map(src => `<div class=\"mini-slide\"><img src=\"${src}\" alt=\"\" loading=\"lazy\"></div>`).join('')}
+              </div>
+              ${hasMany ? `
+                <button class="mini-nav prev" onclick="mgPrev('${fitId}','${pid}')">‹</button>
+                <button class="mini-nav next" onclick="mgNext('${fitId}','${pid}')">›</button>
+                <div class="mini-dots" id="mg-dots-${fitId}-${pid}">
+                  ${imgs.map((_, i) => `<div class=\"mini-dot ${i === 0 ? 'active' : ''}\" onclick=\"mgGo('${fitId}','${pid}',${i})\"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `
+    }
+
+    // Placeholder grid: show N empty tiles while продукты догружаются по product_ids
+    function buildPlaceholderGrid(count) {
+      const c = Math.max(0, Math.min(9, parseInt(count) || 0))
+      if (!c) return ''
+      const tiles = Array.from({ length: c }).map(() => `
+        <div class="fit-product-tile">
+          <div class="mini-gallery" style="background:rgba(255,255,255,.06)">
+            <div style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.35)">…</div>
+          </div>
+        </div>
+      `).join('')
+      return `<div class="fit-products-grid">${tiles}</div>`
+    }
+
+    async function renderFits(fits) {
+      const grid = document.getElementById('fitsGrid')
+
+      if (!fits || fits.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">👔</div>
+            <div class="empty-title">Пока нет фитов</div>
+            <div class="empty-desc">Будь первым, кто поделится своим стилем!</div>
+          </div>
+        `
+        return
+      }
+
+      // Get current user ID
+      let currentUserId = ''
+      try {
+        const headers = await getAuthHeaders()
+        currentUserId = String(headers['x-mock-tg-id'] || headers['x-telegram-id'] || headers['telegram-id'] || headers['X-Telegram-Id'] || '')
+      } catch { }
+
+      // Normalize and sort by created_at desc
+      let localLikes = {}
+      try { localLikes = JSON.parse(localStorage.getItem('fitLikes') || '{}') } catch { }
+      const normalized = fits.map(f => {
+        const images = Array.isArray(f.images) ? f.images : (f.image ? [f.image] : (Array.isArray(f.photos) ? f.photos : []))
+        const userName = (f.user && (f.user.name || f.user.username)) || f.user_name || f.author || 'Пользователь'
+        // Use server time when present; if string without TZ -> treat as UTC; else fallback now
+        const createdRaw = f.created_at || f.createdAt || f.created
+        const createdAt = createdRaw ? parseDateSafe(createdRaw) : new Date()
+        const id = String(f.id || f._id || Math.random())
+        const liked = !!f.liked || !!localLikes[id]
+        const likes = Number(f.likes || 0)
+        const ownerId = resolveOwnerTg(f)
+        const own = ownerId && currentUserId && (ownerId === currentUserId)
+        const initials = (userName || 'У').split(' ').map(n => n && n[0]).filter(Boolean).join('').substring(0, 2).toUpperCase()
+        const products = Array.isArray(f.products) ? f.products
+          : Array.isArray(f.products_snapshot) ? f.products_snapshot
+            : Array.isArray(f.items) ? f.items
+              : Array.isArray(f.selected_products) ? f.selected_products
+                : []
+        const product_ids = Array.isArray(f.product_ids) ? f.product_ids
+          : Array.isArray(f.items) ? f.items.map(p => p.id).filter(Boolean)
+            : []
+        return { id, images, userName, initials, description: f.description || '', created_at: createdAt, liked, likes, own, products, product_ids, owner_tg: ownerId, is_incomplete: f.is_incomplete || 0 }
+      })
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+
+      grid.innerHTML = normalized.map(fit => `
+        <div class="fit-card" data-fit-id="${fit.id}" style="position:relative;cursor:pointer">
+          <div class="fit-header">
+            <div class="fit-avatar" id="fit-ava-${fit.id}" data-owner-tg="${fit.owner_tg || ''}" style="background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.15)">${fit.initials || ''}</div>
+            <div class="fit-user">
+              <div class="fit-username">
+                <a href="#" class="fit-user-link" data-owner-tg="${fit.owner_tg || ''}" data-fit-id="${fit.id}">${fit.userName}</a>
+                ${fit.is_incomplete ? '<span class="incomplete-badge" onclick="event.stopPropagation(); showIncompleteTooltip(event)" style="margin-left:6px;cursor:help;font-size:16px">⚠️</span>' : ''}
+              </div>
+            </div>
+          </div>
+          ${fit.products && fit.products.length
+          ? buildProductsGrid(fit.products, fit.id)
+          : (fit.product_ids && fit.product_ids.length
+            ? buildPlaceholderGrid(fit.product_ids.length)
+            : buildSingleTileGallery(fit.images, fit.id))}
+          <div class="fit-description">${fit.description}</div>
+          <div class="fit-actions">
+            <div class="fit-time" style="font-size:12px;color:rgba(255,255,255,.6)">${formatTimeAgo(fit.created_at)}</div>
+            <div class="fit-likes">
+              <button class="like-btn ${fit.liked ? 'liked' : ''}" data-fit-id="${fit.id}">
+                <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+              <span>${fit.likes}</span>
+            </div>
+          </div>
+        </div>
+      `).join('')
+
+      // Add like button handlers
+      document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const fitId = btn.dataset.fitId
+          toggleLike(fitId)
+        })
+      })
+
+      // Open fit details on card click (ignore like/delete buttons and profile link)
+      document.querySelectorAll('.fit-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.like-btn') || e.target.closest('button') || e.target.closest('.fit-user-link')) return
+          const id = card.dataset.fitId
+          if (id) window.navigateTo(`./fit.html?id=${id}`)
+        })
+      })
+
+      // Hydrate owner avatars and profile links with privacy
+      await hydrateFitOwners(normalized)
+    }
+
+    const __ownerCache = new Map()
+    async function getUserPublicCached(tg) {
+      const key = String(tg || '')
+      if (!key) return null
+      if (__ownerCache.has(key)) return __ownerCache.get(key)
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/users/${encodeURIComponent(key)}/public`, { headers })
+        const data = await resp.json().catch(() => null)
+        if (!resp.ok) return null
+        __ownerCache.set(key, data)
+        return data
+      } catch { return null }
+    }
+
+    async function hydrateFitOwners(fitsArr) {
+      if (!Array.isArray(fitsArr)) return
+
+      const uniqueTgs = [...new Set(fitsArr.map(f => f.owner_tg).filter(Boolean).map(String))]
+
+      let selfTg = ''
+      try {
+        const headers = await getAuthHeaders()
+        selfTg = String(
+          headers['x-mock-tg-id'] ||
+          headers['x-telegram-id'] ||
+          headers['telegram-id'] ||
+          headers['X-Telegram-Id'] ||
+          ''
+        )
+      } catch { }
+
+      if (!selfTg) {
+        try { selfTg = String(window?.Telegram?.WebApp?.initDataUnsafe?.user?.id || '') } catch { }
+      }
+
+      function setAvatarInitials(av, display) {
+        av.style.backgroundImage = 'none'
+        const initials = (display || 'У').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+        av.textContent = initials
+        Object.assign(av.style, {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '14px',
+          fontWeight: '600',
+          color: '#fff',
+          backgroundColor: '#666'
+        })
+      }
+
+      return Promise.all(uniqueTgs.map(async tg => {
+        const pub = await getUserPublicCached(tg)
+        const ownerFits = fitsArr.filter(x => String(x.owner_tg) === tg)
+        const fallbackDisplay = ownerFits[0]?.userName || ''
+
+        if (!pub) {
+          const display = fallbackDisplay || 'Пользователь'
+          document.querySelectorAll(`.fit-avatar[data-owner-tg='${tg}']`).forEach(av => {
+            setAvatarInitials(av, display)
+          })
+          document.querySelectorAll(`.fit-user-link[data-owner-tg='${tg}']`).forEach(link => {
+            if (fallbackDisplay) link.textContent = fallbackDisplay
+            link.addEventListener('click', e => {
+              e.preventDefault()
+              e.stopPropagation()
+              window.navigateTo(`./user-profile.html?tg=${encodeURIComponent(tg)}`)
+            }, { once: true })
+          })
+          return
+        }
+
+        const { is_private, profile } = pub
+        const avatarUrl = profile?.avatar_url ||
+          profile?.telegram_photo_url ||
+          profile?.tg_photo_url ||
+          profile?.tg_avatar_url ||
+          profile?.photo_url ||
+          ''
+        const display = profile?.display_name || fallbackDisplay || ''
+
+        document.querySelectorAll(`.fit-avatar[data-owner-tg='${tg}']`).forEach(av => {
+          if (avatarUrl) {
+            av.style.backgroundImage = `url("${avatarUrl}")`
+            av.style.backgroundSize = 'cover'
+            av.style.backgroundPosition = 'center'
+            av.textContent = ''
+          } else if (selfTg && tg === selfTg) {
+            const tgPhoto = window?.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url || ''
+            if (tgPhoto) {
+              av.style.backgroundImage = `url("${tgPhoto}")`
+              av.style.backgroundSize = 'cover'
+              av.style.backgroundPosition = 'center'
+              av.textContent = ''
+              return
+            }
+            setAvatarInitials(av, display)
+          } else {
+            setAvatarInitials(av, display)
+          }
+        })
+
+        document.querySelectorAll(`.fit-user-link[data-owner-tg='${tg}']`).forEach(link => {
+          if (display) link.textContent = display
+          const isSelf = selfTg && tg === selfTg
+          const allowed = !is_private
+          if (!allowed) link.classList.add('disabled')
+          link.addEventListener('click', e => {
+            e.preventDefault()
+            e.stopPropagation()
+            if (!allowed) return
+            window.navigateTo(`./user-profile.html?tg=${encodeURIComponent(tg)}`)
+          }, { once: true })
+        })
+      }))
+    }
+
+
+    async function toggleLike(fitId) {
+      const btn = document.querySelector(`.like-btn[data-fit-id="${fitId}"]`)
+      if (!btn) return
+      const likedNow = btn.classList.contains('liked')
+      const wrap = btn.parentElement
+      const counter = wrap?.querySelector('span')
+      const oldCount = Number(counter?.textContent || 0)
+      const newLiked = !likedNow
+      const newCount = Math.max(0, oldCount + (newLiked ? 1 : -1))
+      // optimistic UI
+      btn.classList.toggle('liked', newLiked)
+      if (counter) counter.textContent = String(newCount)
+      try {
+        const headers = await getAuthHeaders(); headers['Content-Type'] = 'application/json'
+        let resp = await fetch(`/public/fits/${fitId}/like`, { method: 'POST', headers, body: JSON.stringify({ like: newLiked }) })
+        if (!resp.ok) {
+          resp = await fetch(`/api/fits/${fitId}/like`, { method: 'POST', headers, body: JSON.stringify({ like: newLiked }) })
+          if (!resp.ok) throw new Error('failed')
+        }
+        // persist local like state for UI consistency
+        try { const m = JSON.parse(localStorage.getItem('fitLikes') || '{}'); m[String(fitId)] = newLiked; localStorage.setItem('fitLikes', JSON.stringify(m)) } catch { }
+      } catch (e) {
+        // rollback
+        btn.classList.toggle('liked', likedNow)
+        if (counter) counter.textContent = String(oldCount)
+      }
+    }
+
+    // Delete fit (own)
+    async function deleteFit(fitId) {
+      const ok = confirm('Удалить фит?')
+      if (!ok) return
+      try {
+        const headers = await getAuthHeaders(); headers['Content-Type'] = 'application/json'
+        let resp = await fetch(`/api/fits/${fitId}`, { method: 'DELETE', headers })
+        if (!resp.ok) resp = await fetch(`/public/fits/${fitId}`, { method: 'DELETE', headers })
+      } catch { }
+      // Remove from local cache as well
+      try {
+        const saved = JSON.parse(localStorage.getItem('fits') || '[]').filter(f => String(f.id || f._id) !== String(fitId))
+        localStorage.setItem('fits', JSON.stringify(saved))
+      } catch { }
+      loadFits()
+    }
+
+    // Load published fits
+    async function loadFits() {
+      let apiFits = []
+      try {
+        const headers = await getAuthHeaders()
+        // detect current user id for ownership checks
+        try { window.__currentUserId = String(headers['x-mock-tg-id'] || headers['x-telegram-id'] || headers['telegram-id'] || headers['X-Telegram-Id'] || '') } catch { window.__currentUserId = '' }
+        let resp = await fetch('/public/fits', { headers })
+        if (!resp.ok) resp = await fetch('/api/fits', { headers })
+        if (resp.ok) {
+          const data = await resp.json().catch(() => [])
+          if (Array.isArray(data)) apiFits = data
+          else if (Array.isArray(data?.items)) apiFits = data.items
+          else if (Array.isArray(data?.fits)) apiFits = data.fits
+        }
+      } catch (e) { /* ignore */ }
+      let localFits = []
+      try { localFits = JSON.parse(localStorage.getItem('fits') || '[]') } catch { }
+      // Merge and de-duplicate by id/_id, preserving products from local when API lacks them
+      const byKey = new Map()
+      function mergePut(f) {
+        if (!f) return
+        const key = f && (f.id || f._id) ? String(f.id || f._id) : String(Math.random())
+        const prev = byKey.get(key)
+        if (!prev) { byKey.set(key, f); return }
+        const merged = {
+          ...prev,
+          ...f,
+          products: (Array.isArray(f.products) && f.products.length) ? f.products : prev.products,
+          images: (Array.isArray(f.images) && f.images.length) ? f.images : prev.images,
+          owner_telegram_id: f.owner_telegram_id || prev.owner_telegram_id
+        }
+        byKey.set(key, merged)
+      }
+      localFits.forEach(mergePut)
+      apiFits.forEach(mergePut)
+      const merged = Array.from(byKey.values())
+      // Sort desc by created_at
+      merged.sort((a, b) => new Date(b?.created_at || b?.createdAt || 0) - new Date(a?.created_at || a?.createdAt || 0))
+      renderFits(merged)
+      // Enrich fits with products if missing but have product_ids (or legacy items) (best-effort)
+      try {
+        const enrichPromises = merged
+          .filter(f => !Array.isArray(f.products) || f.products.length === 0)
+          .map(async f => {
+            const ids = Array.isArray(f.product_ids) && f.product_ids.length
+              ? f.product_ids.slice(0, 9)
+              : (Array.isArray(f.items) ? f.items.map(p => p && p.id).filter(Boolean).slice(0, 9) : [])
+            if (!ids.length) return f
+            const prods = await Promise.all(ids.map(async id => {
+              try {
+                const res = await fetch(`/api/products/${id}`)
+                if (!res.ok) return null
+                const p = await res.json()
+                return { id: p.id, title: p.title || '', brand_title: p.brand_title || '', price_cents: p.price_cents || 0, images: Array.isArray(p.images) ? p.images.slice(0, 10) : [] }
+              } catch { return null }
+            }))
+            f.products = prods.filter(Boolean)
+            return f
+          })
+        if (enrichPromises.length) {
+          await Promise.all(enrichPromises)
+          renderFits(merged)
+        }
+      } catch { }
+    }
+
+    // Update cart badge
+    async function updateCartBadge() {
+      try {
+        const cart = await window.getCart()
+        const badge = document.getElementById('cartBadgeNav')
+        if (!badge) return
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count.toString()
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      } catch (error) {
+        console.error('Error updating cart badge:', error)
+      }
+    }
+
+    // Tabs handling
+    let currentTab = 'new'
+    function setActiveTab(id) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'))
+      const btn = document.getElementById(id); if (btn) btn.classList.add('active')
+    }
+    function showCreatePanel() {
+      const grid = document.getElementById('fitsGrid')
+      const panel = document.getElementById('createPanel')
+      if (grid) grid.style.display = 'none'
+      if (panel) panel.style.display = ''
+      cfInit()
+    }
+    function hideCreatePanel() {
+      const grid = document.getElementById('fitsGrid')
+      const panel = document.getElementById('createPanel')
+      if (panel) panel.style.display = 'none'
+      if (grid) grid.style.display = ''
+    }
+    document.getElementById('tabNew').addEventListener('click', async () => {
+      currentTab = 'new'; setActiveTab('tabNew'); hideCreatePanel(); await loadFits()
+    })
+    document.getElementById('tabCreate').addEventListener('click', () => {
+      currentTab = 'create'; setActiveTab('tabCreate'); showCreatePanel()
+    })
+    document.getElementById('tabLiked').addEventListener('click', async () => {
+      currentTab = 'liked'; setActiveTab('tabLiked'); hideCreatePanel(); await loadLikedFits()
+    })
+    document.getElementById('tabMine').addEventListener('click', async () => {
+      currentTab = 'mine'; setActiveTab('tabMine'); hideCreatePanel(); await loadMyFits()
+    })
+    // Handle create-fit embedded completion
+    window.addEventListener('message', (e) => {
+      try {
+        if (e?.data?.type === 'fit:created') {
+          setActiveTab('tabNew'); hideCreatePanel(); loadFits(); loadMyFits();
+        }
+      } catch { }
+    })
+
+    // Embedded create-fit implementation
+    let __cfInited = false
+    let cfSelectedSlot = null
+    let cfFitItems = {}
+    let cfAllProducts = []
+    let cfFiltered = []
+    let cfCategories = []
+    let cfEditingFitId = null
+    const cfState = { searchQuery: '', currentFilter: 'all', priceMin: 0, priceMax: 50000, priceUpper: 50000, currentSort: 'newest', selectedSizes: [] }
+
+    function cfSetCategories(list) {
+      const sel = document.getElementById('cfCategorySelect')
+      if (!sel) return
+      const prev = sel.value
+      sel.innerHTML = '<option value="all">Все</option>'
+      const used = Array.from(new Set((Array.isArray(list) ? list : []).map(p => Number(p.category_id)).filter(Boolean))).sort((a, b) => a - b)
+      used.forEach(id => {
+        const cat = (cfCategories || []).find(c => Number(c.id) === Number(id))
+        const label = cat?.name || `Категория ${id}`
+        const opt = document.createElement('option'); opt.value = String(id); opt.textContent = label; sel.appendChild(opt)
+      })
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev
+    }
+
+    function cfBuildSizeFilterChips() {
+      const host = document.getElementById('cfSizesButtons'); if (!host) return
+      const set = new Set()
+      cfAllProducts.forEach(p => { const arr = Array.isArray(p.sizes) ? p.sizes : []; arr.filter(Boolean).forEach(s => set.add(String(s))) })
+      const sizes = Array.from(set).sort((a, b) => { const na = Number(a), nb = Number(b); const an = Number.isFinite(na), bn = Number.isFinite(nb); if (an && bn) return na - nb; if (an) return -1; if (bn) return 1; return a.localeCompare(b, 'ru') })
+      host.innerHTML = sizes.map(sz => `<div class="sort-btn ${cfState.selectedSizes.includes(sz) ? 'active' : ''}" data-size="${sz}">${sz}</div>`).join('')
+      host.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => { const sz = btn.dataset.size; const i = cfState.selectedSizes.indexOf(sz); if (i >= 0) cfState.selectedSizes.splice(i, 1); else cfState.selectedSizes.push(sz); btn.classList.toggle('active'); cfApplyFilters() })
+      })
+    }
+
+    function cfApplySorting() {
+      const sort = cfState.currentSort
+      cfFiltered.sort((a, b) => {
+        switch (sort) {
+          case 'price-asc': return (a.price_cents || 0) - (b.price_cents || 0)
+          case 'price-desc': return (b.price_cents || 0) - (a.price_cents || 0)
+          case 'newest':
+          default: return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        }
+      })
+    }
+
+    function cfApplyFilters() {
+      const q = cfState.searchQuery.toLowerCase()
+      const filter = cfState.currentFilter
+      cfFiltered = (cfAllProducts || []).filter(p => {
+        const title = (p.title || '').toLowerCase()
+        const brand = (p.brand_title || '').toLowerCase()
+        const desc = (p.description || '').toLowerCase()
+        const matchesSearch = !q || title.includes(q) || brand.includes(q) || desc.includes(q)
+        const matchesFilter = filter === 'all' || Number(p.category_id) === Number(filter)
+        const price = (p.price_cents || 0) / 100
+        const matchesPrice = price >= cfState.priceMin && price <= cfState.priceMax
+        const sel = cfState.selectedSizes
+        const sizesArr = Array.isArray(p.sizes) ? p.sizes : []
+        const matchesSizes = !sel.length || sel.some(sz => sizesArr.includes(sz))
+        return matchesSearch && matchesFilter && matchesPrice && matchesSizes
+      })
+      cfApplySorting()
+      cfRenderProducts(cfFiltered)
+    }
+
+    function cfUpdatePublishBtn() {
+      const btn = document.getElementById('cfPublish')
+      const has = Object.keys(cfFitItems || {}).length > 0
+      if (btn) btn.disabled = !has
+    }
+
+    function cfRebuildSlotsUI() {
+      try {
+        document.querySelectorAll('#cfGrid .cf-slot').forEach(slot => {
+          const idx = parseInt(slot.dataset.slot)
+          const product = cfFitItems[idx]
+          if (product) {
+            slot.classList.add('filled')
+            const first = Array.isArray(product.images) && product.images[0] ? product.images[0] : null
+            slot.innerHTML = `${first ? `<img src="${first}" alt="">` : `<div class='cf-pimg'>📷</div>`}<div class='cf-slot-remove' onclick='event.stopPropagation(); window.__cfRemove(${idx})'>×</div>`
+          } else {
+            slot.classList.remove('filled')
+            slot.innerHTML = `<div class='cf-slot-placeholder'>+</div>`
+          }
+        })
+        cfUpdatePublishBtn()
+      } catch (e) { console.warn('cfRebuildSlotsUI failed', e) }
+    }
+
+    function cfPersistState(opts = {}) {
+      try {
+        const description = document.getElementById('cfDescription')?.value || ''
+        const state = { fitItems: cfFitItems, description, selectedSlot: cfSelectedSlot, reopenSelector: !!opts.reopenSelector }
+        sessionStorage.setItem('fitState', JSON.stringify(state))
+      } catch { }
+    }
+
+    function cfRestoreState() {
+      try {
+        const raw = sessionStorage.getItem('fitState'); if (!raw) return
+        const saved = JSON.parse(raw)
+        cfFitItems = saved?.fitItems || {}
+        cfSelectedSlot = typeof saved?.selectedSlot === 'number' ? saved.selectedSlot : null
+        if (saved?.description) { const d = document.getElementById('cfDescription'); if (d) d.value = saved.description }
+        cfEditingFitId = saved?.editingFitId || null
+        const pubBtn = document.getElementById('cfPublish'); if (pubBtn) pubBtn.textContent = cfEditingFitId ? 'Сохранить' : 'Опубликовать'
+        cfRebuildSlotsUI()
+      } catch { }
+    }
+
+    async function cfLoadProducts() {
+      try {
+        const headers = await getAuthHeaders()
+        // Load categories in parallel (best-effort)
+        try {
+          const cres = await fetch('/public/categories')
+          if (cres.ok) cfCategories = await cres.json().catch(() => [])
+        } catch { }
+        const res = await fetch('/api/products', { headers })
+        const data = await res.json().catch(() => [])
+        cfAllProducts = Array.isArray(data) ? data.filter(p => p.status === 'active') : []
+        // price bounds
+        const maxRub = cfAllProducts.length ? Math.max(...cfAllProducts.map(p => (p.price_cents || 0) / 100)) : 50000
+        cfState.priceUpper = Math.max(0, Math.floor(maxRub))
+        cfState.priceMin = 0
+        cfState.priceMax = cfState.priceUpper
+          ;['cfPriceMin', 'cfPriceMax', 'cfPriceMinInput', 'cfPriceMaxInput'].forEach(id => {
+            const el = document.getElementById(id); if (!el) return
+            if (/Input$/.test(id)) el.max = String(cfState.priceUpper); else el.max = String(cfState.priceUpper)
+            if (id === 'cfPriceMin' || id === 'cfPriceMinInput') el.value = String(cfState.priceMin)
+            if (id === 'cfPriceMax' || id === 'cfPriceMaxInput') el.value = String(cfState.priceMax)
+          })
+        cfSetCategories(cfAllProducts)
+        cfBuildSizeFilterChips()
+        cfApplyFilters()
+      } catch (e) { cfAllProducts = []; cfRenderProducts([]) }
+    }
+
+    function cfRenderProducts(list) {
+      const grid = document.getElementById('cfProducts'); if (!grid) return
+      if (!list || !list.length) { grid.innerHTML = `<div style='grid-column:1 / -1;opacity:.6;padding:20px'>Товары не найдены</div>`; return }
+      grid.innerHTML = list.map(p => {
+        const img = Array.isArray(p.images) && p.images[0] ? p.images[0] : ''
+        return `<div class='cf-card' data-id='${p.id}'>
+          <div class='cf-pimg'>${img ? `<img src='${img}' alt=''>` : '📷'}</div>
+          <div style='font-size:13px;font-weight:600;margin-bottom:4px'>${p.title || ''}</div>
+          <div style='font-size:12px;opacity:.7;margin-bottom:8px'>${p.brand_title || ''}</div>
+          <button class='cf-add' onclick='event.stopPropagation(); window.__cfSelect(${p.id})'>Добавить</button>
+        </div>`
+      }).join('')
+      // card click selects too
+      grid.querySelectorAll('.cf-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-id')
+          window.__cfSelect(id)
+        })
+      })
+    }
+
+    window.__cfSelect = function (productId) {
+      const p = cfAllProducts.find(x => String(x.id) === String(productId))
+      if (!p || cfSelectedSlot == null) return
+      cfFitItems[cfSelectedSlot] = p
+      cfRebuildSlotsUI()
+      document.getElementById('cfSelector')?.classList.remove('show')
+      cfPersistState({ reopenSelector: false })
+    }
+    window.__cfRemove = function (idx) { delete cfFitItems[idx]; cfRebuildSlotsUI(); cfPersistState() }
+
+    function cfShowSelector() {
+      const sel = document.getElementById('cfSelector'); if (!sel) return
+      sel.classList.add('show'); if (!cfAllProducts.length) cfLoadProducts()
+    }
+
+    async function cfPublish() {
+      const description = document.getElementById('cfDescription')?.value.trim() || ''
+      if (Object.keys(cfFitItems).length === 0) return
+      const items = Object.values(cfFitItems || {})
+      const product_ids = items.map(p => p && p.id).filter(Boolean)
+      const images = items.flatMap(p => Array.isArray(p?.images) ? p.images : []).slice(0, 50)
+      const productsSnap = items.map(p => ({ id: p.id, title: p.title || '', brand_title: p.brand_title || '', brand_id: p.brand_id || null, price_cents: p.price_cents || 0, images: Array.isArray(p.images) ? p.images.slice(0, 10) : [] }))
+      const payload = { description, product_ids, images, products: productsSnap, visibility: 'public', status: 'published' }
+      try {
+        const headers = await getAuthHeaders(); headers['Content-Type'] = 'application/json'
+        try {
+          const ownerId = headers['x-mock-tg-id'] || headers['x-telegram-id'] || headers['telegram-id'] || headers['X-Telegram-Id']
+          if (ownerId) payload.owner_telegram_id = String(ownerId)
+        } catch { }
+        if (cfEditingFitId) {
+          // Try PATCH, then PUT as fallback
+          let resp = await fetch(`/api/fits/${encodeURIComponent(cfEditingFitId)}`, { method: 'PATCH', headers, body: JSON.stringify(payload) })
+          if (!resp.ok) resp = await fetch(`/api/fits/${encodeURIComponent(cfEditingFitId)}`, { method: 'PUT', headers, body: JSON.stringify(payload) })
+          if (!resp.ok) throw new Error('update_failed')
+        } else {
+          let resp = await fetch('/api/fits', { method: 'POST', headers, body: JSON.stringify(payload) })
+          if (!resp.ok) throw new Error('create_failed')
+        }
+        // No local mirror on success to avoid duplicates; rely on API + reload
+      } catch (e) {
+        // offline fallback -> local only
+        try {
+          const h = await getAuthHeaders()
+          const ownerId = String(h['x-mock-tg-id'] || h['x-telegram-id'] || h['telegram-id'] || h['X-Telegram-Id'] || '')
+          if (cfEditingFitId) {
+            // Update local existing fit by id
+            const saved = JSON.parse(localStorage.getItem('fits') || '[]')
+            const idx = saved.findIndex(f => String(f.id || f._id) === String(cfEditingFitId))
+            const patch = { description, images, product_ids, products: productsSnap, updated_at: new Date().toISOString(), owner_telegram_id: ownerId }
+            if (idx >= 0) { saved[idx] = { ...saved[idx], ...patch } } else { saved.unshift({ id: cfEditingFitId, created_at: new Date().toISOString(), ...patch }) }
+            localStorage.setItem('fits', JSON.stringify(saved))
+          } else {
+            const localFit = { id: Date.now(), description, images, product_ids, products: productsSnap, created_at: new Date().toISOString(), owner_telegram_id: ownerId, user: { name: 'Вы' } }
+            const saved = JSON.parse(localStorage.getItem('fits') || '[]'); saved.unshift(localFit); localStorage.setItem('fits', JSON.stringify(saved))
+          }
+        } catch { }
+      }
+      // reset and close
+      cfFitItems = {}; cfSelectedSlot = null; cfEditingFitId = null; const pb = document.getElementById('cfPublish'); if (pb) pb.textContent = 'Опубликовать'; document.getElementById('cfDescription').value = ''; cfRebuildSlotsUI(); try { sessionStorage.removeItem('fitState') } catch { }
+      setActiveTab('tabNew'); hideCreatePanel(); 
+      // Wait a bit for server to process, then reload
+      setTimeout(() => { loadFits(); loadMyFits() }, 500)
+    }
+
+    function cfInit() {
+      if (__cfInited) return; __cfInited = true
+      const grid = document.getElementById('cfGrid')
+      if (grid) {
+        grid.addEventListener('click', (e) => {
+          const slot = e.target.closest('.cf-slot'); if (!slot) return
+          cfSelectedSlot = parseInt(slot.dataset.slot); cfShowSelector()
+        })
+      }
+      document.getElementById('cfCancel')?.addEventListener('click', () => { setActiveTab('tabNew'); hideCreatePanel() })
+      document.getElementById('cfPublish')?.addEventListener('click', cfPublish)
+      document.getElementById('cfCloseSel')?.addEventListener('click', () => document.getElementById('cfSelector')?.classList.remove('show'))
+      document.getElementById('cfSelector')?.addEventListener('click', (e) => { if (e.target.id === 'cfSelector') document.getElementById('cfSelector')?.classList.remove('show') })
+      const search = document.getElementById('cfSearch'); if (search) {
+        search.addEventListener('input', () => { cfState.searchQuery = search.value || ''; cfApplyFilters() })
+      }
+      // Filters toggle
+      const togg = document.getElementById('cfFiltersToggle'); const panel = document.getElementById('cfFiltersPanel')
+      if (togg && panel) { togg.addEventListener('click', () => { const open = panel.style.display !== 'none'; panel.style.display = open ? 'none' : 'block'; togg.classList.toggle('active', !open) }) }
+      // Category change
+      document.getElementById('cfCategorySelect')?.addEventListener('change', (e) => { cfState.currentFilter = e.target.value || 'all'; cfApplyFilters() })
+      // Sort buttons
+      document.querySelectorAll('#cfFiltersPanel .sort-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('#cfFiltersPanel .sort-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); cfState.currentSort = btn.dataset.sort || 'newest'; cfApplyFilters() }) })
+      // Price sliders and inputs
+      const pMin = document.getElementById('cfPriceMin'), pMax = document.getElementById('cfPriceMax'),
+        iMin = document.getElementById('cfPriceMinInput'), iMax = document.getElementById('cfPriceMaxInput')
+      pMin?.addEventListener('input', () => { cfState.priceMin = parseInt(pMin.value) || 0; iMin.value = pMin.value; cfApplyFilters() })
+      pMax?.addEventListener('input', () => { cfState.priceMax = parseInt(pMax.value) || cfState.priceUpper; iMax.value = pMax.value; cfApplyFilters() })
+      iMin?.addEventListener('input', () => { cfState.priceMin = parseInt(iMin.value) || 0; pMin.value = iMin.value; cfApplyFilters() })
+      iMax?.addEventListener('input', () => { cfState.priceMax = parseInt(iMax.value) || cfState.priceUpper; pMax.value = iMax.value; cfApplyFilters() })
+      // Clear filters
+      document.getElementById('cfClearFilters')?.addEventListener('click', () => {
+        cfState.searchQuery = ''; cfState.currentFilter = 'all'; cfState.currentSort = 'newest'; cfState.selectedSizes = []
+        cfState.priceMin = 0; cfState.priceMax = cfState.priceUpper
+        if (search) search.value = ''
+        document.getElementById('cfCategorySelect').value = 'all'
+        document.querySelectorAll('#cfFiltersPanel .sort-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === 'newest'))
+        if (pMin) pMin.value = String(cfState.priceMin); if (pMax) pMax.value = String(cfState.priceMax)
+        if (iMin) iMin.value = String(cfState.priceMin); if (iMax) iMax.value = String(cfState.priceMax)
+        cfBuildSizeFilterChips();
+        cfApplyFilters()
+      })
+      cfRestoreState(); cfRebuildSlotsUI(); if (!cfAllProducts.length) cfLoadProducts()
+    }
+
+    // Open fit function
+    function openFit(fitId) {
+      window.navigateTo(`./fit.html?id=${fitId}`)
+    }
+
+    // Initialize
+    (async () => {
+      try {
+        let prev = ''
+        try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); prev = cache?.avatar_url || '' } catch { }
+        await autoUploadTelegramAvatarIfMissing(prev)
+      } catch { }
+      await loadFits()
+      try {
+        const ret = sessionStorage.getItem('returnToFits')
+        const y = parseInt(sessionStorage.getItem('fitsScroll') || '0', 10) || 0
+        if (ret === 'true') {
+          window.scrollTo(0, y)
+          sessionStorage.removeItem('returnToFits')
+          // не очищаем fitsScroll: пусть сохранится для повторного возврата, очистится при новой навигации
+        }
+      } catch { }
+    })()
+    updateCartBadge()
+    // If navigated with #edit from fit, open embedded editor and prefill from session
+    if (location.hash === '#edit') {
+      setActiveTab('tabCreate'); showCreatePanel();
+    }
+
+    // Load liked fits of current user
+    async function loadLikedFits() {
+      try {
+        const headers = await getAuthHeaders()
+        // Resolve current user telegram_id via /me (more robust)
+        let tg = null
+        try { const meRes = await fetch('/me', { headers }); const me = await meRes.json(); tg = me?.telegram_id || null } catch { }
+        if (!tg) { try { tg = window?.Telegram?.WebApp?.initDataUnsafe?.user?.id || headers['x-mock-tg-id'] || null } catch { } }
+        if (!tg) {
+          document.getElementById('fitsGrid').innerHTML = '<div class="empty-state"><div class="empty-title">Авторизуйтесь, чтобы увидеть лайки</div></div>'
+          return
+        }
+        const resp = await fetch(`/api/users/${encodeURIComponent(tg)}/public`, { headers })
+        if (!resp.ok) { throw new Error('failed') }
+        const data = await resp.json().catch(() => ({}))
+        const liked = Array.isArray(data?.liked_fits) ? data.liked_fits : []
+        renderFits(liked)
+      } catch (e) {
+        console.warn('loadLikedFits failed', e)
+        document.getElementById('fitsGrid').innerHTML = '<div class="empty-state"><div class="empty-title">Не удалось загрузить лайкнутые фиты</div></div>'
+      }
+    }
+
+    // Show incomplete fit tooltip
+    function showIncompleteTooltip(event) {
+      // Remove existing tooltip
+      const existing = document.querySelector('.incomplete-tooltip')
+      if (existing) existing.remove()
+      
+      // Create tooltip
+      const tooltip = document.createElement('div')
+      tooltip.className = 'incomplete-tooltip'
+      tooltip.innerHTML = `
+        <div class="incomplete-tooltip-content">
+          <div style="font-weight:600;margin-bottom:8px">⚠️ Неполный образ</div>
+          <div style="font-size:13px;line-height:1.4">Один из товаров был удалён владельцем бренда, поэтому он может не отображаться в этом фите.</div>
+        </div>
+      `
+      document.body.appendChild(tooltip)
+      
+      // Position tooltip
+      const rect = event.target.getBoundingClientRect()
+      tooltip.style.top = (rect.bottom + 10) + 'px'
+      tooltip.style.left = Math.min(rect.left, window.innerWidth - tooltip.offsetWidth - 20) + 'px'
+      
+      // Close on click outside
+      setTimeout(() => {
+        const closeTooltip = (e) => {
+          if (!tooltip.contains(e.target) && e.target !== event.target) {
+            tooltip.remove()
+            document.removeEventListener('click', closeTooltip)
+          }
+        }
+        document.addEventListener('click', closeTooltip)
+      }, 100)
+    }
+  </script>
+  <script>
+    // Delegated navigation: open product page from fit tiles (ignore gallery controls)
+    (function () {
+      const grid = document.getElementById('fitsGrid')
+      if (!grid) return
+      grid.addEventListener('click', (e) => {
+        const tile = e.target.closest('.fit-product-tile')
+        if (!tile || !grid.contains(tile)) return
+        if (e.target.closest('.mini-nav') || e.target.closest('.mini-dot')) return
+        const pid = tile.getAttribute('data-pid')
+        if (pid) {
+          try {
+            sessionStorage.setItem('returnToFits', 'true')
+            sessionStorage.setItem('fitsScroll', String(window.scrollY || window.pageYOffset || 0))
+          } catch { }
+          window.navigateTo(`./product.html?id=${encodeURIComponent(pid)}&from=fits`)
+        }
+      })
+    })()
+  </script>
+</body>
+
+</html>

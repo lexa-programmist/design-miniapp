@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>История заказов — Streetwear</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=5&t=1728499604&r=1" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none
+    }
+
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 60px)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    /* Back chip like product.html */
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: 20px;
+      padding: 0;
+    }
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: 0px;
+      padding: 0;
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: 80px
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px
+    }
+
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .order-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--color-bg)
+    }
+
+    .order-title {
+      font-weight: 600
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--color-muted)
+    }
+
+    .badge {
+      font-size: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: .2rem .5rem;
+      background: var(--color-surface)
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .chip {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      padding: .35rem .6rem;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .chip:hover {
+      background: var(--color-bg)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" id="backBtn" href="./profile.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card">
+        <div id="ordersContainer">
+          <div class="order-meta">Загрузка...</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared footer will be injected here -->
+    <div id="footer-root"></div>
+  </div>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    // Clear navigation sessionStorage when arriving at orders page
+    // This prevents infinite loops when returning from product -> brand -> product chains
+    sessionStorage.removeItem('returnToProduct');
+    sessionStorage.removeItem('returnToBrand');
+    
+    // Smart back: go to profile.html instead of history.back() if came from product page
+    // This prevents getting stuck in product -> brand -> product -> orders loop
+    (function () {
+      const back = document.getElementById('backBtn');
+      if (back) back.addEventListener('click', function (e) {
+        const ref = document.referrer || '';
+        // Don't use history.back() if we came from a product page
+        if (ref && ref.includes('/product.html')) {
+          // Let the default href="./profile.html" work
+          return;
+        }
+        // Otherwise use history.back() if same-host referrer
+        if (ref && ref.includes(location.hostname)) { 
+          e.preventDefault(); 
+          history.back(); 
+        }
+      });
+    })();
+
+    function statusInfo(status) {
+      switch (status) {
+        case 'new': return { icon: '🆕', text: 'Новый' }
+        case 'processing': return { icon: '⏳', text: 'В обработке' }
+        case 'shipped': return { icon: '🚚', text: 'Отправлен' }
+        case 'completed': return { icon: '✅', text: 'Оформлен' }
+        case 'cancelled': return { icon: '❌', text: 'Отменён' }
+        default: return { icon: '•', text: status }
+      }
+    }
+
+    function formatRub(cents) { return (Number(cents || 0) / 100).toLocaleString('ru-RU') + ' ₽' }
+
+    function formatDate(iso) {
+      if (!iso) return ''
+      try { return new Date(iso.replace(' ', 'T')).toLocaleString('ru-RU') } catch { return iso }
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById('ordersContainer')
+      try {
+        const headers = await getAuthHeaders()
+        const res = await fetch('/api/orders', { headers })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data?.error || 'failed')
+
+        if (!Array.isArray(data) || data.length === 0) {
+          container.innerHTML = '<div class="order-meta">Пока нет заказов</div>'
+          return
+        }
+
+        const html = [
+          '<div class="orders-list">',
+          ...data.map(o => {
+            const st = statusInfo(o.status)
+            const productUrl = `./product.html?id=${o.product_id}&from=orders`
+            const sizeRow = (o.meta && o.meta.size) ? `<div class="order-meta">Размер: <strong>${o.meta.size}</strong></div>` : ''
+            return `
+              <div class="order-item">
+                <div>
+                  <div class="order-title"><a href="${productUrl}">${o.product_title || 'Товар'}</a></div>
+                  <div class="order-meta">${o.brand_title || ''}</div>
+                  ${sizeRow}
+                  <div class="order-meta">${formatDate(o.created_at)}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                  <div class="badge">${formatRub(o.total_cents)}</div>
+                  <div class="status"><span>${st.icon}</span><span>${st.text}</span></div>
+                </div>
+              </div>
+            `
+          }),
+          '</div>'
+        ].join('')
+
+        container.innerHTML = html
+      } catch (err) {
+        console.error('loadOrders failed', err)
+        container.innerHTML = '<div class="order-meta">Не удалось загрузить заказы</div>'
+      }
+    }
+
+
+    // Update cart badge
+    async function updateCartBadge() {
+      try {
+        const cart = await window.getCart()
+        const badge = document.getElementById('cartBadgeNav')
+        if (!badge) return
+
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count.toString()
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      } catch (error) {
+        console.error('Error updating cart badge:', error)
+      }
+    }
+
+    loadOrders()
+    updateCartBadge()
+  </script>
+</body>
+
+</html>

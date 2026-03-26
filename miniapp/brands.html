@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728499604&r=1" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    /* Background soft blobs */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 35% at 70% 20%, rgba(255, 255, 255, .08), transparent 60%),
+        radial-gradient(30% 30% at 30% 10%, rgba(0, 150, 255, .10), transparent 55%),
+        radial-gradient(45% 40% at 20% 75%, rgba(255, 120, 40, .08), transparent 60%);
+      filter: blur(26px) saturate(1.05);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    input {
+      font: inherit;
+      color: inherit
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    .header {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-bottom: none !important;
+      /* ← убирает тонкую линию */
+      box-shadow: none !important;
+    }
+
+    .header::before,
+    .header::after {
+      display: none !important;
+      content: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Отступ для fullscreen режима Telegram WebApp */
+    .telegram-safe-area {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+
+
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .header>.row {
+      gap: .5rem
+    }
+
+    .header-spacer {
+      width: 38px;
+      height: 38px
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: 80px
+    }
+
+    /* Search as glass input */
+    .search {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      padding: .8rem 1rem;
+      color: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px)
+    }
+
+    .search::placeholder {
+      color: rgba(255, 255, 255, .55)
+    }
+
+    .search:focus {
+      outline: none;
+      border-color: rgba(0, 150, 255, .28);
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    /* Brand card as glass panel */
+    .brandcard {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(0, 0, 0, .22);
+      border-radius: 16px;
+      padding: .7rem .85rem;
+      position: relative;
+      backdrop-filter: blur(10px) saturate(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.06);
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+      overflow: hidden
+    }
+
+    .brandcard:hover {
+      background: rgba(0, 0, 0, .26);
+      border-color: rgba(255, 255, 255, .18);
+      transform: translateY(-1px)
+    }
+
+    /* Gradient cover overlay like in product.html brand module */
+    .brandcard.brand-gradient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--brand-cover-url, none);
+      background-size: cover;
+      background-position: var(--brand-cover-pos, 50% 50%);
+      transform: scale(var(--brand-cover-scale, 1.1));
+      opacity: .55;
+      filter: blur(16px) saturate(1.15) brightness(.8);
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 1) 100%);
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 1) 100%)
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--color-bg);
+      border: 1px solid rgba(255, 255, 255, .14);
+      object-fit: cover;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .28)
+    }
+
+    .follow-indicator {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      color: #ef4444;
+      opacity: 0.9;
+      filter: drop-shadow(0 2px 8px rgba(239, 68, 68, .25))
+    }
+
+    .follow-indicator {
+      z-index: 3;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .filter-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .06);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .filter-tab:hover {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filter-tab.active {
+      background: transparent;
+      border-color: rgba(255, 255, 255, .8);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 0 10px rgba(255, 255, 255, .18)
+    }
+
+    /* Globe styles */
+    .globe-panel {
+      margin-top: 12px;
+      border: 0;
+      background: transparent;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 320px;
+      position: relative;
+      overscroll-behavior: contain
+    }
+
+    .globe-canvas {
+      position: absolute;
+      inset: 8px;
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      touch-action: none;
+      border-radius: inherit;
+      background: transparent
+    }
+
+    .glb-anchor {
+      position: relative;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform
+    }
+
+    .glb-pin {
+      position: relative;
+      transform: translate(-50%, -100%);
+      pointer-events: none
+    }
+
+    .glb-stem {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 20px;
+      border-radius: 2px;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(255, 255, 255, .7)
+    }
+
+    .glb-dot {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, .9), 0 0 20px rgba(255, 255, 255, .5)
+    }
+
+    .glb-wave {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, -50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .7);
+      opacity: .6;
+      animation: glb-ring 2s ease-out infinite
+    }
+
+    .glb-chip {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 999px;
+      color: #fff;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+      pointer-events: auto;
+      cursor: pointer
+    }
+
+    .glb-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #111;
+      border: 1px solid rgba(255, 255, 255, .2)
+    }
+
+    .glb-initial {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: #222;
+      border: 1px solid rgba(255, 255, 255, .2);
+      font-size: 12px
+    }
+
+    .glb-chip.glb-chip--avatar {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center
+    }
+
+    .glb-chip-text {
+      font-size: 12px;
+      line-height: 1;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: .95
+    }
+
+    .glb-view {
+      font-size: 12px;
+      line-height: 1;
+      pointer-events: auto;
+      cursor: pointer
+    }
+
+    .glb-overlay {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none
+    }
+
+    .glb-popup {
+      min-width: 220px;
+      max-width: 280px;
+      background: rgba(20, 20, 20, .9);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .5);
+      padding: 8px;
+      color: #fff;
+      z-index: 20
+    }
+
+    .glb-popup.glb-popup--side {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      max-height: 85%;
+      overflow: auto
+    }
+
+    .glb-popup-header {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+      opacity: .9
+    }
+
+    .glb-popup-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer
+    }
+
+    .glb-popup-item:hover {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .glb-popup-item .ava {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #111;
+      border: 1px solid rgba(255, 255, 255, .2)
+    }
+
+
+
+    @keyframes glb-ring {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: .5
+      }
+
+      70% {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glb-wave {
+        display: none
+      }
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      background: rgba(255, 255, 255, .08);
+      display: grid;
+      place-items: center;
+      color: inherit;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px) saturate(1.1);
+      -webkit-backdrop-filter: blur(8px) saturate(1.1)
+    }
+
+    #globePauseBtn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      pointer-events: auto
+    }
+
+    /* Убираем возможную линию под хедером */
+
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      /* Увеличиваем непрозрачность */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      /* Делаем обводку заметнее */
+      margin-left: 0;
+      /* Убираем отрицательный отступ */
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      /* Добавляем тень для лучшей видимости */
+      margin-top: 8px !important; /* ↓ смещаем вниз */
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      
+    }
+    
+    .search-section {
+      border-top: none !important;
+    }
+
+    /* Поднимаем блок поиска выше */
+
+
+    .telegram-safe-area {
+      padding-top: 10px !important;
+      /* Небольшой отступ сверху */
+      margin-top: 0 !important;
+    }
+
+    /* Уменьшаем отступы в хедере */
+    .header .row.px.py {
+      padding-top: 10px !important;
+      padding-bottom: 10px !important;
+    }
+
+    /* Уменьшаем отступы у контейнера поиска */
+    .search-container {
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+
+    /* Поднять поисковик и вкладки ближе к верхней кнопке */
+    .header .px.py {
+      border-top: none !important;
+      padding-top: 0 !important;
+      margin-top: -20px !important;
+      /* поднимает выше */
+    }
+
+    #q {
+  margin-top: 15px !important; /* пододвигаем вниз */
+}
+
+
+#q:focus {
+  outline: none !important; /* убираем стандартную синюю */
+  border-color: #ffffff !important; /* белая рамка */
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4) !important; /* мягкое свечение */
+}
+
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip back-button" href="./index.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto">
+
+        </div>
+        <div class="header-spacer"></div>
+        <div class="header-spacer"></div>
+      </div>
+      <div class="px py" style="border-top:1px solid var(--color-border)">
+        <input id="q" class="search" placeholder="Поиск по брендам" style="width: 100%; padding-right: 8px;" />
+        <div class="filter-tabs">
+          <button id="allTab" class="filter-tab active">Все бренды</button>
+          <button id="followedTab" class="filter-tab">Отслеживаемые</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="globePanel" class="globe-panel" aria-label="Карта брендов">
+        <div id="globeContainer" class="globe-canvas"></div>
+      </section>
+      <div id="list" class="grid"></div>
+    </main>
+  </div>
+
+  <!-- Shared footer will be injected here -->
+  <div id="footer-root"></div>
+
+  <script src="https://unpkg.com/three@0.155.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.155.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three-globe@2.30.1/dist/three-globe.min.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    function normalizeUploadUrl(u) {
+      try {
+        if (!u) return ''
+        if (u.startsWith('/uploads/')) return u
+        const parsed = new URL(u, window.location.origin)
+        return parsed.pathname.startsWith('/uploads/') ? parsed.pathname : u
+      } catch { return u || '' }
+    }
+    let followedBrands = new Set()
+    let currentFilter = 'all' // 'all' or 'followed'
+
+    // Используем глобальные функции из storage.js:
+    // - getMockTelegramId() 
+    // - getAuthHeaders()
+
+    // Геокодирование города в координаты с кэшем
+    const GEO_CACHE_DAYS = 30
+    function geoKey(country, city) { return `geo:${(country || '').toUpperCase()}:${(city || '').trim().toLowerCase()}` }
+    function getGeoCache(country, city) {
+      try {
+        const raw = localStorage.getItem(geoKey(country, city))
+        if (!raw) return null
+        const obj = JSON.parse(raw)
+        if (!obj?.ts || (Date.now() - obj.ts) > GEO_CACHE_DAYS * 24 * 3600 * 1000) return null
+        if (typeof obj.lat === 'number' && typeof obj.lng === 'number') return obj
+      } catch { }
+      return null
+    }
+    function setGeoCache(country, city, lat, lng) {
+      try { localStorage.setItem(geoKey(country, city), JSON.stringify({ lat: Number(lat), lng: Number(lng), ts: Date.now() })) } catch { }
+    }
+    async function geocodeCity(country, city) {
+      if (!country || !city) return null
+      const cached = getGeoCache(country, city)
+      if (cached) return cached
+      const params = new URLSearchParams({ format: 'json', addressdetails: '1', limit: '1', q: city })
+      params.append('countrycodes', String(country).toLowerCase())
+      const url = `https://nominatim.openstreetmap.org/search?${params.toString()}`
+      try {
+        const res = await fetch(url, { headers: { 'Accept-Language': 'ru,en' } })
+        const arr = await res.json()
+        const hit = Array.isArray(arr) ? arr[0] : null
+        const lat = hit ? Number(hit.lat) : NaN
+        const lng = hit ? Number(hit.lon) : NaN
+        if (Number.isFinite(lat) && Number.isFinite(lng)) { setGeoCache(country, city, lat, lng); return { lat, lng } }
+      } catch { }
+      // Fallback: Open‑Meteo geocoding API (CORS friendly)
+      try {
+        const q = encodeURIComponent(city)
+        const code = String(country).toUpperCase()
+        const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${q}&count=1&language=ru&format=json`)
+        const data = await resp.json()
+        const r = Array.isArray(data?.results) ? data.results.find(x => !code || x.country_code === code) || data.results[0] : null
+        const lat = r ? Number(r.latitude) : NaN
+        const lng = r ? Number(r.longitude) : NaN
+        if (Number.isFinite(lat) && Number.isFinite(lng)) { setGeoCache(country, city, lat, lng); return { lat, lng } }
+      } catch { }
+      return null
+    }
+
+    // Geocode by country (ISO2) to country center or capital
+    async function geocodeCountry(country) {
+      if (!country) return null
+      const code = String(country).toUpperCase()
+      try {
+        const res = await fetch(`https://restcountries.com/v3.1/alpha/${code}`)
+        const data = await res.json()
+        const item = Array.isArray(data) ? data[0] : data
+        const cap = item?.capitalInfo?.latlng
+        const ctr = item?.latlng
+        const lat = Number(cap?.[0] ?? ctr?.[0])
+        const lng = Number(cap?.[1] ?? ctr?.[1])
+        if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng }
+      } catch { }
+      return null
+    }
+
+    async function buildBrandPoints() {
+      const list = await fetchBrands().catch(() => [])
+      const points = []
+      // Add my brand first (guarantee at least one if set)
+      try {
+        const headers = await getAuthHeaders()
+        const meRes = await fetch('/api/my/brand', { headers })
+        const meData = await meRes.json()
+        const b = meData?.brand
+        if (b) {
+          let socials = b.socials
+          if (typeof socials === 'string') { try { socials = JSON.parse(socials) } catch { socials = null } }
+          const cc = socials?.country || socials?.Country || socials?.COUNTRY
+          const city = socials?.city || socials?.City || socials?.CITY
+          if (cc && city) {
+            const geo = await geocodeCity(cc, city)
+            if (geo) { points.push({ lat: geo.lat, lng: geo.lng, iso2: String(cc).toUpperCase(), id: b.id, title: b.title || b.name, logoUrl: normalizeUploadUrl(b.logo_url), city: city, country: String(cc).toUpperCase() }) }
+          } else if (cc && !city) {
+            const geo = await geocodeCountry(cc)
+            if (geo) { points.push({ lat: geo.lat, lng: geo.lng, iso2: String(cc).toUpperCase(), id: b.id, title: b.title || b.name, logoUrl: normalizeUploadUrl(b.logo_url), city: '', country: String(cc).toUpperCase() }) }
+          }
+        }
+      } catch { }
+      for (const b of list) {
+        let socials = b.socials
+        if (typeof socials === 'string') { try { socials = JSON.parse(socials) } catch { socials = null } }
+        const cc = socials?.country || socials?.Country || socials?.COUNTRY
+        const city = socials?.city || socials?.City || socials?.CITY
+        if (!cc) continue
+        let geo = null
+        if (city) geo = await geocodeCity(cc, city)
+        else geo = await geocodeCountry(cc)
+        if (geo) { points.push({ lat: geo.lat, lng: geo.lng, iso2: String(cc).toUpperCase(), id: b.id, title: b.title, logoUrl: normalizeUploadUrl(b.logo_url), city: city || '', country: String(cc).toUpperCase() }) }
+        if (points.length >= 60) break // safety cap
+      }
+      // If nothing yet, use local stored fallback
+      if (points.length === 0) {
+        const fb = await getStoredBrandFallback()
+        if (fb) points.push({ ...fb, city: fb.city || '', country: fb.iso2 || fb.country || '' })
+      }
+      // Also allow explicit query params for quick demo/testing (ALWAYS merge)
+      try {
+        const sp = new URLSearchParams(window.location.search)
+        const cc = (sp.get('country') || '').trim().toUpperCase()
+        const city = (sp.get('city') || '').trim()
+        const title = (sp.get('title') || '').trim()
+        const logoQ = (sp.get('logo') || '').trim()
+        const latQ = parseFloat(sp.get('lat'))
+        const lngQ = parseFloat(sp.get('lng'))
+        if (Number.isFinite(latQ) && Number.isFinite(lngQ)) {
+          points.push({ lat: latQ, lng: lngQ, iso2: cc || undefined, id: null, title, city, country: cc || '', logoUrl: logoQ || '', src: 'explicit' })
+        } else if (cc && city) {
+          const geo = await geocodeCity(cc, city)
+          if (geo) { points.push({ lat: geo.lat, lng: geo.lng, iso2: cc, id: null, title, city, country: cc, logoUrl: logoQ || '', src: 'geocode' }) }
+        }
+        if (window.location.hash) {
+          const hp = new URLSearchParams(window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash)
+          const hcc = (hp.get('country') || '').trim().toUpperCase()
+          const hcity = (hp.get('city') || '').trim()
+          const htitle = (hp.get('title') || '').trim()
+          const logoH = (hp.get('logo') || '').trim()
+          const latH = parseFloat(hp.get('lat'))
+          const lngH = parseFloat(hp.get('lng'))
+          if (Number.isFinite(latH) && Number.isFinite(lngH)) {
+            points.push({ lat: latH, lng: lngH, iso2: hcc || undefined, id: null, title: htitle, city: hcity, country: hcc || '', logoUrl: logoH || '', src: 'explicit' })
+          } else if (hcc && hcity) {
+            const geo2 = await geocodeCity(hcc, hcity)
+            if (geo2) { points.push({ lat: geo2.lat, lng: geo2.lng, iso2: hcc, id: null, title: htitle, city: hcity, country: hcc, logoUrl: logoH || '', src: 'geocode' }) }
+          }
+        }
+      } catch { }
+      try { console.warn('[globe] location:', { search: window.location.search, hash: window.location.hash }) } catch { }
+      try { console.warn('[globe] points after url merge:', points) } catch { }
+      if (!points.length) {
+        try { console.warn('[globe] no points, using DEV fallback Minsk BY') } catch { }
+        points.push({ lat: 53.9006, lng: 27.5590, iso2: 'BY', id: null, title: 'Demo', city: 'Minsk', country: 'BY', logoUrl: '' })
+      }
+      return points
+    }
+
+    function groupByLocation(points) {
+      const map = new Map()
+      const keyFor = (p) => `${(p.iso2 || p.country || '').toUpperCase()}:${p.lat.toFixed(2)},${p.lng.toFixed(2)}`
+      for (const p of points) {
+        const key = keyFor(p)
+        if (!map.has(key)) map.set(key, { lat: p.lat, lng: p.lng, iso2: p.iso2, country: p.country || p.iso2 || '', city: p.city || '', items: [], hasExplicit: p.src === 'explicit' })
+        const g = map.get(key)
+        // Prefer explicit coordinates if available later
+        if (!g.hasExplicit && p.src === 'explicit') { g.lat = p.lat; g.lng = p.lng; g.hasExplicit = true }
+        g.items.push(p)
+      }
+      return [...map.values()]
+    }
+
+    // Инициализация 3D-глобуса
+    async function initGlobe() {
+      try {
+        const root = document.getElementById('globeContainer')
+        const panel = document.getElementById('globePanel')
+        if (!root || !panel) { console.warn('Globe: no DOM container'); return }
+        if (!window.THREE) { console.warn('Globe: THREE not loaded'); return }
+        const GlobeCtor = window.ThreeGlobe || window.Globe || (window.THREE && (window.THREE.Globe || window.THREE.ThreeGlobe))
+        if (!GlobeCtor) { console.warn('Globe: ThreeGlobe not found on window'); return }
+        const scene = new THREE.Scene()
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+        renderer.setPixelRatio(window.devicePixelRatio || 1)
+        root.appendChild(renderer.domElement)
+        try { renderer.domElement.style.touchAction = 'none' } catch { }
+        try { renderer.setClearColor(0x000000, 0) } catch { }
+        function size() {
+          const w = root.clientWidth || panel.clientWidth || 320
+          const h = root.clientHeight || Math.max(260, Math.round(w * 0.66))
+          renderer.setSize(w, h, false)
+          renderer.domElement.style.width = '100%'
+          renderer.domElement.style.height = '100%'
+          return { w, h }
+        }
+        const dims = size()
+        const camera = new THREE.PerspectiveCamera(45, (dims.w || 1) / (dims.h || 1), 0.1, 2000)
+        camera.position.z = 350
+        const ambient = new THREE.AmbientLight(0xffffff, 0.7)
+        const dir = new THREE.DirectionalLight(0xffffff, 0.8); dir.position.set(200, 200, 400)
+        scene.add(ambient); scene.add(dir)
+        const globe = new GlobeCtor()
+          .globeImageUrl('https://unpkg.com/three-globe@2.30.1/example/img/earth-dark.jpg')
+          .bumpImageUrl('https://unpkg.com/three-globe@2.30.1/example/img/earth-topology.png')
+          .showAtmosphere(true)
+          .atmosphereColor('#ffffff')
+          .atmosphereAltitude(0.12)
+          ; (async () => {
+            const urls = [
+              'https://unpkg.com/three-globe/example/datasets/ne_110m_admin_0_countries.geojson',
+              'https://raw.githubusercontent.com/vasturiano/three-globe/master/example/datasets/ne_110m_admin_0_countries.geojson',
+              'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json'
+            ]
+            for (const url of urls) {
+              try {
+                const r = await fetch(url, { mode: 'cors' })
+                if (!r.ok) continue
+                const data = await r.json()
+                const features = data.features || []
+                globe
+                  .polygonsData(features)
+                  .polygonCapColor(() => 'rgba(255,255,255,0)')
+                  .polygonSideColor(() => 'rgba(255,255,255,0)')
+                  .polygonStrokeColor(() => 'rgba(255,255,255,0.95)')
+                  .polygonsTransitionDuration(0)
+                break
+              } catch (err) { /* try next */ }
+            }
+          })()
+        // Реальные точки брендов по стране/городу
+        let brandPoints = await buildBrandPoints()
+        if (!brandPoints || brandPoints.length === 0) {
+          // fallback: ничего не рисуем, чтобы не было «штырей»
+          brandPoints = []
+        }
+        // Не рисуем столбики, только HTML-маркеры с «ножкой» и аватаром + кластер
+        globe.pointsData([])
+        scene.add(globe)
+
+        let groups = groupByLocation(brandPoints)
+        if (!groups || !groups.length) {
+          groups = [{ lat: 53.9006, lng: 27.5590, iso2: 'BY', country: 'BY', city: 'Minsk', items: [{ id: null, title: 'Demo', iso2: 'BY', logoUrl: '' }] }]
+        }
+        console.warn('[globe] groups (full):', JSON.parse(JSON.stringify(groups)))
+        // Покажем первый элемент отдельно для удобства
+        if (groups && groups.length) {
+          console.warn('[globe] first group sample:', groups[0])
+        }
+        // Rendering offsets for calibration (query: latOffset/lngOffset). Defaults: 0
+        let latOffset = 0, lngOffset = 0
+        function mapLngDeg(lng) {
+          return lng + lngOffset
+        }
+
+        try {
+          const sp = new URLSearchParams(window.location.search)
+          const hp = window.location.hash ? new URLSearchParams(window.location.hash.slice(1)) : null
+          const get = (k) => sp.get(k) || (hp && hp.get(k))
+          const lo = parseFloat(get('lngOffset'))
+          const la = parseFloat(get('latOffset'))
+          if (Number.isFinite(lo)) lngOffset = lo
+          if (Number.isFinite(la)) latOffset = la
+          console.warn('[globe] offsets:', { latOffset, lngOffset })
+        } catch { }
+        // Popup for clusters
+        let openPopup = null
+        function closePopup() { if (openPopup) { try { openPopup.remove() } catch { }; openPopup = null } }
+        panel.addEventListener('click', closePopup)
+        // Create anchored HTML markers via three-globe
+        // Force clear existing markers first
+        globe.htmlElementsData([])
+
+        // Use unified mapping consistent with manual overlay (global -90° shift)
+        globe
+          .htmlElementsData(groups)
+          .htmlLat(d => d.lat + latOffset)
+          .htmlLng(d => (d.lng + lngOffset) - 90)
+          .htmlAltitude(() => 0.03)
+          .htmlElement((d) => {
+            const rootEl = document.createElement('div'); d.__el = rootEl
+            rootEl.className = 'glb-anchor'
+            const pin = document.createElement('div'); pin.className = 'glb-pin'; rootEl.appendChild(pin)
+            // Pulsing dot + wave + stem
+            const dot = document.createElement('div'); dot.className = 'glb-dot'; pin.appendChild(dot)
+            const wave = document.createElement('div'); wave.className = 'glb-wave'; pin.appendChild(wave)
+            const stem = document.createElement('div'); stem.className = 'glb-stem'; pin.appendChild(stem)
+            const chip = document.createElement('div'); chip.className = 'glb-chip'; pin.appendChild(chip)
+            const stopPD = (e) => e.stopPropagation()
+            if (d.items.length === 1) {
+              chip.className = 'glb-chip glb-chip--avatar'
+              const it = d.items[0]
+              const lu = it.logoUrl; const validLogo = typeof lu === 'string' && lu.trim() && !lu.endsWith('/') && !/undefined|null/i.test(lu)
+              if (validLogo) { const img = document.createElement('img'); img.className = 'glb-avatar'; img.src = lu; img.onerror = () => { try { img.remove() } catch { }; if (it.iso2) { const f = document.createElement('img'); f.style.width = '24px'; f.style.height = '24px'; f.style.borderRadius = '999px'; f.style.objectFit = 'cover'; f.style.boxShadow = '0 0 8px rgba(0,0,0,.5)'; f.src = `https://flagcdn.com/24x18/${String(it.iso2).toLowerCase()}.png`; chip.appendChild(f) } else { const ini = document.createElement('div'); ini.className = 'glb-initial'; ini.textContent = (it.title || '?').slice(0, 1).toUpperCase(); chip.appendChild(ini) } }; chip.appendChild(img) }
+              else if (it.iso2) { const f = document.createElement('img'); f.style.width = '24px'; f.style.height = '24px'; f.style.borderRadius = '999px'; f.style.objectFit = 'cover'; f.style.boxShadow = '0 0 8px rgba(0,0,0,.5)'; f.src = `https://flagcdn.com/24x18/${String(it.iso2).toLowerCase()}.png`; chip.appendChild(f) }
+              else { const ini = document.createElement('div'); ini.className = 'glb-initial'; ini.textContent = (it.title || '?').slice(0, 1).toUpperCase(); chip.appendChild(ini) }
+              chip.addEventListener('pointerdown', stopPD)
+              chip.addEventListener('click', (e) => { e.stopPropagation(); const it = d.items[0]; if (it.id) window.navigateTo('./brand.html?id=' + encodeURIComponent(it.id)) })
+            } else {
+              const btn = document.createElement('button'); btn.className = 'glb-view'; btn.textContent = `Просмотреть (${d.items.length})`
+              chip.appendChild(btn)
+              btn.addEventListener('pointerdown', stopPD)
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closePopup()
+                const cont = document.createElement('div'); cont.className = 'glb-popup glb-popup--side'
+                cont.innerHTML = `<div class="glb-popup-header">${d.city || 'Город'}, ${d.country}</div>`
+                d.items.slice(0, 20).forEach(it => {
+                  const row = document.createElement('div'); row.className = 'glb-popup-item'
+                  row.addEventListener('click', (e) => { e.stopPropagation(); if (it.id) { window.navigateTo('./brand.html?id=' + encodeURIComponent(it.id)) } })
+                  const ava = document.createElement('img'); ava.className = 'ava'; if (it.logoUrl) ava.src = it.logoUrl
+                  const nm = document.createElement('div'); nm.textContent = it.title || 'Без названия'
+                  row.appendChild(ava); row.appendChild(nm); cont.appendChild(row)
+                })
+                panel.appendChild(cont)
+                cont.addEventListener('pointerdown', stopPD); cont.addEventListener('click', stopPD)
+                openPopup = cont
+              })
+            }
+            return rootEl
+          })
+        // Occlusion: hide elements on backside
+        // Correct geographic mapping to match three-globe internals
+        // phi measured from +Y (north pole): phi = 90° - lat; theta = mapLngDeg(lng) + 180°
+        function llToVec3(lat, lng, alt = 0.02) {
+          const R = globe.getGlobeRadius?.() ?? 100
+          // Try to match three-globe internal coordinate system
+          // phi = colatitude (0 at north pole, π at south pole)  
+          // theta = azimuth (0 at prime meridian)
+          // Global offset to align with real geography (calibrated to London)
+          const phi = THREE.MathUtils.degToRad(90 - (lat + latOffset))
+          const theta = THREE.MathUtils.degToRad((lng + lngOffset) - 90)
+          const r = R * (1 + alt)
+
+          // Spherical to cartesian (three-globe style)
+          const x = r * Math.sin(phi) * Math.cos(theta)
+          const y = r * Math.cos(phi)
+          const z = -r * Math.sin(phi) * Math.sin(theta)
+
+          const v = new THREE.Vector3(x, y, z)
+
+          try {
+            console.log('[llToVec3] input:', { lat, lng }, 'phi:', phi.toFixed(4), 'theta:', theta.toFixed(4), 'vec:', v.toArray().map(n => n.toFixed(2)))
+          } catch (e) { }
+          return v
+        }
+
+        function updateHtmlOcclusion() {
+          try { globe.updateMatrixWorld(true) } catch { }
+          const center = new THREE.Vector3(); try { globe.getWorldPosition(center) } catch { }
+          const camDir = camera.position.clone().sub(center).normalize()
+          for (const d of groups) {
+            const el = d.__el; if (!el) continue
+            const vecWorld = llToVec3(d.lat, d.lng, 0.02).applyMatrix4(globe.matrixWorld)
+            const ptDir = vecWorld.clone().sub(center).normalize()
+            const isFront = ptDir.dot(camDir) > 0.08
+            // Keep chip visible always; hide ground visuals when on backside
+            el.style.display = 'block'
+            const dot = el.querySelector('.glb-dot')
+            const wave = el.querySelector('.glb-wave')
+            const stem = el.querySelector('.glb-stem')
+            const chip = el.querySelector('.glb-chip')
+            if (dot) dot.style.opacity = isFront ? '1' : '0'
+            if (wave) wave.style.opacity = isFront ? '1' : '0'
+            if (stem) stem.style.opacity = isFront ? '1' : '0'
+            if (chip) chip.style.opacity = '1'
+          }
+        }
+
+        // Fallback: manual overlay markers if htmlElementsData didn't attach (Telegram Web quirk)
+        let manualOverlay = null
+        let manualMarkers = null
+        function worldToScreen(vec) {
+          const v = vec.clone().project(camera)
+          const w = root.clientWidth, h = root.clientHeight
+          const x = (v.x + 1) / 2 * w
+          const y = (1 - v.y) / 2 * h
+          const visible = v.z < 1 && v.z > -1
+          return { x, y, visible }
+        }
+        function updateManualMarkerPositions() {
+          if (!manualMarkers) return
+          try { globe.updateMatrixWorld(true) } catch { }
+          const center = new THREE.Vector3(); try { globe.getWorldPosition(center) } catch { }
+          const camDir = camera.position.clone().sub(center).normalize()
+          for (const m of manualMarkers) {
+            const vecWorld = llToVec3(m.g.lat, m.g.lng, 0.03).applyMatrix4(globe.matrixWorld)
+            const s = worldToScreen(vecWorld)
+            const isFront = vecWorld.clone().sub(center).normalize().dot(camDir) > 0.08
+            // Pin exactly to computed position (no smoothing)
+            m.el.style.position = 'absolute'
+            m.el.style.left = '0px'
+            m.el.style.top = '0px'
+            m.el.style.transform = `translate3d(${Math.round(s.x)}px, ${Math.round(s.y)}px, 0)`
+            m.el.style.display = (s.visible && isFront) ? 'block' : 'none'
+          }
+        }
+        function createManualMarkers(gs) {
+          manualOverlay = document.createElement('div')
+          manualOverlay.className = 'glb-overlay'
+          root.appendChild(manualOverlay)
+          const stopPD = (e) => e.stopPropagation()
+          manualMarkers = gs.map(g => {
+            const el = document.createElement('div')
+            el.className = 'glb-anchor'
+            el.style.position = 'absolute'
+            el.style.left = '0px'
+            el.style.top = '0px'
+            el.style.willChange = 'transform'
+            const pin = document.createElement('div'); pin.className = 'glb-pin'; el.appendChild(pin)
+            const dot = document.createElement('div'); dot.className = 'glb-dot'; pin.appendChild(dot)
+            const wave = document.createElement('div'); wave.className = 'glb-wave'; pin.appendChild(wave)
+            const stem = document.createElement('div'); stem.className = 'glb-stem'; pin.appendChild(stem)
+            const chip = document.createElement('div'); chip.className = 'glb-chip'; pin.appendChild(chip)
+            if (g.items && g.items.length === 1) {
+              chip.className = 'glb-chip glb-chip--avatar'
+              const it = g.items[0]
+              const lu = it.logoUrl; const validLogo = typeof lu === 'string' && lu.trim() && !lu.endsWith('/') && !/undefined|null/i.test(lu)
+              if (validLogo) { const img = document.createElement('img'); img.className = 'glb-avatar'; img.src = lu; img.onerror = () => { try { img.remove() } catch { }; if (it.iso2) { const f = document.createElement('img'); f.style.width = '24px'; f.style.height = '24px'; f.style.borderRadius = '999px'; f.style.objectFit = 'cover'; f.style.boxShadow = '0 0 8px rgba(0,0,0,.5)'; f.src = `https://flagcdn.com/24x18/${String(it.iso2).toLowerCase()}.png`; chip.appendChild(f) } }; chip.appendChild(img) }
+              else if (it.iso2) { const f = document.createElement('img'); f.style.width = '24px'; f.style.height = '24px'; f.style.borderRadius = '999px'; f.style.objectFit = 'cover'; f.style.boxShadow = '0 0 8px rgba(0,0,0,.5)'; f.src = `https://flagcdn.com/24x18/${String(it.iso2).toLowerCase()}.png`; chip.appendChild(f) }
+              chip.addEventListener('pointerdown', stopPD)
+              chip.addEventListener('click', (e) => { e.stopPropagation(); if (it.id) window.navigateTo('./brand.html?id=' + encodeURIComponent(it.id)) })
+            } else {
+              const btn = document.createElement('button'); btn.className = 'glb-view'; btn.textContent = `Просмотреть (${(g.items || []).length})`
+              chip.appendChild(btn)
+              btn.addEventListener('pointerdown', stopPD)
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closePopup()
+                const cont = document.createElement('div'); cont.className = 'glb-popup glb-popup--side'
+                cont.innerHTML = `<div class="glb-popup-header">${g.city || 'Город'}, ${g.country}</div>`
+                g.items.slice(0, 20).forEach(it => {
+                  const row = document.createElement('div'); row.className = 'glb-popup-item'
+                  row.addEventListener('click', (e) => { e.stopPropagation(); if (it.id) { window.navigateTo('./brand.html?id=' + encodeURIComponent(it.id)) } })
+                  const ava = document.createElement('img'); ava.className = 'ava'; if (it.logoUrl) ava.src = it.logoUrl
+                  const nm = document.createElement('div'); nm.textContent = it.title || 'Без названия'
+                  row.appendChild(ava); row.appendChild(nm); cont.appendChild(row)
+                })
+                panel.appendChild(cont)
+                cont.addEventListener('pointerdown', stopPD); cont.addEventListener('click', stopPD)
+                openPopup = cont
+              })
+            }
+            manualOverlay.appendChild(el)
+            return { g, el }
+          })
+          updateManualMarkerPositions()
+        }
+        // Fallback to manual overlay markers if HTML anchors didn't attach (Telegram quirk)
+        setTimeout(() => {
+          try {
+            const anchors = root.querySelectorAll('.glb-anchor').length
+            const hasHtml = anchors > 0
+            console.warn('[globe] html markers check:', { anchors, hasHtml })
+            if (!hasHtml) {
+              console.warn('[globe] using manual overlay fallback')
+              createManualMarkers(groups)
+            }
+          } catch (e) {
+            console.error('[globe] html markers check failed', e)
+            createManualMarkers(groups)
+          }
+        }, 800)
+        // Manual controls (drag to rotate, wheel/pinch to zoom)
+        let isDrag = false, lastX = 0, lastY = 0
+        const minZ = 180, maxZ = 500
+        const autoRotate = { on: true, speed: 0.001 }
+        let userPaused = false
+          ; (() => {
+            try {
+              if (!document.getElementById('globePauseBtn')) {
+                const btn = document.createElement('button')
+                btn.id = 'globePauseBtn'
+                btn.className = 'icon-btn'
+                btn.title = 'Пауза вращения'
+                btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
+                btn.addEventListener('click', () => {
+                  userPaused = !userPaused
+                  autoRotate.on = !userPaused
+                  btn.innerHTML = autoRotate.on
+                    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
+                    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>'
+                })
+                panel.appendChild(btn)
+              }
+            } catch { }
+          })()
+        const pointers = new Map()
+        let pinchBase = null
+        function distance(a, b) { const dx = a.x - b.x, dy = a.y - b.y; return Math.hypot(dx, dy) }
+        root.addEventListener('pointerdown', (e) => {
+          isDrag = true; lastX = e.clientX; lastY = e.clientY; autoRotate.on = false; root.setPointerCapture(e.pointerId)
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          if (pointers.size === 2) {
+            const arr = [...pointers.values()]; pinchBase = { d: distance(arr[0], arr[1]), z: camera.position.z }
+          }
+        })
+        root.addEventListener('pointerup', (e) => {
+          isDrag = false; autoRotate.on = !userPaused; try { root.releasePointerCapture(e.pointerId) } catch { }
+          pointers.delete(e.pointerId); if (pointers.size < 2) pinchBase = null
+        })
+        root.addEventListener('pointercancel', (e) => {
+          isDrag = false; autoRotate.on = !userPaused; try { root.releasePointerCapture(e.pointerId) } catch { }
+          pointers.delete(e.pointerId); if (pointers.size < 2) pinchBase = null
+        })
+        root.addEventListener('pointermove', (e) => {
+          // Prevent page scroll while interacting
+          if (e.pointerType === 'touch') { e.preventDefault() }
+          // Track pointers for pinch
+          if (pointers.has(e.pointerId)) {
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+            if (pointers.size === 2 && pinchBase) {
+              const arr = [...pointers.values()]
+              const d = distance(arr[0], arr[1])
+              const scale = pinchBase.d > 0 ? d / pinchBase.d : 1
+              const targetZ = pinchBase.z / Math.max(0.5, Math.min(2, scale))
+              camera.position.z = Math.max(minZ, Math.min(maxZ, targetZ))
+              return
+            }
+          }
+          if (!isDrag) return
+          const dx = e.clientX - lastX
+          const dy = e.clientY - lastY
+          lastX = e.clientX; lastY = e.clientY
+          globe.rotation.y += dx * 0.005
+          globe.rotation.x += dy * 0.003
+          globe.rotation.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, globe.rotation.x))
+        })
+        root.addEventListener('wheel', (e) => {
+          e.preventDefault()
+          const dz = e.deltaY * 0.25
+          camera.position.z = Math.max(minZ, Math.min(maxZ, camera.position.z + dz))
+        }, { passive: false })
+        function animate() {
+          if (autoRotate.on) globe.rotation.y += autoRotate.speed
+          updateHtmlOcclusion()
+          updateManualMarkerPositions()
+          renderer.render(scene, camera)
+          requestAnimationFrame(animate)
+        }
+        animate()
+        const ro = new (window.ResizeObserver || function (cb) { window.addEventListener('resize', cb) })(() => {
+          try {
+            const s = size()
+            camera.aspect = (s.w || 1) / (s.h || 1)
+            camera.updateProjectionMatrix()
+            updateHtmlOcclusion()
+            updateManualMarkerPositions()
+          } catch (e) { }
+        })
+        try { ro.observe(panel) } catch { }
+      } catch (e) { console.warn('Globe init failed', e) }
+    }
+
+    async function fetchBrands() {
+      const endpoints = [
+        '/public/brands',
+        '/api/brands',
+        '/public/brands.json'
+      ]
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url)
+          if (!res.ok) continue
+          const data = await res.json().catch(() => null)
+          if (Array.isArray(data)) {
+            return data.filter(b => (b.title && String(b.title).trim()))
+          }
+        } catch { /* try next */ }
+      }
+      return []
+    }
+
+    async function getStoredBrandFallback() {
+      try {
+        const s = window.UniversalStorage
+        if (!s) return null
+        const cc = (await s.getItem('last_brand_country')) || ''
+        const city = (await s.getItem('last_brand_city')) || ''
+        const title = (await s.getItem('last_brand_title')) || ''
+        if (cc && city) {
+          const geo = await geocodeCity(cc, city)
+          if (geo) { return { lat: geo.lat, lng: geo.lng, iso2: String(cc).toUpperCase(), id: null, title } }
+        }
+      } catch { }
+      return null
+    }
+
+    async function loadFollowedBrands() {
+      try {
+        console.log('Loading followed brands...')
+        const response = await fetch('/api/brands/followed', {
+          headers: await getAuthHeaders()
+        })
+
+        console.log('Followed brands response status:', response.status)
+
+        if (response.ok) {
+          const followed = await response.json()
+          console.log('Followed brands data:', followed)
+          followedBrands = new Set(followed.map(b => b.id))
+          console.log('Followed brands set:', followedBrands)
+        } else {
+          console.error('Failed to load followed brands:', response.status)
+        }
+      } catch (error) {
+        console.error('Error loading followed brands:', error)
+      }
+    }
+
+    function render(brands) {
+      const q = (document.getElementById('q').value || '').toLowerCase()
+      const root = document.getElementById('list')
+      root.innerHTML = ''
+
+      // Filter brands based on current filter and search query
+      let filteredBrands = brands.filter(b => b.title.toLowerCase().includes(q))
+
+      if (currentFilter === 'followed') {
+        filteredBrands = filteredBrands.filter(b => followedBrands.has(b.id))
+      }
+
+      if (filteredBrands.length === 0) {
+        const emptyMessage = currentFilter === 'followed'
+          ? 'Вы пока не отслеживаете ни одного бренда'
+          : 'Бренды не найдены'
+        root.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">${emptyMessage}</div>`
+        return
+      }
+
+      filteredBrands.forEach(b => {
+        const a = document.createElement('a')
+        a.className = 'brandcard'
+        a.href = './brand.html?id=' + encodeURIComponent(b.id)
+
+        const img = document.createElement('img')
+        img.className = 'avatar'
+        img.alt = b.title
+        if (b.logo_url) img.src = normalizeUploadUrl(b.logo_url)
+        a.appendChild(img)
+
+        const block = document.createElement('div')
+        block.innerHTML = `<div style="font-weight:600">${b.title}</div>`
+        a.appendChild(block)
+
+        // Apply gradient cover if present (like in product.html)
+        try {
+          const cover = b.cover_url ? normalizeUploadUrl(b.cover_url) : null
+          if (cover) {
+            a.classList.add('brand-gradient')
+            a.style.setProperty('--brand-cover-url', `url('${cover}')`)
+            let cs = b.cover_settings
+            if (typeof cs === 'string') { try { cs = JSON.parse(cs) } catch { cs = {} } }
+            const posX = Number.isFinite(Number(cs?.posX)) ? Math.max(0, Math.min(100, Number(cs.posX))) : 50
+            const posY = Number.isFinite(Number(cs?.posY)) ? Math.max(0, Math.min(100, Number(cs.posY))) : 50
+            const zm = Number.isFinite(Number(cs?.zoom)) ? Math.max(1, Math.min(2.5, Number(cs.zoom))) : 1
+            a.style.setProperty('--brand-cover-pos', `${posX}% ${posY}%`)
+            a.style.setProperty('--brand-cover-scale', String(zm))
+          }
+        } catch (e) { /* ignore */ }
+
+        // Add follow indicator if user follows this brand
+        if (followedBrands.has(b.id)) {
+          const indicator = document.createElement('div')
+          indicator.className = 'follow-indicator'
+          indicator.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6-4.35-8.5-7.2C1.2 11.2 2 8 4.7 6.8A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.3-1.2c2.7 1.2 3.5 4.4 1.2 7.0C18 16.65 12 21 12 21z"></path></svg>'
+          indicator.title = 'Вы подписаны на этот бренд'
+          a.appendChild(indicator)
+        }
+
+        root.appendChild(a)
+      })
+    }
+
+    function setActiveTab(tabId) {
+      document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'))
+      document.getElementById(tabId).classList.add('active')
+    }
+
+    // Function to refresh followed brands and re-render
+    async function refreshFollowedBrands() {
+      await loadFollowedBrands()
+      render(cache)
+    }
+
+    async function init() {
+      const brands = await fetchBrands()
+      await loadFollowedBrands()
+      cache = brands
+      render(cache)
+
+      // Tab handlers
+      document.getElementById('allTab').addEventListener('click', () => {
+        currentFilter = 'all'
+        setActiveTab('allTab')
+        render(cache)
+      })
+
+      document.getElementById('followedTab').addEventListener('click', async () => {
+        currentFilter = 'followed'
+        setActiveTab('followedTab')
+        // Refresh followed brands when switching to followed tab
+        await refreshFollowedBrands()
+      })
+
+      // Listen for page visibility change to refresh when user comes back from brand page
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          refreshFollowedBrands()
+        }
+      })
+    }
+
+
+    // Update cart badge
+    async function updateCartBadge() {
+      try {
+        const cart = await window.getCart()
+        const badge = document.getElementById('cartBadgeNav')
+        if (!badge) return
+
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count.toString()
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      } catch (error) {
+        console.error('Error updating cart badge:', error)
+      }
+    }
+
+    let cache = []
+    init()
+    // Инициализируем глобус после рендера вкладок
+    initGlobe()
+    updateCartBadge()
+    document.getElementById('q').addEventListener('input', () => render(cache))
+  </script>
+</body>
+
+</html>

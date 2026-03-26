@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Analytics — Статистика бренда v2</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/common.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="./assets/js/telegram-init.js?v=5"></script>
+    <script src="./assets/js/storage.js?v=5"></script>
+    <script src="./assets/js/browser-gate.js?v=3"></script>
+
+    <style>
+        body {
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
+            backdrop-filter: blur(10px) saturate(1.06);
+            -webkit-backdrop-filter: blur(10px) saturate(1.06);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .select,
+        .btn,
+        .input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font: inherit;
+        }
+
+        .select, .btn, .input { color-scheme: dark; }
+        .select:focus, .select:active, .btn:focus, .btn:active { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2); }
+        select option { background: #121212; color: #fff; }
+
+        .btn {
+            cursor: pointer;
+            transition: .15s;
+            white-space: nowrap;
+        }
+
+        .btn.primary {
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .chart-wrap {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .chart-wrap canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+        }
+
+        .link-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; font-size:14px; color:#fff; opacity:.92; }
+        .link-actions { display:flex; gap:6px; align-items:center; }
+        .btn.danger { border-color: rgba(255, 71, 87, 0.5); color: #ff6b6b; }
+
+        #linksCard .input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #linksCard .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .link-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            word-break: break-all;
+        }
+
+        .link-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .small {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .big-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .px {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .py {
+            padding-top: .75rem;
+            padding-bottom: .75rem;
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: 17px;
+        }
+
+        .header .chip {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-left: 0;
+            padding: 0;
+        }
+
+        .header .chip::before {
+            content: '';
+            display: block;
+            width: 30px;
+            height: 30px;
+            background-color: white;
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #productSelect {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header telegram-safe-area">
+        <div class="row px py">
+            <a class="chip" href="./brand-dashboard.html" aria-label="Назад"></a>
+            <div class="row" style="flex:1 1 auto;opacity:.85">
+                <div class="title">Аналитика</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="card" id="viewsCard">
+            <div class="controls">
+                <div class="control-group" style="width:100%">
+                    <select id="periodSelect" class="select" style="flex:1">
+                        <option value="day">День</option>
+                        <option value="week" selected>Неделя</option>
+                        <option value="month">Месяц</option>
+                    </select>
+                    <select id="modeSelect" class="select" style="flex:1">
+                        <option value="overall" selected>Общее</option>
+                        <option value="byProduct">По товару</option>
+                    </select>
+                    <button id="reloadBtn" class="btn" style="flex:1">Обновить</button>
+                </div>
+                <select id="productSelect" class="select" style="display:none;width:100%;margin-top:8px;"></select>
+            </div>
+
+            <!-- Контейнер, где появятся 4 графика -->
+            <div id="chartsContainer"></div>
+        </section>
+
+        <section class="card" id="linksCard">
+            <div class="section-title">Реферальные ссылки</div>
+            <div style="display:flex; gap:8px; flex-direction:column;">
+                <input id="linkLabel" class="input" placeholder="Метка ссылки (конкурс, пост, рассылка...)" style="width:100%;box-sizing:border-box;" />
+                <select id="linkProductSelect" class="select">
+                    <option value="">На весь бренд (профиль)</option>
+                </select>
+                <button id="createLinkBtn" class="btn primary">Создать</button>
+            </div>
+            <div class="small" style="margin-top:8px;">Сгенерированные ссылки — показывают количество переходов.</div>
+            <div class="links-list" id="linksList"></div>
+        </section>
+
+        <section class="card" id="profileViewsCard">
+            <div class="section-title">Просмотры профиля бренда</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div class="small">Сегодня</div>
+                    <div class="big-num" id="profileViewsToday">—</div>
+                </div>
+                <div>
+                    <div class="small">Неделя</div>
+                    <div class="big-num" id="profileViewsWeek">—</div>
+                </div>
+                <div>
+                    <div class="small">Месяц</div>
+                    <div class="big-num" id="profileViewsMonth">—</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let currentBrandId = null;
+        const chartsContainer = document.getElementById('chartsContainer');
+        const periodSelect = document.getElementById('periodSelect');
+        const modeSelect = document.getElementById('modeSelect');
+        const productSelect = document.getElementById('productSelect');
+        const reloadBtn = document.getElementById('reloadBtn');
+        const linksList = document.getElementById('linksList');
+        const createLinkBtn = document.getElementById('createLinkBtn');
+        const linkLabel = document.getElementById('linkLabel');
+
+        let charts = [];
+
+        async function fetchJSON(url, opts = {}) {
+            const headers = await getAuthHeaders();
+            return fetch(url, { headers, ...opts }).then(r => r.json());
+        }
+
+        async function loadBrandId() {
+            if (brandOverride) {
+                currentBrandId = Number(brandOverride);
+                return;
+            }
+            try {
+                const headers = await getAuthHeaders();
+                const res = await fetch('/api/my/brand', { headers });
+                const data = await res.json().catch(() => ({}));
+                currentBrandId = data?.brand?.id || null;
+            } catch (e) {
+                console.warn('loadBrandId failed (non-blocking)', e);
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const brandOverride = urlParams.get('brand_id');
+        try { if (brandOverride) { const back = document.querySelector('.header .chip'); if (back) back.setAttribute('href', './admin.html'); } } catch {}
+
+        async function populateProducts() {
+            try {
+                const headers = await getAuthHeaders();
+                const res = await fetch(`/api/my/products${brandOverride ? `?brand_id=${encodeURIComponent(brandOverride)}` : ''}`, { headers });
+                const products = await res.json();
+                const list = Array.isArray(products) ? products.filter(p => p.status === 'active' || !p.status) : [];
+                productSelect.innerHTML = '';
+                list.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = String(p.id);
+                    opt.textContent = p.title || `Товар #${p.id}`;
+                    productSelect.appendChild(opt);
+                });
+            } catch (e) {
+                console.warn('populateProducts failed', e);
+                productSelect.innerHTML = '';
+            }
+        }
+
+        async function getSeries() {
+            const period = periodSelect.value;
+            const mode = modeSelect.value;
+            const params = new URLSearchParams({ period, mode });
+            if (mode === 'byProduct' && productSelect.value) params.set('product_id', productSelect.value);
+            if (brandOverride) params.set('brand_id', brandOverride);
+            try { params.set('tz', String(-(new Date().getTimezoneOffset()))); } catch {}
+            const headers = await getAuthHeaders();
+            const res = await fetch(`/api/my/analytics/series?${params.toString()}`, { headers });
+            if (!res.ok) throw new Error('series_failed');
+            return res.json();
+        }
+
+        async function renderCharts() {
+            charts.forEach(c => c.destroy());
+            charts = [];
+            chartsContainer.innerHTML = '';
+
+            let series;
+            try {
+                series = await getSeries();
+            } catch (e) {
+                console.warn('Failed to load series', e);
+                return;
+            }
+
+            const titles = ['Просмотры', 'В лайкнутых', 'В корзине', 'Заказано'];
+            const keys = ['views', 'favorites', 'cart_adds', 'orders'];
+            const colors = ['#FFFFFF', '#7CFF00', '#00BFFF', '#FFA500'];
+
+            for (let i = 0; i < keys.length; i++) {
+                const labels = series.labels || [];
+                const data = (series.metrics?.[keys[i]] || []).map(Number);
+                const wrap = document.createElement('div');
+                wrap.className = 'chart-wrap card';
+                wrap.style.marginTop = '10px';
+                const title = document.createElement('div');
+                title.className = 'small';
+                title.textContent = titles[i];
+                title.style.marginBottom = '5px';
+                wrap.appendChild(title);
+                const canvas = document.createElement('canvas');
+                wrap.appendChild(canvas);
+                chartsContainer.appendChild(wrap);
+                const ctx = canvas.getContext('2d');
+                const maxVal = Math.max(0, ...data) || 1
+                const chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: titles[i],
+                            data,
+                            borderColor: colors[i],
+                            backgroundColor: colors[i] + '33',
+                            pointBackgroundColor: colors[i],
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 0, right: 0, bottom: 18, left: 0 } },
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: 'rgba(255,255,255,0.8)', maxRotation: 0, autoSkip: true }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: {
+                                beginAtZero: true,
+                                max: maxVal,
+                                ticks: {
+                                    color: 'rgba(255,255,255,0.85)',
+                                    precision: 0,
+                                    maxTicksLimit: 2,
+                                    callback: (value, index, ticks) => index === ticks.length - 1 ? Math.round(value).toLocaleString('ru-RU') : ''
+                                },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+                charts.push(chart);
+            }
+        }
+
+        async function loadProfileTotals() {
+            try {
+                const headers = await getAuthHeaders();
+                const res = await fetch(`/api/my/analytics/profile-views-totals${brandOverride ? `?brand_id=${encodeURIComponent(brandOverride)}` : ''}`, { headers });
+                if (!res.ok) throw new Error('totals_failed');
+                const data = await res.json();
+                document.getElementById('profileViewsToday').textContent = Number(data?.today || 0).toLocaleString('ru-RU');
+                document.getElementById('profileViewsWeek').textContent = Number(data?.week || 0).toLocaleString('ru-RU');
+                document.getElementById('profileViewsMonth').textContent = Number(data?.month || 0).toLocaleString('ru-RU');
+            } catch (e) {
+                console.warn('loadProfileTotals failed', e);
+            }
+        }
+
+        async function renderLinks() {
+            try {
+                const headers = await getAuthHeaders();
+                const res = await fetch(`/api/my/referrals${brandOverride ? `?brand_id=${encodeURIComponent(brandOverride)}` : ''}`, { headers });
+                const items = await res.json();
+                linksList.innerHTML = '';
+                (Array.isArray(items) ? items : []).forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'link-item';
+                    const top = document.createElement('div');
+                    top.className = 'link-row';
+                    const label = document.createElement('div');
+                    // Debug: log the item to see what we're getting
+                    console.log('Rendering link:', { id: item.id, code: item.code, product_id: item.product_id, label: item.label });
+                    const linkType = item.product_id ? ' [Товар]' : ' [Бренд]';
+                    const debugInfo = ` (pid:${item.product_id || 'null'})`;
+                    label.textContent = (item.label || item.code) + linkType + debugInfo;
+                    const actions = document.createElement('div');
+                    actions.className = 'link-actions';
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'btn';
+                    copyBtn.textContent = 'Копировать';
+                    copyBtn.onclick = () => {
+                        navigator.clipboard.writeText(item.url);
+                        copyBtn.textContent = '✓';
+                        setTimeout(() => (copyBtn.textContent = 'Копировать'), 1000);
+                    };
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn danger';
+                    delBtn.textContent = 'Удалить';
+                    delBtn.onclick = async () => {
+                        if (!confirm('Удалить ссылку?')) return;
+                        try {
+                            const headers = await getAuthHeaders();
+                            const r = await fetch(`/api/my/referrals/${item.id}${brandOverride ? `?brand_id=${encodeURIComponent(brandOverride)}` : ''}`, { method: 'DELETE', headers });
+                            if (r.ok) await renderLinks();
+                        } catch {}
+                    };
+                    actions.append(copyBtn, delBtn);
+                    top.append(label, actions);
+                    const url = document.createElement('div');
+                    url.className = 'small';
+                    url.textContent = item.url;
+                    const meta = document.createElement('div');
+                    meta.className = 'link-meta';
+                    const left = document.createElement('div');
+                    left.textContent = `Просмотры: ${Number(item.clicks || 0).toLocaleString('ru-RU')}`;
+                    const right = document.createElement('div');
+                    const when = item.created_at ? new Date(item.created_at) : null;
+                    right.textContent = when ? when.toLocaleString('ru-RU') : '';
+                    meta.append(left, right);
+                    el.append(top, url, meta);
+                    linksList.appendChild(el);
+                });
+            } catch (e) {
+                console.warn('renderLinks failed', e);
+                linksList.innerHTML = '';
+            }
+        }
+
+        async function populateLinkProductSelect() {
+            try {
+                const linkProductSelect = document.getElementById('linkProductSelect');
+                if (!linkProductSelect) return;
+                const headers = await getAuthHeaders();
+                const res = await fetch(`/api/my/products${brandOverride ? `?brand_id=${encodeURIComponent(brandOverride)}` : ''}`, { headers });
+                if (!res.ok) return;
+                const products = await res.json();
+                linkProductSelect.innerHTML = '<option value="">На весь бренд (профиль)</option>';
+                (Array.isArray(products) ? products : []).forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = `На товар: ${p.title}`;
+                    linkProductSelect.appendChild(opt);
+                });
+            } catch (e) {
+                console.warn('Failed to load products for link selector:', e);
+            }
+        }
+
+        createLinkBtn.onclick = async () => {
+            try {
+                const label = linkLabel.value.trim() || `link-${new Date().toISOString().slice(0, 19)}`;
+                const linkProductSelect = document.getElementById('linkProductSelect');
+                const productIdStr = linkProductSelect?.value || '';
+                const productId = productIdStr && productIdStr !== '' ? Number(productIdStr) : null;
+                console.log('Creating referral link:', { label, productIdStr, productId });
+                const headers = await getAuthHeaders();
+                headers['Content-Type'] = 'application/json';
+                const body = { label };
+                if (productId && !isNaN(productId)) {
+                    body.product_id = productId;
+                    console.log('Including product_id in request:', productId);
+                }
+                console.log('Request body:', body);
+                const res = await fetch('/api/my/referrals', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    console.error('Create failed:', res.status, errText);
+                    throw new Error('create_failed');
+                }
+                const result = await res.json();
+                console.log('Created link:', result);
+                linkLabel.value = '';
+                if (linkProductSelect) linkProductSelect.value = '';
+                await renderLinks();
+            } catch (e) {
+                console.warn('create referral failed', e);
+            }
+        };
+
+        reloadBtn.onclick = renderCharts;
+        periodSelect.onchange = renderCharts;
+        modeSelect.onchange = () => {
+            productSelect.style.display = modeSelect.value === 'byProduct' ? 'inline-block' : 'none';
+            renderCharts();
+        };
+
+        async function init() {
+            await loadBrandId();
+            await populateProducts();
+            await populateLinkProductSelect();
+            await renderCharts();
+            await renderLinks();
+            await loadProfileTotals();
+        }
+
+        init();
+    </script>
+
+</body>
+
+</html>

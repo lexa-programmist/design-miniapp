@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Streetwear — Профиль v2</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js?v=5"></script>
+  <script src="./assets/js/browser-gate.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728499604&r=1" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: saturate(1.1) blur(6px);
+      background: color-mix(in oklab, var(--color-bg) 85%, transparent);
+      border-bottom: 1px solid var(--color-border)
+    }
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: -20px;
+      padding: 0;
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124В12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+    }
+
+    /* Отступ для fullscreen режима Telegram WebApp */
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 60px)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .header>.row {
+      gap: .5rem
+    }
+
+    .header-spacer {
+      width: 38px;
+      height: 38px
+    }
+
+    .header-spacer+.header-spacer {
+      margin-left: 4px
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 110px)
+    }
+
+    /* Admin online bar */
+    .admin-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      font-weight: 600
+    }
+
+    .admin-bar .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15)
+    }
+
+    /* Dark web glass background accents */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 35% at 70% 20%, rgba(255, 255, 255, .08), transparent 60%),
+        radial-gradient(30% 30% at 30% 10%, rgba(0, 150, 255, .10), transparent 55%),
+        radial-gradient(45% 40% at 20% 75%, rgba(255, 120, 40, .08), transparent 60%);
+      filter: blur(26px) saturate(1.05);
+    }
+
+    /* Header minimal */
+    .header {
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    /* Glass cards */
+    .card {
+      background: rgba(0, 0, 0, .22);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(10px) saturate(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.06);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+
+    .section-title {
+      color: rgba(255, 255, 255, .92)
+    }
+
+    .list {
+      display: grid;
+      gap: 10px
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: .6rem .75rem;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 12px
+    }
+
+    .list-item:hover {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .18)
+    }
+
+    .list-item>div:first-child {
+      flex: 1 1 auto;
+      min-width: 0
+    }
+
+    .list-item>div:last-child {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 40%
+    }
+
+    .list-item>.chip {
+      flex: 0 0 auto
+    }
+
+    .list-item>.switch {
+      flex: 0 0 auto
+    }
+
+    /* Avatar ring subtle */
+    #userAvatar {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .3)
+    }
+
+    /* Switch glass */
+    .switch {
+      background: rgba(255, 255, 255, .14)
+    }
+
+    .switch.on {
+      background: color-mix(in oklab, var(--color-accent) 32%, black)
+    }
+
+    /* Section spacing */
+    .card+.card {
+      margin-top: 2px;
+      /* было 16px */
+    }
+
+
+    #profileCard {
+      margin-bottom: 25px;
+      /* чтобы под профилем осталось прежнее расстояние */
+    }
+
+
+    #privacySwitch.on,
+    #priceSwitch.on {
+      background: rgba(51, 255, 0, 0.164) !important;
+      /* фон активного состояния */
+    }
+
+    #privacySwitch.on::after,
+    #priceSwitch.on::after {
+      background: #ffffff !important;
+      /* сам кружок */
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div id="onlineAdminBar" class="admin-bar">
+        <span class="dot"></span>
+        <span>Онлайн: <span id="onlineCount">0</span></span>
+      </div>
+
+      <div class="row px py">
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <section class="card" style="text-align:center;padding:24px;position:relative" id="profileCard">
+          <div id="profileBackground"
+            style="position:absolute;inset:0;border-radius:16px;background:linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));z-index:0">
+          </div>
+          <div style="position:relative;z-index:1">
+            <div id="userAvatar"
+              style="width:80px;height:80px;border-radius:999px;background:var(--color-surface);border:2px solid rgba(255,255,255,.2);background-size:cover;background-position:center;margin:0 auto 16px auto;box-shadow:0 8px 24px rgba(0,0,0,.3)">
+            </div>
+            <div id="userDisplayName" style="font-weight:700;font-size:18px;margin-bottom:4px">Загрузка...</div>
+            <div id="userUsername" class="muted" style="font-size:14px;opacity:0.7">@username</div>
+            <button onclick="openEditModal()"
+              style="margin-top:12px;padding:8px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;cursor:pointer;color:rgba(255,255,255,.9);font-size:14px">Редактировать
+              профиль</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Аккаунт</div>
+          <div class="list">
+            <div class="list-item">
+              <div class="muted" style="font-size:13px">Имя / Ник</div>
+              <div id="accountUsername">@username</div>
+            </div>
+            <div class="list-item">
+              <div class="muted" style="font-size:13px">Роль</div>
+              <div id="accountRole">reader</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Приватность и уведомления</div>
+          <div class="list">
+            <div class="list-item">
+              <div>
+                <div>Приватный профиль</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">Другие пользователи не смогут просматривать ваш
+                  профиль</div>
+              </div>
+              <button id="privacySwitch" class="switch" role="switch" aria-pressed="false"
+                aria-label="Приватный профиль"></button>
+            </div>
+            <div class="list-item">
+              <div class="muted" style="font-size:13px">Изменения цен</div>
+              <button id="priceSwitch" class="switch" aria-pressed="false"
+                aria-label="Уведомления об изменении цены"></button>
+            </div>
+          </div>
+        </section>
+
+
+        <section class="card">
+          <div class="section-title">Покупки</div>
+          <div class="list">
+            <a class="list-item" href="./orders.html">
+              <div>История заказов</div><span class="chip">→</span>
+            </a>
+          </div>
+        </section>
+
+
+
+        <section class="card">
+          <div class="section-title">Роль и доступ</div>
+          <div class="list">
+            <a id="linkBrandApply" class="list-item" href="./brand-apply.html" style="display:none">
+              <div>Подать заявку на добавление бренда</div><span class="chip">→</span>
+            </a>
+            <a id="linkBrandDash" class="list-item" href="./brand-dashboard.html" style="display:none">
+              <div>Панель бренда (владельца)</div><span class="chip">→</span>
+            </a>
+            <a id="linkAdmin" class="list-item" href="./admin.html" style="display:none">
+              <div>Супер‑админ панель</div><span class="chip">→</span>
+            </a>
+            <button id="debugLogin" class="list-item"
+              style="display:none;width:100%;text-align:left;background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:.6rem .75rem">
+              <div>🔧 Войти как админ (debug)</div><span class="chip">→</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card" style="background: rgba(255,255,255,.04)">
+          <div class="list">
+            <a class="list-item" href="./oferta.html" style="opacity:.8;backdrop-filter: blur(8px)">
+              <div>Публичная оферта</div><span class="chip">→</span>
+            </a>
+            <a class="list-item" href="./confedential.html" style="opacity:.8;backdrop-filter: blur(8px)">
+              <div>Конфиденциальность</div><span class="chip">→</span>
+            </a>
+            <a class="list-item" href="./about.html" style="opacity:.8;backdrop-filter: blur(8px)">
+              <div>О приложении</div><span class="chip">→</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Edit Profile Modal -->
+    <div id="editModal"
+      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;padding:20px;overflow-y:auto">
+      <div
+        style="max-width:400px;margin:0 auto;background:rgba(20,20,20,.95);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:24px;backdrop-filter:blur(20px)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <h3 style="margin:0;font-size:18px">Редактировать профиль</h3>
+          <button onclick="closeEditModal()"
+            style="background:none;border:none;font-size:24px;cursor:pointer;color:rgba(255,255,255,.7)">×</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div>
+            <label style="display:block;margin-bottom:8px;font-size:14px;color:rgba(255,255,255,.8)">Никнейм</label>
+            <input id="editDisplayName" type="text" placeholder="Введите никнейм"
+              style="width:100%;padding:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:14px">
+          </div>
+
+          <div>
+            <label style="display:block;margin-bottom:8px;font-size:14px;color:rgba(255,255,255,.8)">Аватарка</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div id="previewAvatar"
+                style="width:50px;height:50px;border-radius:50%;background:var(--color-surface);border:1px solid rgba(255,255,255,.2);background-size:cover;background-position:center">
+              </div>
+              <button onclick="selectAvatar()"
+                style="padding:8px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;color:rgba(255,255,255,.9);font-size:12px">Выбрать
+                фото</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block;margin-bottom:8px;font-size:14px;color:rgba(255,255,255,.8)">Фон профиля</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div id="previewBackground"
+                style="width:60px;height:30px;border-radius:8px;background:linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,.2);background-size:cover;background-position:center">
+              </div>
+              <button onclick="selectBackground()"
+                style="padding:8px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;color:rgba(255,255,255,.9);font-size:12px">Выбрать
+                фон</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block;margin-bottom:8px;font-size:14px;color:rgba(255,255,255,.8)">Соцсети</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <input id="editTg" type="text" placeholder="Telegram (@username или ссылка)"
+                style="width:100%;padding:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:13px">
+              <input id="editInstagram" type="text" placeholder="Instagram (@username или ссылка)"
+                style="width:100%;padding:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:13px">
+              <input id="editTiktok" type="text" placeholder="TikTok (@username или ссылка)"
+                style="width:100%;padding:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:13px">
+              <input id="editWebsite" type="text" placeholder="Веб-сайт (ссылка)"
+                style="width:100%;padding:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:13px">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:20px">
+            <button onclick="saveProfile()"
+              style="flex:1;padding:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:8px;cursor:pointer;color:rgba(255,255,255,.9);font-weight:600">Сохранить</button>
+            <button onclick="closeEditModal()"
+              style="flex:1;padding:12px;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:8px;cursor:pointer;color:rgba(255,255,255,.7)">Отмена</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared footer will be injected here -->
+    <div id="footer-root"></div>
+
+  </div>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    // Load notification settings from API
+    async function loadNotificationSettings() {
+      try {
+        const response = await fetch('/api/notifications/settings', {
+          headers: await getAuthHeaders()
+        })
+
+        if (response.ok) {
+          const settings = await response.json()
+
+          // Update switches based on API response
+          const priceSwitch = document.getElementById('priceSwitch')
+          if (priceSwitch) {
+            const isOn = !!settings.price_changes
+            priceSwitch.classList.toggle('on', isOn)
+            priceSwitch.setAttribute('aria-pressed', isOn ? 'true' : 'false')
+          }
+        }
+      } catch (error) {
+        console.error('Error loading notification settings:', error)
+      }
+    }
+
+    // Save notification settings to API
+    async function saveNotificationSettings() {
+      try {
+        const priceSwitch = document.getElementById('priceSwitch')
+        const settings = {
+          price_changes: !!priceSwitch?.classList.contains('on')
+        }
+
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        await fetch('/api/notifications/settings', {
+          method: 'PUT',
+          headers: headers,
+          body: JSON.stringify(settings)
+        })
+      } catch (error) {
+        console.error('Error saving notification settings:', error)
+      }
+    }
+
+    // Toggle price change notifications switch with API sync
+    const priceSwitchEl = document.getElementById('priceSwitch')
+    if (priceSwitchEl) {
+      priceSwitchEl.addEventListener('click', async () => {
+        priceSwitchEl.classList.toggle('on')
+        priceSwitchEl.setAttribute('aria-pressed', priceSwitchEl.classList.contains('on') ? 'true' : 'false')
+        await saveNotificationSettings()
+      })
+    }
+
+    const linkAdmin = document.getElementById('linkAdmin')
+    const linkBrand = document.getElementById('linkBrandDash')
+    const linkBrandApply = document.getElementById('linkBrandApply')
+
+    // Wait for Telegram WebApp to load (with timeout)
+    function waitForTelegram(timeout = 3000) {
+      return new Promise((resolve) => {
+        const startTime = Date.now()
+
+        function check() {
+          if (window.Telegram?.WebApp) {
+            resolve(true)
+          } else if (Date.now() - startTime > timeout) {
+            console.warn('Telegram WebApp not loaded after timeout')
+            resolve(false)
+          } else {
+            setTimeout(check, 100)
+          }
+        }
+
+        check()
+      })
+    }
+
+    // Update user profile - prioritize saved data over Telegram data
+    async function updateUserProfile() {
+      try {
+        // First, try to load saved profile data from API
+        const headers = await getAuthHeaders()
+        const response = await fetch('/api/profile', { headers })
+
+        if (response.ok) {
+          const profileData = await response.json()
+          console.log('🖼️ Loaded saved profile data:', profileData)
+          console.log('🖼️ Avatar URL:', profileData.avatar_url)
+          console.log('🖼️ Background URL:', profileData.background_url)
+
+          // Cache profile locally to survive temporary auth failures
+          try { localStorage.setItem('profile_cache', JSON.stringify(profileData)) } catch { }
+
+          // Update display name (use saved or fallback to Telegram)
+          const userDisplayNameEl = document.getElementById('userDisplayName')
+          if (userDisplayNameEl) {
+            if (profileData.display_name) {
+              userDisplayNameEl.textContent = profileData.display_name
+            } else {
+              // Fallback to Telegram data
+              const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+              const displayName = telegramUser ?
+                telegramUser.first_name + (telegramUser.last_name ? ` ${telegramUser.last_name}` : '') :
+                'Пользователь'
+              userDisplayNameEl.textContent = displayName
+            }
+          }
+
+          // Update avatar (use saved or fallback to Telegram)
+          const userAvatarEl = document.getElementById('userAvatar')
+          if (userAvatarEl) {
+            if (profileData.avatar_url) {
+              console.log('🖼️ Setting custom avatar:', profileData.avatar_url)
+              userAvatarEl.style.backgroundImage = `url(${profileData.avatar_url})`
+              userAvatarEl.style.backgroundSize = 'cover'
+              userAvatarEl.style.backgroundPosition = 'center'
+            } else {
+              console.log('🖼️ No custom avatar, checking Telegram photo')
+              // Fallback to Telegram photo
+              const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+              if (telegramUser?.photo_url) {
+                console.log('🖼️ Using Telegram photo:', telegramUser.photo_url)
+                userAvatarEl.style.backgroundImage = `url(${telegramUser.photo_url})`
+                userAvatarEl.style.backgroundSize = 'cover'
+                userAvatarEl.style.backgroundPosition = 'center'
+                // Fire-and-forget: auto-upload Telegram avatar to server for global visibility
+                try { autoUploadTelegramAvatarIfMissing(profileData.avatar_url || '') } catch { }
+              } else {
+                console.log('🖼️ No Telegram photo available')
+              }
+            }
+          }
+
+          // Update background
+          const profileBackgroundEl = document.getElementById('profileBackground')
+          if (profileBackgroundEl) {
+            if (profileData.background_url) {
+              console.log('🖼️ Setting custom background:', profileData.background_url)
+              profileBackgroundEl.style.backgroundImage = `url(${profileData.background_url})`
+              profileBackgroundEl.style.backgroundSize = 'cover'
+              profileBackgroundEl.style.backgroundPosition = 'center'
+            } else {
+              console.log('🖼️ No custom background set')
+            }
+          }
+
+          // Update privacy switch
+          const privacySwitch = document.getElementById('privacySwitch')
+          if (privacySwitch) {
+            if (profileData.is_private) {
+              privacySwitch.classList.add('on')
+              privacySwitch.setAttribute('aria-pressed', 'true')
+            } else {
+              privacySwitch.classList.remove('on')
+              privacySwitch.setAttribute('aria-pressed', 'false')
+            }
+          }
+
+          // Update username (always from Telegram)
+          const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+          const username = telegramUser ?
+            (telegramUser.username ? `@${telegramUser.username}` : `ID: ${telegramUser.id}`) :
+            '@testuser'
+
+          const userUsernameEl = document.getElementById('userUsername')
+          const accountUsernameEl = document.getElementById('accountUsername')
+          if (userUsernameEl) userUsernameEl.textContent = username
+          if (accountUsernameEl) accountUsernameEl.textContent = username
+
+        } else {
+          // Try cached profile on API failure
+          console.log('API failed, trying cached profile')
+          try {
+            const cached = JSON.parse(localStorage.getItem('profile_cache') || 'null')
+            if (cached) {
+              const userDisplayNameEl = document.getElementById('userDisplayName')
+              if (cached.display_name && userDisplayNameEl) userDisplayNameEl.textContent = cached.display_name
+              const userAvatarEl = document.getElementById('userAvatar')
+              if (cached.avatar_url && userAvatarEl) userAvatarEl.style.backgroundImage = `url(${cached.avatar_url})`
+              const profileBackgroundEl = document.getElementById('profileBackground')
+              if (cached.background_url && profileBackgroundEl) {
+                profileBackgroundEl.style.backgroundImage = `url(${cached.background_url})`
+                profileBackgroundEl.style.backgroundSize = 'cover'
+                profileBackgroundEl.style.backgroundPosition = 'center'
+              }
+              // still update username from Telegram if available
+              const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+              const username = telegramUser ? (telegramUser.username ? `@${telegramUser.username}` : `ID: ${telegramUser.id}`) : '@testuser'
+              const userUsernameEl = document.getElementById('userUsername')
+              const accountUsernameEl = document.getElementById('accountUsername')
+              if (userUsernameEl) userUsernameEl.textContent = username
+              if (accountUsernameEl) accountUsernameEl.textContent = username
+              return
+            }
+          } catch { }
+          // Fallback to Telegram data if no cache
+          console.log('No cache available, using Telegram data')
+          loadTelegramProfile()
+          // Attempt to persist Telegram avatar on first visit
+          try { autoUploadTelegramAvatarIfMissing('') } catch { }
+        }
+      } catch (error) {
+        console.error('Error loading profile:', error)
+        // Try cached profile; then fallback to Telegram data
+        try {
+          const cached = JSON.parse(localStorage.getItem('profile_cache') || 'null')
+          if (cached) {
+            const userDisplayNameEl = document.getElementById('userDisplayName')
+            if (cached.display_name && userDisplayNameEl) userDisplayNameEl.textContent = cached.display_name
+            const userAvatarEl = document.getElementById('userAvatar')
+            if (cached.avatar_url && userAvatarEl) userAvatarEl.style.backgroundImage = `url(${cached.avatar_url})`
+            const profileBackgroundEl = document.getElementById('profileBackground')
+            if (cached.background_url && profileBackgroundEl) {
+              profileBackgroundEl.style.backgroundImage = `url(${cached.background_url})`
+              profileBackgroundEl.style.backgroundSize = 'cover'
+              profileBackgroundEl.style.backgroundPosition = 'center'
+            }
+            const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+            const username = telegramUser ? (telegramUser.username ? `@${telegramUser.username}` : `ID: ${telegramUser.id}`) : '@testuser'
+            const userUsernameEl = document.getElementById('userUsername')
+            const accountUsernameEl = document.getElementById('accountUsername')
+            if (userUsernameEl) userUsernameEl.textContent = username
+            if (accountUsernameEl) accountUsernameEl.textContent = username
+            return
+          }
+        } catch { }
+        loadTelegramProfile()
+        // Attempt to persist Telegram avatar on first visit
+        try { autoUploadTelegramAvatarIfMissing('') } catch { }
+      }
+    }
+
+    // Fallback function to load Telegram profile data
+    function loadTelegramProfile() {
+      const telegramUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+
+      if (telegramUser) {
+        console.log('Loading Telegram profile data:', telegramUser)
+
+        // Update display name
+        const displayName = telegramUser.first_name + (telegramUser.last_name ? ` ${telegramUser.last_name}` : '')
+        const userDisplayNameEl = document.getElementById('userDisplayName')
+        if (userDisplayNameEl) {
+          userDisplayNameEl.textContent = displayName || 'Пользователь'
+        }
+
+        // Update username with @ prefix
+        const username = telegramUser.username ? `@${telegramUser.username}` : `ID: ${telegramUser.id}`
+        const userUsernameEl = document.getElementById('userUsername')
+        const accountUsernameEl = document.getElementById('accountUsername')
+        if (userUsernameEl) userUsernameEl.textContent = username
+        if (accountUsernameEl) accountUsernameEl.textContent = username
+
+        // Update avatar if photo_url is available
+        if (telegramUser.photo_url) {
+          const userAvatarEl = document.getElementById('userAvatar')
+          if (userAvatarEl) {
+            userAvatarEl.style.backgroundImage = `url(${telegramUser.photo_url})`
+          }
+        }
+      } else {
+        console.log('No Telegram user data available, using defaults')
+        // Fallback for development/testing
+        const userDisplayNameEl = document.getElementById('userDisplayName')
+        const userUsernameEl = document.getElementById('userUsername')
+        const accountUsernameEl = document.getElementById('accountUsername')
+
+        if (userDisplayNameEl) userDisplayNameEl.textContent = 'Тестовый пользователь'
+        if (userUsernameEl) userUsernameEl.textContent = '@testuser'
+        if (accountUsernameEl) accountUsernameEl.textContent = '@testuser'
+      }
+    }
+
+    // Fetch role from backend
+    async function checkUserRole(mockId = null) {
+      // Wait for Telegram WebApp API to load
+      const telegramLoaded = await waitForTelegram()
+
+      // DEBUG: Log all Telegram WebApp data
+      console.log('=== TELEGRAM DEBUG ===')
+      console.log('Telegram loaded:', telegramLoaded)
+      console.log('window.Telegram:', window.Telegram)
+      console.log('WebApp:', window?.Telegram?.WebApp)
+      console.log('initData:', window?.Telegram?.WebApp?.initData)
+      console.log('initDataUnsafe:', window?.Telegram?.WebApp?.initDataUnsafe)
+      console.log('user:', window?.Telegram?.WebApp?.initDataUnsafe?.user)
+      console.log('user.id:', window?.Telegram?.WebApp?.initDataUnsafe?.user?.id)
+      console.log('user.id type:', typeof window?.Telegram?.WebApp?.initDataUnsafe?.user?.id)
+
+      try {
+        console.log('Fetching user role from /me...')
+
+        // Use unified auth headers from storage.js
+        const headers = await getAuthHeaders()
+
+        // Debug mock ID override
+        if (mockId) {
+          headers['x-mock-tg-id'] = mockId
+          console.log('Using mock ID override:', mockId)
+        }
+
+        console.log('Using auth headers:', headers)
+
+        // Determine Telegram context (same logic as storage.js)
+        const hasInitData = typeof window?.Telegram?.WebApp?.initData === 'string' && window.Telegram.WebApp.initData.length > 0
+        const hasUnsafeUser = !!(window?.Telegram?.WebApp?.initDataUnsafe?.user?.id)
+        const inTelegram = hasInitData || hasUnsafeUser
+
+        const meUrl = '/api/me'
+        console.log('Making API request to:', meUrl)
+        
+        // Use global apiRequest function if available, otherwise fallback to fetch
+        // Retry logic: if first attempt returns reader or fails, retry after 500ms
+        let userData
+        let retryCount = 0
+        const maxRetries = 2
+        
+        while (retryCount <= maxRetries) {
+          try {
+            if (window.apiRequest) {
+              const { data, ok } = await window.apiRequest(meUrl)
+              userData = data
+              console.log(`Backend response via apiRequest (attempt ${retryCount + 1}):`, meUrl, userData, 'ok:', ok)
+              
+              // If we got a valid role other than reader, or this is the last retry, break
+              if ((userData && userData.role && userData.role !== 'reader') || retryCount === maxRetries) {
+                break
+              }
+            } else {
+              const response = await fetch(meUrl, { headers })
+              userData = await response.json()
+              console.log(`Backend response via fetch (attempt ${retryCount + 1}):`, meUrl, userData)
+              
+              if ((userData && userData.role && userData.role !== 'reader') || retryCount === maxRetries) {
+                break
+              }
+            }
+          } catch (err) {
+            console.warn(`/api/me attempt ${retryCount + 1} failed:`, err)
+            if (retryCount === maxRetries) {
+              userData = { role: 'reader' }
+              break
+            }
+          }
+          
+          // Wait before retry
+          retryCount++
+          if (retryCount <= maxRetries) {
+            console.log(`Retrying /api/me in 500ms...`)
+            await new Promise(resolve => setTimeout(resolve, 500))
+          }
+        }
+
+        // Show debug login if no Telegram data and user is reader
+        const debugBtn = document.getElementById('debugLogin')
+        if (!telegramLoaded && userData.role === 'reader') {
+          if (debugBtn) debugBtn.style.display = 'flex'
+        } else {
+          if (debugBtn) debugBtn.style.display = 'none'
+        }
+
+        // Show/hide links based on role
+        if (userData.role === 'super_admin') {
+          console.log('User is super_admin - showing admin panel (brand owner panel hidden)')
+          if (linkAdmin) linkAdmin.style.display = 'flex'
+          if (linkBrand) linkBrand.style.display = 'none' // super_admin cannot access brand owner panel
+          if (linkBrandApply) linkBrandApply.style.display = 'none'
+          // Show online bar and start presence
+          const bar = document.getElementById('onlineAdminBar')
+          if (bar) bar.style.display = 'flex'
+          startPresence()
+        } else if (userData.role === 'brand_owner') {
+          console.log('User is brand_owner - showing brand dashboard')
+          if (linkAdmin) linkAdmin.style.display = 'none'
+          if (linkBrand) linkBrand.style.display = 'flex'
+          if (linkBrandApply) linkBrandApply.style.display = 'none'
+          // Hide online bar if visible
+          const bar = document.getElementById('onlineAdminBar')
+          if (bar) bar.style.display = 'none'
+        } else {
+          console.log('User is reader - showing apply option')
+          if (linkAdmin) linkAdmin.style.display = 'none'
+          if (linkBrand) linkBrand.style.display = 'none'
+          if (linkBrandApply) linkBrandApply.style.display = 'flex'
+          const bar = document.getElementById('onlineAdminBar')
+          if (bar) bar.style.display = 'none'
+        }
+
+        // Update role display in UI (explicit target)
+        const roleElement = document.getElementById('accountRole')
+        if (roleElement) roleElement.textContent = userData.role || 'reader'
+
+        // Update user profile data from Telegram
+        updateUserProfile()
+
+      } catch (error) {
+        console.error('Error fetching user role:', error)
+        // Fallback: hide admin links on error, show debug button
+        if (linkAdmin) linkAdmin.style.display = 'none'
+        if (linkBrand) linkBrand.style.display = 'none'
+        if (linkBrandApply) linkBrandApply.style.display = 'none'
+        const debugBtn = document.getElementById('debugLogin')
+        if (debugBtn) debugBtn.style.display = 'flex'
+      }
+    }
+
+    // ===== Presence (online) for super_admin =====
+    let hbTimer = null
+    let pollTimer = null
+    let hbIntervalMs = 30000
+    async function heartbeatOnce() {
+      try {
+        const res = await fetch('/api/presence/heartbeat', { method: 'POST', headers: await getAuthHeaders() })
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && data?.ttl) {
+          hbIntervalMs = Math.max(10000, Math.floor((data.ttl * 1000) / 2))
+          const el = document.getElementById('onlineCount')
+          if (el && typeof data.online === 'number') el.textContent = String(data.online)
+        }
+      } catch (e) { /* ignore */ }
+    }
+    async function pollOnline() {
+      try {
+        const res = await fetch('/api/online/count')
+        const data = await res.json().catch(() => ({}))
+        const el = document.getElementById('onlineCount')
+        if (el && typeof data.online === 'number') el.textContent = String(data.online)
+      } catch (e) { /* ignore */ }
+    }
+    function startPresence() {
+      if (hbTimer) clearInterval(hbTimer)
+      if (pollTimer) clearInterval(pollTimer)
+      // immediate ping and poll
+      heartbeatOnce()
+      pollOnline()
+      hbTimer = setInterval(heartbeatOnce, hbIntervalMs)
+      pollTimer = setInterval(pollOnline, 15000)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) heartbeatOnce()
+      })
+    }
+
+    // Debug login handler
+    document.getElementById('debugLogin')?.addEventListener('click', () => {
+      console.log('Debug login as admin')
+      checkUserRole('612646354')
+    })
+
+    // Update cart badge
+    async function updateCartBadge() {
+      try {
+        const cart = await window.getCart()
+        const badge = document.getElementById('cartBadgeNav')
+        if (!badge) return
+
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count.toString()
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      } catch (error) {
+        console.error('Error updating cart badge:', error)
+      }
+    }
+
+    // Convert remote image URL to WebP blob (CORS must be allowed by the source)
+    function convertImageUrlToWebPBlob(url, size = 200) {
+      return new Promise((resolve, reject) => {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas')
+            const ctx = canvas.getContext('2d')
+            canvas.width = size
+            canvas.height = size
+            // cover fit into square
+            const iw = img.naturalWidth || img.width
+            const ih = img.naturalHeight || img.height
+            const scale = Math.max(size / iw, size / ih)
+            const nw = iw * scale
+            const nh = ih * scale
+            const dx = (size - nw) / 2
+            const dy = (size - nh) / 2
+            ctx.drawImage(img, dx, dy, nw, nh)
+            canvas.toBlob((blob) => {
+              if (blob) resolve(blob); else reject(new Error('toBlob failed'))
+            }, 'image/webp', 0.9)
+          } catch (e) { reject(e) }
+        }
+        img.onerror = () => reject(new Error('Image load failed'))
+        img.src = url
+      })
+    }
+
+    // Auto-upload Telegram avatar once if no custom avatar is set
+    async function autoUploadTelegramAvatarIfMissing(prevAvatarUrl = '') {
+      try {
+        const tgUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+        if (!tgUser?.id || !tgUser?.photo_url) return
+        const uploadedFlagKey = `tg_avatar_uploaded:${tgUser.id}`
+        if (localStorage.getItem(uploadedFlagKey) === '1') return
+        // Confirm profile still has no avatar on server (best-effort)
+        let needUpload = true
+        try {
+          const r = await fetch('/api/profile', { headers: await getAuthHeaders() })
+          if (r.ok) { const p = await r.json().catch(() => null); if (p?.avatar_url) { localStorage.setItem(uploadedFlagKey, '1'); needUpload = false } }
+        } catch { }
+        if (!needUpload) return
+        // Convert and upload (fallback to server fetch when CORS blocks canvas)
+        let resp = null
+        try {
+          const blob = await convertImageUrlToWebPBlob(tgUser.photo_url, 200)
+          const form = new FormData()
+          form.append('avatar', blob, 'avatar.webp')
+          if (prevAvatarUrl) form.append('old_avatar_url', prevAvatarUrl)
+          form.append('source', 'telegram')
+          form.append('original_url', tgUser.photo_url)
+          const headers = await getAuthHeaders()
+          resp = await fetch('/api/profile/avatar', { method: 'POST', headers, body: form })
+        } catch (convErr) {
+          const form = new FormData()
+          if (prevAvatarUrl) form.append('old_avatar_url', prevAvatarUrl)
+          form.append('source', 'telegram')
+          form.append('original_url', tgUser.photo_url)
+          const headers = await getAuthHeaders()
+          resp = await fetch('/api/profile/avatar', { method: 'POST', headers, body: form })
+        }
+        if (resp.ok) {
+          const result = await resp.json().catch(() => ({}))
+          const url = result?.avatar_url || ''
+          if (url) {
+            // Update UI and cache
+            const userAvatarEl = document.getElementById('userAvatar')
+            if (userAvatarEl) {
+              userAvatarEl.style.backgroundImage = `url(${url})`
+              userAvatarEl.style.backgroundSize = 'cover'
+              userAvatarEl.style.backgroundPosition = 'center'
+            }
+            try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); cache.avatar_url = url; localStorage.setItem('profile_cache', JSON.stringify(cache)) } catch { }
+            localStorage.setItem(uploadedFlagKey, '1')
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // Profile editing functions
+    let selectedAvatarFile = null
+    let selectedBackgroundFile = null
+
+    async function openEditModal() {
+      // Pre-fill current values
+      document.getElementById('editDisplayName').value = document.getElementById('userDisplayName').textContent
+      // Prefill socials from API
+      try {
+        const headers = await getAuthHeaders()
+        const res = await fetch('/api/profile', { headers })
+        if (res.ok) {
+          const data = await res.json()
+          const s = data?.socials || null
+          document.getElementById('editTg').value = s?.telegram || s?.telegram_channel || ''
+          document.getElementById('editInstagram').value = s?.instagram || ''
+          document.getElementById('editTiktok').value = s?.tiktok || ''
+          document.getElementById('editWebsite').value = s?.website || ''
+        }
+      } catch { }
+
+      document.getElementById('editModal').style.display = 'block'
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none'
+      selectedAvatarFile = null
+      selectedBackgroundFile = null
+    }
+
+    function selectAvatar() {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = 'image/*'
+      input.onchange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+          selectedAvatarFile = file
+          const reader = new FileReader()
+          reader.onload = (ev) => {
+            document.getElementById('previewAvatar').style.backgroundImage = `url(${ev.target.result})`
+          }
+          reader.readAsDataURL(file)
+        }
+      }
+      input.click()
+    }
+
+    function selectBackground() {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = 'image/*'
+      input.onchange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+          selectedBackgroundFile = file
+          const reader = new FileReader()
+          reader.onload = (ev) => {
+            document.getElementById('previewBackground').style.backgroundImage = `url(${ev.target.result})`
+          }
+          reader.readAsDataURL(file)
+        }
+      }
+      input.click()
+    }
+
+    async function saveProfile() {
+      const newName = document.getElementById('editDisplayName').value.trim()
+      const tg = document.getElementById('editTg').value.trim()
+      const instagram = document.getElementById('editInstagram').value.trim()
+      const tiktok = document.getElementById('editTiktok').value.trim()
+      const website = document.getElementById('editWebsite').value.trim()
+
+      try {
+        // Update display name if provided
+        if (newName) {
+          const headers = await getAuthHeaders()
+          headers['Content-Type'] = 'application/json'
+
+          const response = await fetch('/api/profile/display-name', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ display_name: newName })
+          })
+
+          if (response.ok) {
+            document.getElementById('userDisplayName').textContent = newName
+            console.log('Display name updated to:', newName)
+          } else {
+            console.error('Failed to update display name')
+          }
+        }
+
+        // Upload avatar if selected
+        if (selectedAvatarFile) {
+          let oldUrl = ''
+          try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); if (cache?.avatar_url) oldUrl = cache.avatar_url } catch { }
+          await uploadImageAsWebP(selectedAvatarFile, '/api/profile/avatar', 'avatar', (result) => {
+            document.getElementById('userAvatar').style.backgroundImage = `url(${result.avatar_url})`
+            try {
+              const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}')
+              cache.avatar_url = result.avatar_url
+              localStorage.setItem('profile_cache', JSON.stringify(cache))
+            } catch { }
+            try { const tgId = window?.Telegram?.WebApp?.initDataUnsafe?.user?.id; if (tgId) localStorage.setItem(`tg_avatar_uploaded:${tgId}`, '1') } catch { }
+          }, { extraFields: { old_avatar_url: oldUrl, source: 'upload' } })
+        }
+
+        // Upload background if selected
+        if (selectedBackgroundFile) {
+          await uploadImageAsWebP(selectedBackgroundFile, '/api/profile/background', 'background', (result) => {
+            document.getElementById('profileBackground').style.backgroundImage = `url(${result.background_url})`
+            document.getElementById('profileBackground').style.backgroundSize = 'cover'
+            document.getElementById('profileBackground').style.backgroundPosition = 'center'
+            try {
+              const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}')
+              cache.background_url = result.background_url
+              localStorage.setItem('profile_cache', JSON.stringify(cache))
+            } catch { }
+          })
+        }
+
+        // Save socials
+        try {
+          const payload = {}
+          if (tg) { if (tg.startsWith('http') || tg.startsWith('tg:')) payload.telegram = tg; else payload.telegram = tg }
+          if (instagram) payload.instagram = instagram
+          if (tiktok) payload.tiktok = tiktok
+          if (website) payload.website = website
+          const headers2 = await getAuthHeaders(); headers2['Content-Type'] = 'application/json'
+          await fetch('/api/profile/socials', { method: 'POST', headers: headers2, body: JSON.stringify(payload) })
+        } catch (e) { console.warn('Failed to save socials', e) }
+
+        closeEditModal()
+      } catch (error) {
+        console.error('Error saving profile:', error)
+        alert('Ошибка при сохранении профиля')
+      }
+    }
+
+    async function uploadImageAsWebP(file, endpoint, fieldName, onSuccess, options = {}) {
+      return new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        const img = new Image()
+
+        img.onload = async () => {
+          const outW = fieldName === 'avatar' ? 200 : 400
+          const outH = fieldName === 'avatar' ? 200 : 200
+
+          canvas.width = outW
+          canvas.height = outH
+
+          ctx.drawImage(img, 0, 0, outW, outH)
+
+          canvas.toBlob(async (blob) => {
+            try {
+              const formData = new FormData()
+              formData.append(fieldName, blob, `${fieldName}.webp`)
+              if (options && options.extraFields && typeof options.extraFields === 'object') {
+                Object.entries(options.extraFields).forEach(([k, v]) => { if (v != null) formData.append(k, String(v)) })
+              }
+
+              const headers = await getAuthHeaders()
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: formData
+              })
+
+              if (response.ok) {
+                const result = await response.json()
+                onSuccess(result)
+                resolve(result)
+              } else {
+                reject(new Error('Upload failed'))
+              }
+            } catch (error) {
+              reject(error)
+            }
+          }, 'image/webp', 0.8)
+        }
+
+        img.onerror = () => reject(new Error('Image load failed'))
+        img.src = URL.createObjectURL(file)
+      })
+    }
+
+    // Privacy switch handler
+    document.getElementById('privacySwitch')?.addEventListener('click', async () => {
+      const privacySwitch = document.getElementById('privacySwitch')
+      const isPrivate = !privacySwitch.classList.contains('on')
+
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        const response = await fetch('/api/profile/privacy', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ is_private: isPrivate })
+        })
+
+        if (response.ok) {
+          // Update UI
+          if (isPrivate) {
+            privacySwitch.classList.add('on')
+            privacySwitch.setAttribute('aria-pressed', 'true')
+          } else {
+            privacySwitch.classList.remove('on')
+            privacySwitch.setAttribute('aria-pressed', 'false')
+          }
+        } else {
+          console.error('Failed to update privacy setting')
+        }
+      } catch (error) {
+        console.error('Error updating privacy:', error)
+      }
+    })
+
+    // Initialize role checking and load notification settings
+    checkUserRole()
+    loadNotificationSettings()
+    updateCartBadge()
+  </script>
+</body>
+
+</html>

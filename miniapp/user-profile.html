@@ -1,0 +1,1156 @@
+    <!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Профиль пользователя — Streetwear</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/dates.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/common.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      color: #fff;
+      background: #0b0b0f;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", "Noto Sans", Arial, "Apple Color Emoji", "Segoe UI Emoji"
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 16px 110px
+    }
+
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 0)
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    /* Back chip like product.html */
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: -10px;
+      padding: 0;
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+    }
+
+    .px {
+      padding-left: 16px;
+      padding-right: 16px
+    }
+
+    .py {
+      padding-top: 12px;
+      padding-bottom: 12px
+    }
+
+    .title {
+      font-weight: 700;
+      letter-spacing: .2px;
+      margin-left: 8px
+    }
+
+    /* Tabs like fits.html */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .filter-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .06);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .filter-tab:hover {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filter-tab.active {
+      background: transparent;
+      border-color: rgba(255, 255, 255, .8);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 0 10px rgba(255, 255, 255, .18)
+    }
+
+    .card {
+      background: rgba(0, 0, 0, .2);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 14px;
+      margin: 20px 0
+    }
+
+    .section-title {
+      padding: 12px 16px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    /* Hero cover (copied style from brand.html) */
+    .hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/1;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .06);
+      z-index: 0;
+      border-radius: 0
+    }
+
+    .hero.bleed {
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      width: 100vw;
+      border-radius: 0;
+      border: none
+    }
+
+    .card.bleed {
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      width: 100vw;
+      border-radius: 0;
+      border-left: none;
+      border-right: none
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      transform: scale(1);
+      display: none
+    }
+
+    .hero-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none
+    }
+
+    .hero-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      border: 3px solid rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      background: #222;
+      object-fit: cover
+    }
+
+    .profile-card.glass {
+      position: relative;
+      z-index: 1;
+      margin-top: -18px;
+      border-radius: 16px;
+      padding: 16px;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(12px) saturate(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      border: 1px solid rgba(255, 255, 255, .18)
+    }
+
+    .display-name {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center
+    }
+
+    .username {
+      opacity: .7;
+      text-align: center
+    }
+
+    .muted {
+      opacity: .65
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 12px
+    }
+
+    @media(min-width:740px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr)
+      }
+    }
+
+    .product-card {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .04)
+    }
+
+    /* Fits column like fits.html */
+    .fits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 12px
+    }
+
+    .fit-card {
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(12px) saturate(1.1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .fit-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .fit-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, .15)
+    }
+
+    .fit-user {
+      flex: 1
+    }
+
+    .fit-username {
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .fit-user-link.disabled {
+      pointer-events: none;
+      cursor: default
+    }
+
+    .fit-description {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      color: rgba(255, 255, 255, .85);
+      line-height: 1.4
+    }
+
+    .fit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .fit-likes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px
+    }
+
+    .like-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 8px;
+      border-radius: 10px
+    }
+
+    .like-btn.liked {
+      color: #ff6b6b
+    }
+
+    .like-btn:hover {
+      color: #ff6b6b;
+      transform: scale(1.08)
+    }
+
+    .like-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      transition: all .2s ease
+    }
+
+    .like-btn.liked svg {
+      fill: currentColor;
+      stroke: currentColor
+    }
+
+    .product-thumb,
+    .fit-thumb {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      background: #16161a
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .06);
+      position: relative
+    }
+
+    .product-info {
+      padding: 10px
+    }
+
+    .product-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .product-brand {
+      opacity: .7;
+      font-size: 12px
+    }
+
+    .empty {
+      padding: 18px;
+      color: rgba(255, 255, 255, .6);
+      text-align: center
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .pill {
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 999px;
+      padding: .35rem .7rem;
+      background: rgba(255, 255, 255, .08)
+    }
+
+    /* Gallery visuals (like index.html) */
+    .photo-gallery {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden
+    }
+
+    .gallery-track {
+      display: flex;
+      transition: transform 0.3s ease;
+      height: 100%
+    }
+
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .gallery-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2;
+      font-size: 12px;
+      color: white
+    }
+
+    .gallery-nav:hover {
+      background: rgba(255, 255, 255, 0.2)
+    }
+
+    .gallery-nav.prev {
+      left: 4px
+    }
+
+    .gallery-nav.next {
+      right: 4px
+    }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      z-index: 2
+    }
+
+    .gallery-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .gallery-dot.active {
+      background: rgba(255, 255, 255, 0.9)
+    }
+
+    /* Mini galleries for fits (like fits.html) */
+    .fit-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px
+    }
+
+    .fit-product-tile {
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 0;
+      min-width: 0
+    }
+
+    .mini-gallery {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 12px
+    }
+
+    .mini-track {
+      display: flex;
+      height: 100%;
+      transition: transform .25s ease
+    }
+
+    .mini-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .mini-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .mini-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .mini-nav.prev {
+      left: 4px
+    }
+
+    .mini-nav.next {
+      right: 4px
+    }
+
+    .mini-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      z-index: 2
+    }
+
+    .mini-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .5)
+    }
+
+    .mini-dot.active {
+      background: white
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" id="backBtn" href="./index.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none">
+          <div style="width:20px;height:20px;border-radius:6px;background:var(--color-accent)"></div>
+          <div id="title" class="title">Профиль</div>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="hero bleed">
+        <img id="uCover" class="hero-img" alt="cover" />
+        <div class="hero-center">
+          <img id="uAvatar" class="hero-avatar" alt="avatar" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card profile-card glass bleed">
+      <div id="displayName" class="display-name">Пользователь</div>
+      <div id="username" class="username">@username</div>
+      <div id="uSocials" class="chips" style="margin-top:10px"></div>
+    </section>
+
+    <!-- Tabs under profile info -->
+    <div class="px py">
+      <div class="filter-tabs">
+        <button id="tabBtnProducts" class="filter-tab active">Товары</button>
+        <button id="tabBtnFits" class="filter-tab">Фиты</button>
+      </div>
+    </div>
+
+    <!-- Tab: Products -->
+    <section id="tabProducts" class="card bleed">
+      <div class="section-title">Понравившиеся товары</div>
+      <div id="productsGrid" class="grid"></div>
+      <div id="productsEmpty" class="empty" style="display:none">Нет понравившихся товаров</div>
+    </section>
+
+    <!-- Tab: Fits -->
+    <section id="tabFits" class="card bleed" style="display:none">
+      <div class="section-title">Понравившиеся образы</div>
+      <div id="fitsGrid" class="fits-list"></div>
+      <div id="fitsEmpty" class="empty" style="display:none">Нет понравившихся образов</div>
+    </section>
+  </div>
+
+  <script>
+    function qs(s) { return document.querySelector(s) }
+    function qsa(s) { return Array.from(document.querySelectorAll(s)) }
+
+    function getQueryParam(name) {
+      const p = new URLSearchParams(location.search)
+      return p.get(name)
+    }
+
+    function formatTimeAgo(date) {
+      const dt = parseDateSafe(date)
+      if (isNaN(dt.getTime())) return ''
+      const now = new Date()
+      const diff = now.getTime() - dt.getTime()
+      const minutes = Math.floor(diff / (1000 * 60))
+      const hours = Math.floor(diff / (1000 * 60 * 60))
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+      if (minutes < 1) return 'только что'
+      if (minutes < 60) return `${minutes} мин`
+      if (hours < 24) return `${hours} ч`
+      if (days < 7) return `${days} дн`
+      return dt.toLocaleDateString('ru-RU')
+    }
+
+    function normalizeUploadUrl(u) {
+      try {
+        if (!u) return ''
+        if (u.startsWith('/uploads/')) return u
+        const parsed = new URL(u, window.location.origin)
+        return parsed.pathname.startsWith('/uploads/') ? parsed.pathname : u
+      } catch { return u || '' }
+    }
+
+    function setCover(url) {
+      const cover = qs('#uCover')
+      const src = normalizeUploadUrl(url)
+      if (cover) {
+        if (src) { cover.src = src; cover.style.display = 'block' }
+        else { cover.style.display = 'none' }
+      }
+    }
+
+    function setAvatar(url) {
+      const avatar = qs('#uAvatar')
+      const src = normalizeUploadUrl(url)
+      if (avatar) { avatar.src = src || '' }
+    }
+
+    function renderSocials(s) {
+      const wrap = qs('#uSocials')
+      if (!wrap) return
+      wrap.innerHTML = ''
+      let added = false
+      if (!s) { wrap.style.display = 'none'; return }
+      // Telegram
+      const tgRaw = s.telegram || s.telegram_channel
+      if (tgRaw) {
+        let href = ''
+        if (/^https?:\/\//i.test(tgRaw) || /^tg:/i.test(tgRaw)) href = tgRaw
+        else href = 'https://t.me/' + String(tgRaw).replace(/^@/, '')
+        const a = document.createElement('a'); a.href = href; a.className = 'pill'; a.textContent = 'Telegram'; a.target = '_blank'; a.rel = 'noopener noreferrer'; wrap.appendChild(a); added = true
+      }
+      // Instagram
+      if (s.instagram) {
+        const href = /^https?:\/\//i.test(s.instagram) ? s.instagram : 'https://instagram.com/' + String(s.instagram).replace(/^@/, '')
+        const a = document.createElement('a'); a.href = href; a.className = 'pill'; a.textContent = 'Inst'; a.target = '_blank'; a.rel = 'noopener noreferrer'; wrap.appendChild(a); added = true
+      }
+      // TikTok
+      if (s.tiktok) {
+        const href = /^https?:\/\//i.test(s.tiktok) ? s.tiktok : 'https://tiktok.com/@' + String(s.tiktok).replace(/^@/, '')
+        const a = document.createElement('a'); a.href = href; a.className = 'pill'; a.textContent = 'TikTok'; a.target = '_blank'; a.rel = 'noopener noreferrer'; wrap.appendChild(a); added = true
+      }
+      // Website
+      if (s.website) {
+        const siteRaw = String(s.website).replace(/^@/, '')
+        const href = /^https?:\/\//i.test(siteRaw) ? siteRaw : ('https://' + siteRaw)
+        const a = document.createElement('a'); a.href = href; a.className = 'pill'; a.textContent = 'Сайт'; a.target = '_blank'; a.rel = 'noopener noreferrer'; wrap.appendChild(a); added = true
+      }
+      wrap.style.display = added ? '' : 'none'
+    }
+
+    // Simple gallery state for product cards
+    const pgState = {}
+    function pgKey(pid) { return String(pid) }
+    function pgGo(pid, idx) {
+      const track = document.getElementById(`pg-track-${pid}`)
+      const dots = document.getElementById(`pg-dots-${pid}`)
+      if (track) { track.style.transform = `translateX(-${idx * 100}%)` }
+      if (dots) { Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === idx)) }
+      pgState[pgKey(pid)] = idx
+    }
+    function pgPrev(pid) {
+      const dots = document.getElementById(`pg-dots-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = pgState[pgKey(pid)] || 0
+      const next = (cur - 1 + total) % Math.max(1, total)
+      pgGo(pid, next)
+    }
+    function pgNext(pid) {
+      const dots = document.getElementById(`pg-dots-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = pgState[pgKey(pid)] || 0
+      const next = (cur + 1) % Math.max(1, total)
+      pgGo(pid, next)
+    }
+
+    function renderProducts(items) {
+      const grid = qs('#productsGrid'); const empty = qs('#productsEmpty')
+      if (!items || !items.length) { grid.innerHTML = ''; empty.style.display = 'block'; return }
+      empty.style.display = 'none'
+      const tg = getQueryParam('tg')
+      grid.innerHTML = items.map(p => {
+        const images = Array.isArray(p.images) ? p.images.filter(Boolean) : []
+        const hasMany = images.length > 1
+        const priceRub = (p.price_cents && Number.isFinite(Number(p.price_cents))) ? Math.round(p.price_cents / 100).toLocaleString('ru-RU') + ' ₽' : ''
+        const href = `./product.html?id=${encodeURIComponent(p.id)}&from=user-profile&tg=${encodeURIComponent(tg || '')}`
+        const pid = String(p.id)
+        return `
+          <a class="product-card" href="${href}" aria-label="Открыть товар" style="display:block">
+            <div class="product-image">
+              ${images.length ? `
+                <div class="photo-gallery">
+                  <div class="gallery-track" id="pg-track-${pid}">
+                    ${images.map((src, i) => `<div class=gallery-slide><img src="${src}" alt="${p.title || ''}" ${i > 0 ? 'loading="lazy"' : ''}></div>`).join('')}
+                  </div>
+                  ${hasMany ? `
+                    <button class="gallery-nav prev" onclick="event.preventDefault();event.stopPropagation(); pgPrev('${pid}')">‹</button>
+                    <button class="gallery-nav next" onclick="event.preventDefault();event.stopPropagation(); pgNext('${pid}')">›</button>
+                    <div class="gallery-dots" id="pg-dots-${pid}">
+                      ${images.map((_, i) => `<div class="gallery-dot ${i === 0 ? 'active' : ''}" onclick="event.preventDefault();event.stopPropagation(); pgGo('${pid}',${i})"></div>`).join('')}
+                    </div>
+                  `: ''}
+                </div>
+              ` : `<div class="product-thumb"></div>`}
+            </div>
+            <div class="product-info">
+              <div class="product-title" title="${p.title || ''}">${p.title || ''}</div>
+              <div class="product-brand">${p.brand_title ? p.brand_title : ''} ${priceRub ? ' • ' + priceRub : ''}</div>
+            </div>
+          </a>
+        `
+      }).join('')
+    }
+
+    // Mini gallery helpers (like fits.html)
+    const miniIdx = {}
+    function mgKey(fid, pid) { return `${fid}:${pid}` }
+    function mgGo(fid, pid, idx) {
+      const key = mgKey(fid, pid)
+      miniIdx[key] = idx
+      const track = document.getElementById(`mg-track-${fid}-${pid}`)
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      if (track) { track.style.transform = `translateX(-${idx * 100}%)` }
+      if (dots) { Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === idx)) }
+    }
+    function mgPrev(fid, pid) {
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[mgKey(fid, pid)] || 0
+      const next = (cur - 1 + total) % Math.max(1, total)
+      mgGo(fid, pid, next)
+    }
+    function mgNext(fid, pid) {
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[mgKey(fid, pid)] || 0
+      const next = (cur + 1) % Math.max(1, total)
+      mgGo(fid, pid, next)
+    }
+
+    function buildProductsGrid(products, fitId) {
+      const items = (Array.isArray(products) ? products : []).slice(0, 9)
+      if (!items.length) return buildSingleTileGallery([], fitId)
+      const tiles = items.map(p => {
+        const pidKey = p?.id ? String(p.id) : Math.random().toString(36).slice(2)
+        const prodId = p?.id ? String(p.id) : ''
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : []
+        const hasMany = imgs.length > 1
+        return `
+          <div class="fit-product-tile" ${prodId ? `data-pid="${prodId}"` : ''}>
+            <div class="mini-gallery">
+              <div class="mini-track" id="mg-track-${fitId}-${pidKey}">
+                ${imgs.map(src => `<div class=\"mini-slide\"><img src=\"${src}\" alt=\"\" loading=\"lazy\"></div>`).join('')}
+              </div>
+              ${hasMany ? `
+                <button class="mini-nav prev" onclick="mgPrev('${fitId}','${pidKey}')">‹</button>
+                <button class="mini-nav next" onclick="mgNext('${fitId}','${pidKey}')">›</button>
+                <div class="mini-dots" id="mg-dots-${fitId}-${pidKey}">
+                  ${imgs.map((_, i) => `<div class=\"mini-dot ${i === 0 ? 'active' : ''}\" onclick=\"mgGo('${fitId}','${pidKey}',${i})\"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `
+      }).join('')
+      return `<div class="fit-products-grid">${tiles}</div>`
+    }
+
+    function buildSingleTileGallery(images, fitId) {
+      const imgs = Array.isArray(images) ? images.filter(Boolean) : []
+      if (!imgs.length) return '<div class="fit-image" style="width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;color:rgba(255,255,255,.4)">📷 Фото фита</div>'
+      const pid = 'all'
+      const hasMany = imgs.length > 1
+      return `
+        <div class="fit-products-grid">
+          <div class="fit-product-tile">
+            <div class="mini-gallery">
+              <div class="mini-track" id="mg-track-${fitId}-${pid}">
+                ${imgs.map(src => `<div class=\"mini-slide\"><img src=\"${src}\" alt=\"\" loading=\"lazy\"></div>`).join('')}
+              </div>
+              ${hasMany ? `
+                <button class="mini-nav prev" onclick="mgPrev('${fitId}','${pid}')">‹</button>
+                <button class="mini-nav next" onclick="mgNext('${fitId}','${pid}')">›</button>
+                <div class="mini-dots" id="mg-dots-${fitId}-${pid}">
+                  ${imgs.map((_, i) => `<div class=\"mini-dot ${i === 0 ? 'active' : ''}\" onclick=\"mgGo('${fitId}','${pid}',${i})\"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `
+    }
+
+    function buildPlaceholderGrid(count) {
+      const c = Math.max(0, Math.min(9, parseInt(count) || 0))
+      if (!c) return ''
+      const tiles = Array.from({ length: c }).map(() => `
+        <div class="fit-product-tile">
+          <div class="mini-gallery" style="background:rgba(255,255,255,.06)">
+            <div style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.35)">…</div>
+          </div>
+        </div>
+      `).join('')
+      return `<div class="fit-products-grid">${tiles}</div>`
+    }
+
+    function renderFits(items) {
+      const grid = qs('#fitsGrid'); const empty = qs('#fitsEmpty')
+      if (!items || !items.length) { grid.innerHTML = ''; empty.style.display = 'block'; return }
+      empty.style.display = 'none'
+      // normalize minimal fields like in fits.html
+      const normalized = items.map(f => {
+        const images = Array.isArray(f.images) ? f.images : (f.image ? [f.image] : (Array.isArray(f.photos) ? f.photos : []))
+        const createdAt = f.created_at || f.createdAt || f.created || Date.now()
+        const id = String(f.id || f._id || Math.random())
+        const likes = Number(f.likes || 0)
+        const ownerId = String(f.owner_telegram_id || f.telegram_id || (f.user && f.user.telegram_id) || '')
+        const userName = (f.user && (f.user.name || f.user.username)) || f.user_name || 'Пользователь'
+        const products = Array.isArray(f.products) ? f.products
+          : Array.isArray(f.products_snapshot) ? f.products_snapshot
+            : []
+        const product_ids = Array.isArray(f.product_ids) ? f.product_ids : []
+        const description = f.description || ''
+        const liked = !!f.liked
+        return { id, images, created_at: createdAt, likes, owner_tg: ownerId, userName, products, product_ids, description, liked }
+      })
+      grid.innerHTML = normalized.map(f => {
+        return `
+          <div class="fit-card" data-fit-id="${f.id}">
+            <div class="fit-header">
+              <div class="fit-avatar" data-owner-tg="${f.owner_tg || ''}" id="fit-ava-${f.id}"></div>
+              <div class="fit-user">
+                <div class="fit-username"><a href="#" class="fit-user-link" data-owner-tg="${f.owner_tg || ''}" data-fit-id="${f.id}">${f.userName}</a></div>
+              </div>
+            </div>
+            ${f.products && f.products.length
+            ? buildProductsGrid(f.products, f.id)
+            : (f.product_ids && f.product_ids.length
+              ? buildPlaceholderGrid(f.product_ids.length)
+              : buildSingleTileGallery(f.images, f.id))}
+            ${f.description ? `<div class="fit-description">${f.description}</div>` : ''}
+            <div class="fit-actions">
+              <div class="fit-time" style="font-size:12px;color:rgba(255,255,255,.6)">${formatTimeAgo(f.created_at)}</div>
+              <div class="fit-likes">
+                <button class="like-btn ${f.liked ? 'liked' : ''}" data-fit-id="${f.id}" aria-label="Лайк">
+                  <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                </button>
+                <span>${f.likes}</span>
+              </div>
+            </div>
+          </div>
+        `
+      }).join('')
+
+      // like buttons (same optimistic update as fits.html)
+      document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const fitId = btn.dataset.fitId; toggleLike(fitId)
+        })
+      })
+
+      // hydrate owner avatars and privacy links
+      hydrateFitOwners(normalized)
+    }
+
+    const __ownerCache = new Map()
+    async function getUserPublicCached(tg) {
+      const key = String(tg || '')
+      if (!key) return null
+      if (__ownerCache.has(key)) return __ownerCache.get(key)
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/users/${encodeURIComponent(key)}/public`, { headers })
+        const data = await resp.json().catch(() => null)
+        if (!resp.ok) return null
+        __ownerCache.set(key, data)
+        return data
+      } catch { return null }
+    }
+
+    async function hydrateFitOwners(fitsArr) {
+      const uniqueTgs = Array.from(new Set(fitsArr.map(f => String(f.owner_tg || '')).filter(Boolean)))
+      let selfTg = ''
+      try { const h = await getAuthHeaders(); selfTg = String(h['x-mock-tg-id'] || h['x-telegram-id'] || h['telegram-id'] || h['X-Telegram-Id'] || '') } catch { }
+      if (!selfTg) { try { selfTg = String(window?.Telegram?.WebApp?.initDataUnsafe?.user?.id || '') } catch { } }
+      await Promise.all(uniqueTgs.map(async tg => {
+        const pub = await getUserPublicCached(tg)
+        if (!pub) return
+        const { is_private, profile } = pub
+        const avatarUrl = profile?.avatar_url || ''
+        const display = profile?.display_name || ''
+        document.querySelectorAll(`.fit-avatar[data-owner-tg='${tg}']`).forEach(av => {
+          // Use custom avatar if available, otherwise show initials or default
+          if (avatarUrl) {
+            av.style.backgroundImage = `url(${avatarUrl})`
+            av.style.backgroundSize = 'cover'
+            av.style.backgroundPosition = 'center'
+            av.textContent = ''
+          } else {
+            if (selfTg && String(tg) === String(selfTg)) {
+              const tgPhoto = window?.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url || ''
+              if (tgPhoto) {
+                av.style.backgroundImage = `url(${tgPhoto})`
+                av.style.backgroundSize = 'cover'
+                av.style.backgroundPosition = 'center'
+                av.textContent = ''
+                return
+              }
+            }
+            av.style.backgroundImage = 'none'
+            const displayName = display || 'У'
+            const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+            av.textContent = initials
+            av.style.display = 'flex'
+            av.style.alignItems = 'center'
+            av.style.justifyContent = 'center'
+            av.style.fontSize = '14px'
+            av.style.fontWeight = '600'
+            av.style.color = '#fff'
+            av.style.backgroundColor = '#666'
+          }
+        })
+        document.querySelectorAll(`.fit-user-link[data-owner-tg='${tg}']`).forEach(link => {
+          if (display) link.textContent = display
+          const isSelf = selfTg && String(tg) === selfTg
+          const allowed = isSelf || !is_private
+          // Debug: log privacy logic
+          console.log(`🔒 Privacy check for ${tg}: selfTg=${selfTg}, isSelf=${isSelf}, is_private=${is_private}, allowed=${allowed}`)
+          if (!allowed) { link.classList.add('disabled') }
+          link.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation(); if (!allowed) return
+            window.navigateTo(`./user-profile.html?tg=${encodeURIComponent(tg)}`)
+          }, { once: true })
+        })
+      }))
+    }
+
+    async function toggleLike(fitId) {
+      const btn = document.querySelector(`.like-btn[data-fit-id="${fitId}"]`)
+      if (!btn) return
+      const likedNow = btn.classList.contains('liked')
+      const wrap = btn.parentElement
+      const counter = wrap?.querySelector('span')
+      const oldCount = Number(counter?.textContent || 0)
+      const newLiked = !likedNow
+      const newCount = Math.max(0, oldCount + (newLiked ? 1 : -1))
+      btn.classList.toggle('liked', newLiked)
+      if (counter) counter.textContent = String(newCount)
+      try {
+        const headers = await getAuthHeaders(); headers['Content-Type'] = 'application/json'
+        let resp = await fetch(`/public/fits/${fitId}/like`, { method: 'POST', headers, body: JSON.stringify({ like: newLiked }) })
+        if (!resp.ok) {
+          resp = await fetch(`/api/fits/${fitId}/like`, { method: 'POST', headers, body: JSON.stringify({ like: newLiked }) })
+          if (!resp.ok) throw new Error('failed')
+        }
+        try { const m = JSON.parse(localStorage.getItem('fitLikes') || '{}'); m[String(fitId)] = newLiked; localStorage.setItem('fitLikes', JSON.stringify(m)) } catch { }
+      } catch (e) {
+        btn.classList.toggle('liked', likedNow)
+        if (counter) counter.textContent = String(oldCount)
+      }
+    }
+
+    function updateBackBtn() {
+      const backBtn = qs('#backBtn')
+      if (!backBtn) return
+      const ref = document.referrer || ''
+      if (/\/product\.html/i.test(ref)) {
+        backBtn.href = './index.html'
+        backBtn.onclick = null
+      } else {
+        backBtn.addEventListener('click', (e) => { e.preventDefault(); history.back() })
+      }
+    }
+
+    function showTab(name) {
+      const tp = qs('#tabProducts'); const tf = qs('#tabFits')
+      const bp = qs('#tabBtnProducts'); const bf = qs('#tabBtnFits')
+      if (name === 'fits') {
+        if (tp) tp.style.display = 'none'
+        if (tf) tf.style.display = ''
+        if (bp) bp.classList.remove('active')
+        if (bf) bf.classList.add('active')
+      } else {
+        if (tp) tp.style.display = ''
+        if (tf) tf.style.display = 'none'
+        if (bp) bp.classList.add('active')
+        if (bf) bf.classList.remove('active')
+      }
+    }
+
+    async function loadProfile() {
+      const tg = getQueryParam('tg')
+      if (!tg) {
+        alert('Не указан пользователь (tg)');
+        return
+      }
+      try {
+        const headers = await (window.getAuthHeaders ? window.getAuthHeaders() : {})
+        let data = null
+        let res = null
+        try {
+          res = await fetch(`/api/users/${encodeURIComponent(tg)}/public`, { headers })
+          data = await res.json().catch(() => null)
+        } catch { }
+        if (!res || !res.ok || !data) {
+          try {
+            res = await fetch(`/api/users/${encodeURIComponent(tg)}/public`)
+            data = await res.json().catch(() => null)
+          } catch { }
+        }
+        if ((!res || !res.ok) || !data) {
+          try {
+            res = await fetch(`/public/users/${encodeURIComponent(tg)}`)
+            data = await res.json().catch(() => null)
+          } catch { }
+        }
+        if (!data) { throw new Error('Ошибка загрузки профиля') }
+
+        // Header
+        qs('#title').textContent = 'Профиль'
+        qs('#displayName').textContent = data?.profile?.display_name || 'Пользователь'
+        qs('#username').textContent = data?.profile?.username ? '@' + data.profile.username : `ID: ${tg}`
+        setCover(data?.profile?.background_url)
+        setAvatar(data?.profile?.avatar_url)
+        try {
+          let selfId = ''
+          try { selfId = String(window?.Telegram?.WebApp?.initDataUnsafe?.user?.id || '') } catch { }
+          if (!selfId) { try { const h = await getAuthHeaders(); selfId = String(h['x-mock-tg-id'] || h['x-telegram-id'] || h['telegram-id'] || h['X-Telegram-Id'] || '') } catch { } }
+          if ((!data?.profile?.avatar_url) && selfId && String(tg) === String(selfId)) {
+            const tgPhoto = window?.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url || ''
+            if (tgPhoto) setAvatar(tgPhoto)
+          }
+        } catch { }
+        renderSocials(data?.profile?.socials || null)
+
+        if (data?.is_private) {
+          // Профиль приватный — списки пустые
+          renderProducts([])
+          renderFits([])
+          return
+        }
+
+        renderProducts(data?.liked_products || [])
+        renderFits(data?.liked_fits || [])
+        showTab('products')
+      } catch (e) {
+        console.error('User profile load error:', e)
+        alert('Не удалось загрузить профиль пользователя')
+      }
+    }
+
+    updateBackBtn()
+    document.addEventListener('DOMContentLoaded', () => {
+      qs('#tabBtnProducts')?.addEventListener('click', () => showTab('products'))
+      qs('#tabBtnFits')?.addEventListener('click', () => showTab('fits'))
+    })
+    loadProfile()
+
+      // Product tile navigation inside liked fits
+      ; (function () {
+        const grid = document.getElementById('fitsGrid')
+        if (!grid) return
+        grid.addEventListener('click', (e) => {
+          const tile = e.target.closest('.fit-product-tile')
+          if (!tile || !grid.contains(tile)) return
+          if (e.target.closest('.mini-nav') || e.target.closest('.mini-dot')) return
+          const pid = tile.getAttribute('data-pid')
+          const tg = getQueryParam('tg') || ''
+          if (pid) window.navigateTo(`./product.html?id=${encodeURIComponent(pid)}&from=user-profile&tg=${encodeURIComponent(tg)}`)
+        })
+        // Open full fit on background click
+        grid.addEventListener('click', (e) => {
+          const card = e.target.closest('.fit-card')
+          if (!card || !grid.contains(card)) return
+          if (e.target.closest('.fit-product-tile')) return // handled above
+          const fitId = card.getAttribute('data-fit-id')
+          if (fitId) window.navigateTo(`./fit.html?id=${encodeURIComponent(fitId)}`)
+        })
+      })()
+  </script>
+</body>
+
+</html>

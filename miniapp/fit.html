@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Фит — Streetwear</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      overflow-x: hidden
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none
+    }
+
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 0)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    /* Back chip like product.html */
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: 0px;
+      padding: 0;
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+    }
+
+    /* Author block */
+    .fit-author {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .fit-author .ava {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .15);
+      background-size: cover;
+      background-position: center
+    }
+
+    .fit-author .name a {
+      font-weight: 600;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .92);
+      text-decoration: none
+    }
+
+    .fit-author .name a.disabled {
+      pointer-events: none;
+      cursor: default
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px)
+    }
+
+    /* Grid of products inside fit */
+    .fit-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .fit-product-tile {
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 0;
+      min-width: 0
+    }
+
+    .mini-gallery {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 12px
+    }
+
+    .mini-track {
+      display: flex;
+      height: 100%;
+      transition: transform .25s ease
+    }
+
+    .mini-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .mini-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .mini-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .mini-nav.prev {
+      left: 4px
+    }
+
+    .mini-nav.next {
+      right: 4px
+    }
+
+    .mini-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      z-index: 2
+    }
+
+    .mini-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .5)
+    }
+
+    .mini-dot.active {
+      background: white
+    }
+
+    .brand-chips {
+      display: grid;
+      gap: 10px;
+      margin: 10px 0
+    }
+
+    /* Brand module (like product.html) */
+    .brand-module {
+      background: rgba(0, 0, 0, .25);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden
+    }
+
+    .brand-module:hover {
+      background: rgba(0, 0, 0, .32);
+      transform: translateY(-1px)
+    }
+
+    .brand-module.brand-gradient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--brand-cover-url, none);
+      background-size: cover;
+      background-position: var(--brand-cover-pos, 50% 50%);
+      transform: scale(var(--brand-cover-scale, 1.1));
+      opacity: .45;
+      filter: blur(16px) saturate(1.1) brightness(.8);
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 1) 100%);
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 1) 100%)
+    }
+
+    .brand-avatar {
+      width: 36px;
+      height: 36px;
+      aspect-ratio: 1/1;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .5);
+      border: 1px solid rgba(255, 255, 255, .18);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-accent);
+      flex-shrink: 0;
+      overflow: hidden
+    }
+
+    .brand-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .brand-info {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1
+    }
+
+    .brand-name {
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .brand-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .7);
+      margin-top: 2px
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: .7rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(20, 20, 20, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #b8dfff;
+      width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .button.danger {
+      color: #ffb4b4;
+      border-color: #ef4444
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" id="backBtn" href="./fits.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none">
+          <div style="width:20px;height:20px;border-radius:6px;background:var(--color-accent)"></div>
+          <div class="title">Фит</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card glass" style="position:relative">
+        <div id="fitHeader" class="row" style="justify-content:space-between;align-items:flex-start">
+          <div class="fit-author">
+            <div id="fitAuthorAva" class="ava"></div>
+            <div class="name"><a href="#" id="fitAuthorLink">Автор</a></div>
+          </div>
+        </div>
+        <div id="fitGrid" style="margin-top:12px"></div>
+        <div id="fitDesc" style="margin-top:8px;color:rgba(255,255,255,.85)"></div>
+        <div class="brand-chips" id="brandList"></div>
+        <div id="ownerActions" class="actions" style="display:none">
+          <button id="editFitBtn" class="button">Редактировать</button>
+          <button id="deleteFitBtn" class="button danger">Удалить</button>
+        </div>
+        <div id="fitTime" style="font-size:12px;color:rgba(255,255,255,.6);margin-top:6px"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Shared footer -->
+  <div id="footer-root"></div>
+
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/dates.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    // Auto-upload Telegram avatar (first visit) so others can see it
+    function convertImageUrlToWebPBlob(url, size = 200) {
+      return new Promise((resolve, reject) => {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas')
+            const ctx = canvas.getContext('2d')
+            canvas.width = size
+            canvas.height = size
+            const iw = img.naturalWidth || img.width
+            const ih = img.naturalHeight || img.height
+            const scale = Math.max(size / iw, size / ih)
+            const nw = iw * scale
+            const nh = ih * scale
+            const dx = (size - nw) / 2
+            const dy = (size - nh) / 2
+            ctx.drawImage(img, dx, dy, nw, nh)
+            canvas.toBlob((blob) => { if (blob) resolve(blob); else reject(new Error('toBlob failed')) }, 'image/webp', 0.9)
+          } catch (e) { reject(e) }
+        }
+        img.onerror = () => reject(new Error('Image load failed'))
+        img.src = url
+      })
+    }
+
+    async function autoUploadTelegramAvatarIfMissing(prevAvatarUrl = '') {
+      try {
+        const tgUser = window?.Telegram?.WebApp?.initDataUnsafe?.user
+        if (!tgUser?.id || !tgUser?.photo_url) return
+        const uploadedFlagKey = `tg_avatar_uploaded:${tgUser.id}`
+        if (localStorage.getItem(uploadedFlagKey) === '1') return
+        let needUpload = true
+        try {
+          const r = await fetch('/api/profile', { headers: await getAuthHeaders() })
+          if (r.ok) { const p = await r.json().catch(() => null); if (p?.avatar_url) { localStorage.setItem(uploadedFlagKey, '1'); needUpload = false } }
+        } catch { }
+        if (!needUpload) return
+        const blob = await convertImageUrlToWebPBlob(tgUser.photo_url, 200)
+        const form = new FormData()
+        form.append('avatar', blob, 'avatar.webp')
+        if (prevAvatarUrl) form.append('old_avatar_url', prevAvatarUrl)
+        form.append('source', 'telegram')
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/profile/avatar', { method: 'POST', headers, body: form })
+        if (resp.ok) {
+          const result = await resp.json().catch(() => ({}))
+          const url = result?.avatar_url || ''
+          if (url) {
+            try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); cache.avatar_url = url; localStorage.setItem('profile_cache', JSON.stringify(cache)) } catch { }
+            localStorage.setItem(uploadedFlagKey, '1')
+          }
+        }
+      } catch { }
+    }
+
+    // Mini gallery helpers (same as fits.html)
+    const miniIdx = {}
+    function mgKey(fid, pid) { return `${fid}:${pid}` }
+    function mgGo(fid, pid, idx) {
+      const key = mgKey(fid, pid)
+      miniIdx[key] = idx
+      const track = document.getElementById(`mg-track-${fid}-${pid}`)
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      if (track) { track.style.transform = `translateX(-${idx * 100}%)` }
+      if (dots) { Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === idx)) }
+    }
+    function mgPrev(fid, pid) {
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[mgKey(fid, pid)] || 0
+      const next = (cur - 1 + total) % Math.max(1, total)
+      mgGo(fid, pid, next)
+    }
+    function mgNext(fid, pid) {
+      const dots = document.getElementById(`mg-dots-${fid}-${pid}`)
+      const total = dots ? dots.children.length : 0
+      const cur = miniIdx[mgKey(fid, pid)] || 0
+      const next = (cur + 1) % Math.max(1, total)
+      mgGo(fid, pid, next)
+    }
+
+    function renderProductsGrid(products, fitId) {
+      const items = (Array.isArray(products) ? products : []).slice(0, 9)
+      const tiles = items.map(p => {
+        const pid = p.id || Math.random().toString(36).slice(2)
+        const imgs = Array.isArray(p.images) ? p.images : []
+        const hasMany = imgs.length > 1
+        const brand = p.brand_title || ''
+        const title = p.title || ''
+        return `
+          <div class="fit-product-tile" data-pid="${p.id || ''}">
+            <div class="mini-gallery">
+              <div class="mini-track" id="mg-track-${fitId}-${pid}">
+                ${imgs.map(src => `<div class=\"mini-slide\"><img src=\"${src}\" alt=\"\" loading=\"lazy\"></div>`).join('')}
+              </div>
+              ${hasMany ? `
+                <button class="mini-nav prev" onclick="mgPrev('${fitId}','${pid}')">‹</button>
+                <button class="mini-nav next" onclick="mgNext('${fitId}','${pid}')">›</button>
+                <div class="mini-dots" id="mg-dots-${fitId}-${pid}">
+                  ${imgs.map((_, i) => `<div class=\"mini-dot ${i === 0 ? 'active' : ''}\" onclick=\"mgGo('${fitId}','${pid}',${i})\"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+            ${title || brand ? `<div class="fit-product-caption" style="margin-top:6px;font-size:11px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${brand ? `${brand} — ` : ''}${title}</div>` : ''}
+          </div>
+        `
+      }).join('')
+      return `<div class="fit-products-grid">${tiles}</div>`
+    }
+
+    function uniqBrands(products) {
+      const map = new Map()
+        ; (products || []).forEach(p => {
+          const id = p.brand_id || p.brandId || null
+          const title = p.brand_title || p.brandTitle || ''
+          if (id) map.set(id, title || `Бренд ${id}`)
+        })
+
+      // Product tile navigation to product page
+      try {
+        document.querySelectorAll('.fit-product-tile').forEach(tile => {
+          tile.addEventListener('click', (e) => {
+            if (e.target.closest('.mini-nav') || e.target.closest('.mini-dot')) return
+            const pid = tile.getAttribute('data-pid')
+            if (pid) window.navigateTo(`./product.html?id=${encodeURIComponent(pid)}&from=fit&refFit=${encodeURIComponent(fitId)}`)
+          })
+        })
+      } catch { }
+      return Array.from(map.entries()).map(([id, title]) => ({ id, title }))
+    }
+
+    function formatTimeAgo(date) {
+      const dt = parseDateSafe(date)
+      if (isNaN(dt.getTime())) return ''
+      const now = new Date()
+      const diff = now.getTime() - dt.getTime()
+      const minutes = Math.floor(diff / (1000 * 60))
+      const hours = Math.floor(diff / (1000 * 60 * 60))
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+
+      if (minutes < 1) return 'только что'
+      if (minutes < 60) return `${minutes} мин`
+      if (hours < 24) return `${hours} ч`
+      if (days < 7) return `${days} дн`
+      return dt.toLocaleDateString('ru-RU')
+    }
+
+    async function getCurrentUserId() {
+      try {
+        const tgId = window?.Telegram?.WebApp?.initDataUnsafe?.user?.id
+        if (tgId) return String(tgId)
+      } catch { }
+      try {
+        const h = await getAuthHeaders()
+        return String(h['x-mock-tg-id'] || h['x-telegram-id'] || h['telegram-id'] || h['X-Telegram-Id'] || '')
+      } catch { return '' }
+    }
+
+    function q(name) { return new URLSearchParams(location.search).get(name) }
+
+    async function loadFit() {
+      const id = q('id')
+      const fitId = String(id || '')
+      let fit = null
+      // Try public, then private
+      try {
+        const headers = await getAuthHeaders()
+        let res = await fetch(`/api/fits/${fitId}`, { headers })
+        if (!res.ok) res = await fetch(`/public/fits/${fitId}`, { headers })
+        if (res.ok) fit = await res.json().catch(() => null)
+      } catch { }
+      if (!fit) {
+        try {
+          const local = JSON.parse(localStorage.getItem('fits') || '[]')
+          fit = local.find(f => String(f.id || f._id) === fitId) || null
+        } catch { }
+      }
+      if (!fit) {
+        document.getElementById('fitGrid').innerHTML = '<div class="muted">Фит не найден</div>'
+        return
+      }
+      // Normalize legacy fields
+      if (!Array.isArray(fit.products) || !fit.products.length) {
+        if (Array.isArray(fit.products_snapshot) && fit.products_snapshot.length) {
+          fit.products = fit.products_snapshot
+        } else if (Array.isArray(fit.items) && fit.items.length) {
+          fit.products = fit.items
+        }
+      }
+      // Enrich products if still missing and have identifiers
+      if ((!Array.isArray(fit.products) || !fit.products.length) && (Array.isArray(fit.product_ids) || Array.isArray(fit.items))) {
+        const baseIds = Array.isArray(fit.product_ids) && fit.product_ids.length ? fit.product_ids : (Array.isArray(fit.items) ? fit.items.map(p => p && p.id).filter(Boolean) : [])
+        const ids = baseIds.slice(0, 9)
+        const prods = await Promise.all(ids.map(async pid => {
+          try { const r = await fetch(`/api/products/${pid}`); if (!r.ok) return null; const p = await r.json(); return { id: p.id, title: p.title || '', brand_title: p.brand_title || '', brand_id: p.brand_id || null, price_cents: p.price_cents || 0, images: Array.isArray(p.images) ? p.images.slice(0, 10) : [] } } catch { return null }
+        }))
+        fit.products = prods.filter(Boolean)
+      }
+
+      // Render header and actions
+      const userId = await getCurrentUserId()
+      const ownerId = String(fit.owner_telegram_id || fit.telegram_id || (fit.user && fit.user.telegram_id) || '')
+      let own = ownerId && userId && (ownerId === userId)
+      if (!own && fit?.user?.name === 'Вы') own = true
+      // Allow super_admin to edit/delete any fit
+      try {
+        const meRes = await fetch('/me', { headers: await getAuthHeaders() })
+        if (meRes.ok) {
+          const me = await meRes.json().catch(() => null)
+          if (me && me.role === 'super_admin') own = true
+        }
+      } catch { }
+      // Hydrate author avatar + privacy link
+      try {
+        const headers = await getAuthHeaders()
+        const resp = ownerId ? await fetch(`/api/users/${encodeURIComponent(ownerId)}/public`, { headers }) : null
+        const pub = resp && resp.ok ? await resp.json().catch(() => null) : null
+        const isPrivate = !!pub?.is_private
+        const profile = pub?.profile || {}
+        const tgFallback = profile?.telegram_photo_url || profile?.tg_photo_url || profile?.tg_avatar_url || profile?.photo_url || ''
+        const ava = document.getElementById('fitAuthorAva')
+        const link = document.getElementById('fitAuthorLink')
+        const display = profile?.display_name || fit.user?.name || 'Пользователь'
+        if (ava) {
+          const avatarUrl = profile?.avatar_url || tgFallback
+          if (avatarUrl) {
+            ava.style.backgroundImage = `url(${avatarUrl})`
+            ava.textContent = ''
+          } else if (own) {
+            // last resort: only for current user we can read Telegram WebApp photo_url
+            const tgPhoto = window?.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url || ''
+            if (tgPhoto) {
+              ava.style.backgroundImage = `url(${tgPhoto})`
+              ava.textContent = ''
+            } else {
+              ava.style.backgroundImage = 'none'
+              const initials = (display || 'У').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+              ava.textContent = initials
+              ava.style.display = 'flex'
+              ava.style.alignItems = 'center'
+              ava.style.justifyContent = 'center'
+              ava.style.fontSize = '12px'
+              ava.style.fontWeight = '600'
+              ava.style.color = '#fff'
+              ava.style.backgroundColor = '#666'
+            }
+          } else {
+            ava.style.backgroundImage = 'none'
+            const initials = (display || 'У').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+            ava.textContent = initials
+            ava.style.display = 'flex'
+            ava.style.alignItems = 'center'
+            ava.style.justifyContent = 'center'
+            ava.style.fontSize = '12px'
+            ava.style.fontWeight = '600'
+            ava.style.color = '#fff'
+            ava.style.backgroundColor = '#666'
+          }
+        }
+        if (link) {
+          link.textContent = display
+          const allowed = !isPrivate
+          // Debug: log privacy logic
+          console.log(`🔒 Privacy check for ${ownerId}: own=${own}, isPrivate=${isPrivate}, allowed=${allowed}`)
+          if (!allowed) link.classList.add('disabled')
+          link.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            if (!allowed) return
+            if (ownerId) window.navigateTo(`./user-profile.html?tg=${encodeURIComponent(ownerId)}`)
+          }, { once: true })
+        }
+      } catch { }
+
+      document.getElementById('fitTime').textContent = formatTimeAgo(fit.created_at)
+      if (own) { document.getElementById('ownerActions').style.display = 'grid' }
+
+      // Grid
+      document.getElementById('fitGrid').innerHTML = renderProductsGrid(fit.products || [], fitId)
+
+      // Description
+      document.getElementById('fitDesc').textContent = fit.description || ''
+
+      // Brand chips
+      const brands = uniqBrands(fit.products || [])
+      const brandRoot = document.getElementById('brandList')
+      brandRoot.innerHTML = brands.map(b => {
+        const initial = (b.title || 'B').trim().charAt(0).toUpperCase()
+        return `
+          <a class="brand-module" href="./brand.html?id=${encodeURIComponent(b.id)}&from=fit&refFit=${encodeURIComponent(fitId)}" style="width:100%">
+            <div class="brand-avatar" id="brand-avatar-${b.id}">${initial}</div>
+            <div class="brand-info">
+              <div class="brand-name">${b.title || 'Бренд'}</div>
+              <div class="brand-label">Перейти к бренду</div>
+            </div>
+            <div style="position:relative;z-index:1;color:rgba(255,255,255,.7)">→</div>
+          </a>
+        `
+      }).join('')
+      // Enrich brand modules with logo/cover
+      for (const b of brands) {
+        try {
+          const r = await fetch(`/public/brands/${b.id}`)
+          if (r.ok) {
+            const info = await r.json()
+            const av = document.getElementById(`brand-avatar-${b.id}`)
+            if (info?.logo_url && av) { av.innerHTML = `<img src="${info.logo_url}" alt="${b.title}">` }
+            const cover = info?.cover_url
+            if (cover) {
+              const link = brandRoot.querySelector(`a.brand-module[href*='id=${b.id}']`)
+              if (link) {
+                link.classList.add('brand-gradient')
+                link.style.setProperty('--brand-cover-url', `url('${cover}')`)
+                let cs = info.cover_settings
+                if (typeof cs === 'string') { try { cs = JSON.parse(cs) } catch { cs = {} } }
+                const posX = Number.isFinite(Number(cs?.posX)) ? Math.max(0, Math.min(100, Number(cs.posX))) : 50
+                const posY = Number.isFinite(Number(cs?.posY)) ? Math.max(0, Math.min(100, Number(cs.posY))) : 50
+                const zm = Number.isFinite(Number(cs?.zoom)) ? Math.max(1, Math.min(2.5, Number(cs.zoom))) : 1
+                link.style.setProperty('--brand-cover-pos', `${posX}% ${posY}%`)
+                link.style.setProperty('--brand-cover-scale', String(zm))
+              }
+            }
+          }
+        } catch { }
+      }
+
+      // Bind actions
+      document.getElementById('deleteFitBtn')?.addEventListener('click', async () => {
+        if (!confirm(`Удалить фит с ID ${fitId}?`)) return
+        try {
+          let r = await fetch(`/api/fits/${fitId}`, { method: 'DELETE', headers: await getAuthHeaders() })
+          if (!r.ok) r = await fetch(`/public/fits/${fitId}`, { method: 'DELETE' })
+        } catch { }
+        try {
+          const saved = JSON.parse(localStorage.getItem('fits') || '[]').filter(f => String(f.id || f._id) !== fitId)
+          localStorage.setItem('fits', JSON.stringify(saved))
+        } catch { }
+        window.navigateTo('./fits.html')
+      })
+
+      document.getElementById('editFitBtn')?.addEventListener('click', () => {
+        // Prefill create-fit state from this fit snapshot
+        const fitItems = {}
+          ; (fit.products || []).slice(0, 9).forEach((p, idx) => { fitItems[idx] = p })
+        const state = { fitItems, description: fit.description || '', selectedSlot: null, reopenSelector: false, editingFitId: fitId }
+        try { sessionStorage.setItem('fitState', JSON.stringify(state)) } catch { }
+        // Go to unified editor inside fits.html
+        window.navigateTo('./fits.html#edit')
+      })
+    }
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        let prev = ''
+        try { const cache = JSON.parse(localStorage.getItem('profile_cache') || '{}'); prev = cache?.avatar_url || '' } catch { }
+        await autoUploadTelegramAvatarIfMissing(prev)
+      } catch { }
+      loadFit()
+    })
+    // Fix back navigation loop: if we came from brand page, back goes to fits list
+    function updateFitBackBtn() {
+      const back = document.getElementById('fitBackBtn')
+      if (!back) return
+      const params = new URLSearchParams(location.search)
+      const from = params.get('from')
+      if (from === 'brand') { back.href = './fits.html' }
+      else { back.href = './fits.html' }
+    }
+    document.addEventListener('DOMContentLoaded', updateFitBackBtn)
+  </script>
+</body>
+
+</html>

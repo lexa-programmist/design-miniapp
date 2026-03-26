@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=5&t=1728499604&r=1" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=15" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      overflow-x: hidden
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 16px;
+    }
+
+    /* Отступ для fullscreen режима Telegram WebApp */
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 0)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .main {
+      padding: 0;
+      padding-bottom: 80px
+    }
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: -15px;
+      padding: 0;
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    /* add vertical spacing between blocks */
+    .card {
+      margin-bottom: 14px
+    }
+
+    .card.glass {
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(12px) saturate(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      object-fit: cover
+    }
+
+    .pill {
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: .35rem .7rem;
+      background: var(--color-surface)
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .action-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: .45rem .9rem;
+      background: var(--color-surface);
+      font-size: 13px;
+      color: var(--color-text);
+      transition: all .2s ease
+    }
+
+    .btn-pill[disabled] {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    .btn-pill:hover {
+      background: var(--color-bg)
+    }
+
+    .btn-pill svg {
+      width: 16px;
+      height: 16px;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, .22))
+    }
+
+    .btn-pill svg path {
+      fill: none;
+      stroke: rgba(255, 255, 255, .92);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7
+    }
+
+    .btn-pill:hover svg path {
+      stroke: var(--color-accent)
+    }
+
+    /* Primary action button (follow) */
+    .btn-pill.btn-primary {
+      background: rgba(59, 130, 246, .15);
+      border-color: rgba(59, 130, 246, .3);
+      color: rgba(96, 165, 250, .95)
+    }
+
+    .btn-pill.btn-primary svg path {
+      stroke: rgba(96, 165, 250, .9)
+    }
+
+    .btn-pill.btn-primary:hover {
+      background: rgba(59, 130, 246, .25);
+      border-color: rgba(59, 130, 246, .4)
+    }
+
+    .btn-pill.btn-primary.active {
+      background: rgba(239, 68, 68, .15);
+      border-color: rgba(239, 68, 68, .4);
+      color: #ef4444;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, .25) inset
+    }
+
+    .btn-pill.btn-primary.active svg path {
+      stroke: #ef4444
+    }
+
+    /* Secondary action buttons */
+    .btn-pill.btn-secondary {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .15)
+    }
+
+    .btn-pill.btn-secondary:hover {
+      background: rgba(255, 255, 255, .12);
+      border-color: rgba(255, 255, 255, .2)
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 8px
+    }
+
+    .product {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: 12px;
+      padding: .6rem .75rem
+    }
+
+    .ph {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      object-fit: cover
+    }
+
+    /* Heart button for brand follow */
+    .heart-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2;
+      pointer-events: auto
+    }
+
+    .heart-btn:hover {
+      background: var(--color-bg);
+      transform: scale(1.05)
+    }
+
+    .heart-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: #666;
+      fill: none;
+      transition: all 0.2s ease
+    }
+
+    .heart-btn.active svg {
+      fill: #ef4444;
+      stroke: #ef4444
+    }
+
+    .brand-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .search-wrap {
+      margin-bottom: 8px
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      color: rgba(255, 255, 255, .95);
+      font: inherit;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, .4);
+      background: rgba(255, 255, 255, .15)
+    }
+
+    .chips.status {
+      margin-top: 8px
+    }
+
+    .muted {
+      color: var(--color-muted)
+    }
+
+    /* New Filters and product grid (aligned with index.html) */
+    .filters-section {
+      margin-bottom: 16px
+    }
+
+    .filters-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .filters-toggle:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filter-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.2s ease
+    }
+
+    .filters-toggle.active .filter-icon {
+      transform: rotate(180deg)
+    }
+
+    .filters-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(10px) saturate(1.1);
+      -webkit-backdrop-filter: blur(10px) saturate(1.1)
+    }
+
+    .filter-group {
+      margin-bottom: 16px
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0
+    }
+
+    .filter-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .sort-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .1);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .sort-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .sort-btn.active {
+      background: rgba(96, 165, 250, .25);
+      color: rgba(96, 165, 250, .95);
+      border-color: rgba(96, 165, 250, .4)
+    }
+
+    .sort-icon {
+      font-size: 10px;
+      opacity: 0.7
+    }
+
+    /* Price Range Slider */
+    .price-range {
+      display: grid;
+      gap: 12px
+    }
+
+    .price-slider-container {
+      position: relative;
+      height: 56px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center
+    }
+
+    .price-slider {
+      position: absolute;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    .price-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-webkit-slider-track {
+      height: 6px;
+      background: transparent;
+      border-radius: 3px
+    }
+
+    .price-slider::-moz-range-track {
+      height: 6px;
+      background: transparent;
+      border: none;
+      border-radius: 3px
+    }
+
+    .price-slider#priceMin {
+      top: 28%;
+      z-index: 2
+    }
+
+    .price-slider#priceMax {
+      top: 72%;
+      z-index: 2
+    }
+
+    .price-track {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      width: 100%;
+      z-index: 0
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .price-input-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px)
+    }
+
+    .price-input {
+      border: none;
+      background: transparent;
+      font: inherit;
+      width: 60px;
+      text-align: right;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .price-input::-webkit-outer-spin-button,
+    .price-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0
+    }
+
+    .price-input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield
+    }
+
+    .price-input-group span {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .filter-actions {
+      text-align: center
+    }
+
+    .clear-filters {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .clear-filters:hover {
+      background: rgba(255, 255, 255, .12);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    /* Product grid like index */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px
+    }
+
+    .product-card {
+      background: rgba(0, 0, 0, .2);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 12px;
+      overflow: hidden;
+      backdrop-filter: blur(8px) saturate(1.05);
+      -webkit-backdrop-filter: blur(8px) saturate(1.05);
+      transition: all .2s ease
+    }
+
+    .product-card:hover {
+      background: rgba(0, 0, 0, .25);
+      border-color: rgba(255, 255, 255, .2);
+      transform: translateY(-2px)
+    }
+
+    .product-image {
+      position: relative;
+      aspect-ratio: 3/4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--color-surface)
+    }
+
+    .photo-gallery {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden
+    }
+
+    .gallery-track {
+      display: flex;
+      transition: transform 0.3s ease;
+      height: 100%
+    }
+
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .gallery-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2
+    }
+
+    .gallery-nav:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-50%) scale(1.05)
+    }
+
+    .gallery-nav.prev {
+      left: 6px
+    }
+
+    .gallery-nav.next {
+      right: 6px
+    }
+
+    .gallery-nav svg {
+      width: 14px;
+      height: 14px;
+      fill: rgba(0, 0, 0, 0.6);
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.8))
+    }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      z-index: 2
+    }
+
+    .gallery-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .gallery-dot.active {
+      background: white;
+      transform: scale(1.1)
+    }
+
+    .product-info {
+      padding: .75rem .75rem
+    }
+
+    .product-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .product-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    /* Brand hero cover */
+    .brand-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/1;
+      overflow: hidden;
+      background: var(--color-surface);
+      z-index: 0
+    }
+
+    .brand-hero.bleed {
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      width: 100vw;
+      border-radius: 0;
+      border: none
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      transform: scale(1);
+      display: none
+    }
+
+    .hero-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none
+    }
+
+    .hero-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      border: 3px solid rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      background: var(--color-bg);
+      object-fit: cover
+    }
+
+    .brand-title {
+      font-weight: 700;
+      text-align: center;
+      margin-top: 8px
+    }
+
+    .brand-info.glass {
+      position: relative;
+      z-index: 1;
+      margin-top: -8px;
+      border-radius: 16px;
+      padding: 16px;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(12px) saturate(1.1);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      border: 1px solid rgba(255, 255, 255, .18)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" id="backBtn" href="./brands.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section>
+        <div class="brand-hero bleed">
+          <img id="bCover" class="hero-img" alt="cover" />
+          <div class="hero-center">
+            <img id="bLogo" class="hero-avatar" alt="logo" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card brand-info glass">
+        <div id="bTitle" class="brand-title">—</div>
+        <div id="bDesc" class="muted" style="font-size:13px;text-align:center;margin-bottom:12px">—</div>
+
+        <!-- Социальные ссылки -->
+        <div id="bSocials" class="chips" style="justify-content:center;margin-bottom:16px"></div>
+
+        <!-- Разделитель -->
+        <div style="height:1px;background:rgba(255,255,255,.1);margin:0 -4px 16px -4px"></div>
+
+        <!-- Действия с брендом -->
+        <div class="action-chips">
+          <button id="followBtn" class="btn-pill btn-primary" title="Подписаться">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 21s-6-4.35-8.5-7.2C1.2 11.2 2 8 4.7 6.8A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.3-1.2c2.7 1.2 3.5 4.4 1.2 7.0C18 16.65 12 21 12 21z" />
+            </svg>
+            <span class="btn-label">Подписаться</span>
+          </button>
+          <button id="chatBrandBtn" class="btn-pill btn-secondary" title="Написать">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a4 4 0 0 1-4 4H8l-5 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+            </svg>
+            <span class="btn-label">Написать</span>
+          </button>
+          <button id="shareBrandBtn" class="btn-pill btn-secondary" title="Поделиться">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+            </svg>
+            <span class="btn-label">Поделиться</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card glass">
+        <div class="search-wrap">
+          <input id="brandSearch" class="search-input" type="text" placeholder="Поиск по товарам бренда..." />
+        </div>
+        <div class="filters-section" style="margin-top:8px">
+          <button class="filters-toggle" id="filtersToggle">
+            <span>Фильтры</span>
+            <svg class="filter-icon" viewBox="0 0 24 24">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+          </button>
+          <div class="filters-panel" id="filtersPanel" style="display:none">
+            <div class="filter-group">
+              <div class="filter-label">Тип товара</div>
+              <select id="categorySelect" class="input">
+                <option value="all" selected>Все</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <div class="filter-label">Сортировка</div>
+              <div class="sort-buttons">
+                <div class="sort-btn active" data-sort="newest"><span>Новые</span><span class="sort-icon">↓</span></div>
+                <div class="sort-btn" data-sort="price-asc"><span>Цена</span><span class="sort-icon">↑</span></div>
+                <div class="sort-btn" data-sort="price-desc"><span>Цена</span><span class="sort-icon">↓</span></div>
+              </div>
+            </div>
+            <div class="filter-group">
+              <div class="filter-label">Размеры</div>
+              <div class="sort-buttons" id="sizesButtons"></div>
+            </div>
+            <div class="filter-group">
+              <div class="filter-label">Цена</div>
+              <div class="price-range">
+                <div class="price-slider-container">
+                  <div class="price-track"></div>
+                  <input type="range" id="priceMin" class="price-slider" min="0" max="50000" value="0" step="1">
+                  <input type="range" id="priceMax" class="price-slider" min="0" max="50000" value="50000" step="1">
+                </div>
+                <div class="price-inputs">
+                  <div class="price-input-group">
+                    <label>От</label>
+                    <input type="number" class="price-input" id="priceMinInput" value="0" min="0" step="1">
+                    <span>₽</span>
+                  </div>
+                  <div class="price-input-group">
+                    <label>До</label>
+                    <input type="number" class="price-input" id="priceMaxInput" value="50000" min="0" step="1">
+                    <span>₽</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="filter-actions">
+              <button class="clear-filters" id="clearFilters">Сбросить фильтры</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card glass">
+        <div class="section-title" style="color:rgba(255,255,255,.9);font-weight:600;margin-bottom:12px">Товары</div>
+        <div class="products-grid" id="productsGrid">
+          <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Загрузка товаров...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="footer-root"></div>
+
+  <script src="./config.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    // --- Brand page filters and grid state (aligned with index.html) ---
+    const state = {
+      products: [],
+      filtered: [],
+      searchQuery: '',
+      currentFilter: 'all',
+      priceMin: 0,
+      priceMax: 50000,
+      priceUpper: 50000,
+      currentSort: 'newest',
+      selectedSizes: []
+    }
+    const PRICE_GAP = 0
+    const categories = { list: [], mapById: new Map() }
+
+    function setCategories(list) {
+      categories.list = Array.isArray(list) ? list : []
+      categories.mapById = new Map(categories.list.map(c => [Number(c.id), c]))
+      const sel = document.getElementById('categorySelect')
+      if (sel) {
+        const current = sel.value
+        sel.innerHTML = ''
+        const optAll = document.createElement('option')
+        optAll.value = 'all'; optAll.textContent = 'Все'; sel.appendChild(optAll)
+        categories.list.forEach(c => {
+          const opt = document.createElement('option'); opt.value = String(c.id); opt.textContent = c.name || `Категория ${c.id}`; sel.appendChild(opt)
+        })
+        if (current && [...sel.options].some(o => o.value === current)) sel.value = current
+      }
+    }
+
+    function buildSizeFilterChips() {
+      const host = document.getElementById('sizesButtons'); if (!host) return
+      const set = new Set()
+      state.products.forEach(p => { (Array.isArray(p.sizes) ? p.sizes : []).filter(Boolean).forEach(s => set.add(String(s))) })
+      const sizes = Array.from(set).sort((a, b) => { const na = Number(a), nb = Number(b); const an = Number.isFinite(na), bn = Number.isFinite(nb); if (an && bn) return na - nb; if (an) return -1; if (bn) return 1; return a.localeCompare(b, 'ru') })
+      host.innerHTML = sizes.map(sz => `<div class="sort-btn ${state.selectedSizes.includes(sz) ? 'active' : ''}" data-size="${sz}">${sz}</div>`).join('')
+      host.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => { const sz = btn.dataset.size; const i = state.selectedSizes.indexOf(sz); if (i >= 0) state.selectedSizes.splice(i, 1); else state.selectedSizes.push(sz); btn.classList.toggle('active'); applyFilters() })
+      })
+    }
+
+    function applySorting() {
+      const sort = state.currentSort
+      state.filtered.sort((a, b) => {
+        if (sort === 'price-asc') return (a.price_cents || 0) - (b.price_cents || 0)
+        if (sort === 'price-desc') return (b.price_cents || 0) - (a.price_cents || 0)
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      })
+    }
+
+    function applyFilters() {
+      const query = state.searchQuery.toLowerCase()
+      const filter = state.currentFilter
+      state.filtered = state.products.filter(p => {
+        const matchesSearch = !query || (String(p.title || '').toLowerCase().includes(query) || String(p.description || '').toLowerCase().includes(query))
+        const matchesFilter = filter === 'all' || Number(p.category_id) === Number(filter)
+        const price = (p.price_cents || 0) / 100
+        const matchesPrice = price >= state.priceMin && price <= state.priceMax
+        const sizesArr = Array.isArray(p.sizes) ? p.sizes : []
+        const matchesSizes = !state.selectedSizes.length || state.selectedSizes.some(sz => sizesArr.includes(sz))
+        return matchesSearch && matchesFilter && matchesPrice && matchesSizes
+      })
+      applySorting()
+      renderProducts()
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid')
+      if (!grid) return
+      grid.innerHTML = ''
+      if (!state.filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Товары не найдены</div>'
+        return
+      }
+      state.filtered.forEach(p => {
+        const images = Array.isArray(p.images) ? p.images : []
+        const card = document.createElement('div'); card.className = 'product-card'
+        card.innerHTML = `
+          <div class="product-image">
+            <div class="photo-gallery">
+              <div class="gallery-track" data-current="0">
+                ${images.length ? images.map((src, i) => `<div class=\"gallery-slide\"><img ${i === 0 ? `src=\"${src}\"` : `data-src=\"${src}\"`} alt=""></div>`).join('') : `<div class=\"gallery-slide\"><div style=\"position:absolute;inset:0;display:grid;place-items:center;color:var(--color-muted);font-size:12px\">нет фото</div></div>`}
+              </div>
+              ${images.length > 1 ? `<button class=\"gallery-nav prev\" data-dir=\"prev\" aria-label=\"Предыдущее\"><svg viewBox=\"0 0 24 24\"><path d=\"M15 18l-6-6 6-6\"/></svg></button><button class=\"gallery-nav next\" data-dir=\"next\" aria-label=\"Следующее\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 18l6-6-6-6\"/></svg></button>` : ''}
+              ${images.length > 1 ? `<div class=\"gallery-dots\">${images.map((_, i) => `<div class=\"gallery-dot ${i === 0 ? 'active' : ''}\" data-slide=\"${i}\"></div>`).join('')}</div>` : ''}
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-title">${p.title || ''}</div>
+            <div class="product-meta">${(p.price_cents / 100).toLocaleString('ru-RU')} ₽ • ${categories.mapById.get(Number(p.category_id))?.name || 'Другое'}</div>
+          </div>
+        `
+        card.addEventListener('click', () => {
+          // Save current brand ID for return navigation
+          sessionStorage.setItem('returnToBrand', brandId)
+          
+          // Check if we came from a product - if so, pass it along
+          const returnToProduct = sessionStorage.getItem('returnToProduct')
+          const urlParams = new URLSearchParams(window.location.search)
+          const originalFrom = urlParams.get('originalFrom')
+          
+          let url = `./product.html?id=${p.id}&from=brand`
+          
+          if (returnToProduct) {
+            // Pass the original product ID so we can return to it later
+            url += `&returnTo=${returnToProduct}`
+          }
+          
+          if (originalFrom) {
+            // Pass along the original source (orders, cart, etc.)
+            url += `&originalFrom=${originalFrom}`
+          }
+          
+          window.navigateTo(url)
+        })
+        grid.appendChild(card)
+      })
+      bindGalleryEvents()
+    }
+
+    // Bind gallery events (simplified copy from index)
+    function bindGalleryEvents() {
+      const grid = document.getElementById('productsGrid')
+      if (!grid) return
+      grid.querySelectorAll('.gallery-nav').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const slides = gallery.querySelectorAll('.gallery-slide')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const direction = e.currentTarget.dataset.dir
+          let current = parseInt(track.dataset.current || '0')
+          current = direction === 'next' ? Math.min(current + 1, slides.length - 1) : Math.max(current - 1, 0)
+          track.dataset.current = current
+          track.style.transform = `translateX(-${current * 100}%)`
+          const loadIdx = (idx) => { if (idx < 0 || idx >= slides.length) return; const img = slides[idx].querySelector('img[data-src]'); if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src') } }
+          loadIdx(current); loadIdx(current + 1)
+          dots.forEach((d, i) => d.classList.toggle('active', i === current))
+        })
+      })
+      grid.querySelectorAll('.gallery-dot').forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const slides = gallery.querySelectorAll('.gallery-slide')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const target = parseInt(e.currentTarget.dataset.slide || '0')
+          track.dataset.current = target
+          track.style.transform = `translateX(-${target * 100}%)`
+          const loadIdx = (idx) => { if (idx < 0 || idx >= slides.length) return; const img = slides[idx].querySelector('img[data-src]'); if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src') } }
+          loadIdx(target)
+          dots.forEach((d, i) => d.classList.toggle('active', i === target))
+        })
+      })
+    }
+    function normalizeUploadUrl(u) {
+      try {
+        if (!u) return ''
+        if (u.startsWith('/uploads/')) return u
+        const parsed = new URL(u, window.location.origin)
+        return parsed.pathname.startsWith('/uploads/') ? parsed.pathname : u
+      } catch { return u || '' }
+    }
+    function getQueryParam(name) {
+      const url = new URL(window.location.href)
+      return url.searchParams.get(name)
+    }
+
+    function parseSocials(s) {
+      if (!s) return {}
+      if (typeof s === 'string') { try { return JSON.parse(s) } catch { return {} } }
+      if (typeof s === 'object') return s
+      return {}
+    }
+
+    function bindActionHandlers() {
+      const followBtn = document.getElementById('followBtn')
+      followBtn?.addEventListener('click', (e) => { e.preventDefault(); toggleBrandFollow() })
+
+      const chatBtn = document.getElementById('chatBrandBtn')
+      chatBtn?.addEventListener('click', async (e) => {
+        e.preventDefault()
+        try {
+          if (!brandId) { alert('Неверный бренд'); return }
+          const resp = await fetch(`/api/brands/${brandId}/contact`)
+          if (!resp.ok) { alert('Контакт бренда недоступен'); return }
+          const contact = await resp.json()
+          if (contact?.username) {
+            const url = `https://t.me/${encodeURIComponent(String(contact.username).replace(/^@/, ''))}`
+            if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url)
+            else window.open(url, '_blank')
+          } else if (contact?.telegram_id) {
+            const url = `tg://user?id=${contact.telegram_id}`
+            if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url)
+            else window.location.href = url
+          } else {
+            alert('Контакт бренда не найден')
+          }
+        } catch (err) { console.error('Open brand chat failed', err) }
+      })
+
+      const shareBtn = document.getElementById('shareBrandBtn')
+      shareBtn?.addEventListener('click', (e) => { e.preventDefault(); shareBrand() })
+    }
+
+    function shareBrand() {
+      const title = currentBrand?.title || 'Бренд'
+      const desc = String(currentBrand?.description || '').trim()
+      const deepUrl = window.APP_CONFIG?.getBrandUrl ? window.APP_CONFIG.getBrandUrl(brandId) : window.location.href
+      function box(name, description) {
+        const lines = []
+        lines.push(`🏪 ${name || ''}`)
+        if (description) {
+          const d = description.length > 120 ? (description.slice(0, 120) + '...') : description
+          lines.push(`📝 ${d}`)
+        }
+        const top = '+' + '-'.repeat(42)
+        const bot = '+' + '-'.repeat(42)
+        return [top, ...lines.map(l => `| ${l}`), bot].join('\n')
+      }
+      const shareText = box(title, desc)
+      const message = shareText
+      if (window.Telegram?.WebApp) {
+        const link = `https://t.me/share/url?url=${encodeURIComponent(deepUrl)}&text=${encodeURIComponent(message)}`
+        if (window.Telegram.WebApp.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(link); return
+        } else {
+          try { window.open(link, '_blank'); return } catch { }
+        }
+      }
+      if (window.Telegram?.WebApp?.shareURL) { window.Telegram.WebApp.shareURL(deepUrl); return }
+      if (navigator.share) { navigator.share({ title, text: `${deepUrl}\n${message}`, url: deepUrl }).catch(() => { }); return }
+      navigator.clipboard?.writeText(`${deepUrl}\n${message}`).then(() => { alert('Сообщение скопировано') }).catch(() => { alert('Скопируйте ссылку: ' + deepUrl) })
+    }
+
+    // Проверяем, есть ли сохранённый товар для возврата
+    const returnToProduct = sessionStorage.getItem('returnToProduct')
+    const backBtn = document.getElementById('backBtn')
+
+    // Проверяем, пришли ли мы по deep link (из Telegram)
+    const isDeepLink = window.Telegram?.WebApp?.initDataUnsafe?.start_param ||
+      document.referrer === '' ||
+      !document.referrer.includes(window.location.hostname)
+
+    // Проверяем, пришли ли мы из fit
+    const urlParams = new URLSearchParams(window.location.search)
+    const fromPage = urlParams.get('from')
+    const refFit = urlParams.get('refFit')
+    const returnToProductFromUrl = urlParams.get('returnTo')
+
+    // Debug logging
+    const debugInfo = {
+      fromPage,
+      returnToProductFromUrl,
+      returnToProduct,
+      isDeepLink,
+      fullUrl: window.location.href
+    }
+    console.log('🔍 Brand navigation debug:', debugInfo)
+    
+    // Send to server for debugging
+    fetch('/api/debug-log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        page: 'brand.html',
+        event: 'navigation_check',
+        data: debugInfo 
+      })
+    }).catch(e => console.warn('Debug log failed', e))
+
+    if (fromPage === 'fit' && refFit) {
+      backBtn.href = `./fit.html?id=${encodeURIComponent(refFit)}`
+      backBtn.title = 'Назад к фиту'
+      console.log('✅ Back to fit:', backBtn.href)
+    } else if (returnToProductFromUrl) {
+      // If we have returnTo in URL, use it (from Товар2 → Бренд navigation)
+      const originalFromParam = urlParams.get('originalFrom')
+      let productUrl = `./product.html?id=${returnToProductFromUrl}`
+      
+      // Pass along originalFrom if it exists
+      if (originalFromParam) {
+        productUrl += `&originalFrom=${originalFromParam}`
+      }
+      
+      backBtn.href = productUrl
+      backBtn.title = 'Назад к товару'
+      console.log('✅ Back to product (from URL):', backBtn.href)
+      fetch('/api/debug-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          page: 'brand.html',
+          event: 'back_to_product_url',
+          href: backBtn.href 
+        })
+      }).catch(e => {})
+      
+      // Clear sessionStorage when clicking back button to break the cycle
+      backBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('returnToProduct')
+        sessionStorage.removeItem('returnToBrand')
+      })
+    } else if (returnToProduct) {
+      const originalFromParam = urlParams.get('originalFrom')
+      let productUrl = `./product.html?id=${returnToProduct}`
+      
+      // Pass along originalFrom if it exists
+      if (originalFromParam) {
+        productUrl += `&originalFrom=${originalFromParam}`
+      }
+      
+      backBtn.href = productUrl
+      backBtn.title = 'Назад к товару'
+      console.log('✅ Back to product (from sessionStorage):', backBtn.href)
+      fetch('/api/debug-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          page: 'brand.html',
+          event: 'back_to_product_session',
+          href: backBtn.href 
+        })
+      }).catch(e => {})
+      
+      // Clear sessionStorage when clicking back button to break the cycle
+      backBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('returnToProduct')
+        sessionStorage.removeItem('returnToBrand')
+      })
+    } else if (isDeepLink) {
+      // Если пришли по deep link - всегда идем на главную
+      backBtn.href = './index.html'
+      backBtn.title = 'На главную'
+      console.log('✅ Back to index (deep link)')
+    } else {
+      console.log('⚠️ No back navigation set - will use default')
+      fetch('/api/debug-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          page: 'brand.html',
+          event: 'no_back_navigation',
+          defaultHref: backBtn.href 
+        })
+      }).catch(e => {})
+    }
+
+    const brandId = Number(getQueryParam('id'))
+    if (!brandId) {
+      alert('Неверный бренд ID')
+    }
+
+    let allProducts = []
+    let filter = { cats: new Set(), sizes: new Set(), statuses: new Set(), query: '' }
+    let categoriesMap = new Map()
+
+    // Legacy filter state removed, using unified state
+    async function loadCategories() {
+      try {
+        const res = await fetch('/public/categories')
+        if (!res.ok) throw new Error('failed categories')
+        const cats = await res.json()
+        setCategories(cats)
+      } catch (e) {
+        console.warn('Failed to load categories', e)
+        setCategories([])
+      }
+    }
+
+    function renderBrand(b) {
+      const logo = document.getElementById('bLogo')
+      const cover = document.getElementById('bCover')
+      logo.src = normalizeUploadUrl(b.logo_url) || ''
+      // Cover
+      try {
+        const url = normalizeUploadUrl(b.cover_url)
+        if (url) {
+          cover.src = url
+          cover.style.display = 'block'
+          let cs = b.cover_settings
+          if (typeof cs === 'string') { try { cs = JSON.parse(cs) } catch { cs = {} } }
+          const posX = Number(cs?.posX)
+          const posY = Number(cs?.posY)
+          const zoom = Number(cs?.zoom)
+          const px = Number.isFinite(posX) ? Math.max(0, Math.min(100, posX)) : 50
+          const py = Number.isFinite(posY) ? Math.max(0, Math.min(100, posY)) : 50
+          const zm = Number.isFinite(zoom) ? Math.max(1, Math.min(2.5, zoom)) : 1
+          cover.style.objectPosition = `${px}% ${py}%`
+          cover.style.transform = `scale(${zm})`
+          // Glass background variables removed - no more bleed effect
+        } else {
+          cover.style.display = 'none'
+        }
+      } catch { cover.style.display = 'none' }
+
+      document.getElementById('bTitle').textContent = b.title || ''
+      document.getElementById('bDesc').textContent = b.description || ''
+      const socialWrap = document.getElementById('bSocials')
+      socialWrap.innerHTML = ''
+      // socials may be JSON string or object
+      let s = b.socials || {}
+      if (typeof s === 'string') { try { s = JSON.parse(s) } catch { s = {} } }
+      let added = false
+      // Telegram channel
+      const tgRaw = s.telegram_channel || s.telegram
+      if (tgRaw) {
+        let href = ''
+        if (/^https?:\/\//i.test(tgRaw) || /^tg:/i.test(tgRaw)) { href = tgRaw }
+        else { href = 'https://t.me/' + String(tgRaw).replace(/^@/, '') }
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'pill';
+        a.textContent = 'Канал';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        socialWrap.appendChild(a);
+        added = true
+      }
+      // Instagram
+      if (s.instagram) {
+        const href = /^https?:\/\//i.test(s.instagram)
+          ? s.instagram
+          : 'https://instagram.com/' + String(s.instagram).replace(/^@/, '')
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'pill';
+        a.textContent = 'Inst';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        socialWrap.appendChild(a);
+        added = true
+      }
+      // TikTok
+      if (s.tiktok) {
+        const href = /^https?:\/\//i.test(s.tiktok)
+          ? s.tiktok
+          : 'https://tiktok.com/@' + String(s.tiktok).replace(/^@/, '')
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'pill';
+        a.textContent = 'TikTok';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        socialWrap.appendChild(a);
+        added = true
+      }
+      // Website
+      if (s.website) {
+        const siteRaw = String(s.website).replace(/^@/, '')
+        const href = /^https?:\/\//i.test(siteRaw) ? siteRaw : ('https://' + siteRaw)
+        const a = document.createElement('a');
+        a.href = href;
+        a.className = 'pill';
+        a.textContent = 'Сайт';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        socialWrap.appendChild(a);
+        added = true
+      }
+      socialWrap.style.display = added ? '' : 'none'
+    }
+
+    function legacyBuildFilters(products) {
+      const catSet = new Set(); const sizeSet = new Set()
+      products.forEach(p => {
+        if (p.category_id) catSet.add(p.category_id)
+        const sizes = Array.isArray(p.sizes) ? p.sizes : []
+        sizes.forEach(sz => sizeSet.add(String(sz)))
+      })
+      const catWrap = document.getElementById('catChips'); catWrap.innerHTML = ''
+      const sizeWrap = document.getElementById('sizeChips'); sizeWrap.innerHTML = ''
+      const statusWrap = document.getElementById('statusChips'); statusWrap.innerHTML = ''
+      const allStatuses = ['active', 'unavailable', 'sold']
+      allStatuses.forEach(st => {
+        const chip = document.createElement('button'); chip.className = 'pill'; chip.textContent = st
+        chip.addEventListener('click', () => { toggleFilter(filter.statuses, st); renderProducts() })
+        statusWrap.appendChild(chip)
+      })
+      // Categories
+      if (catSet.size === 0) {
+        catWrap.innerHTML = '<div class="muted" style="font-size:12px">Нет категорий</div>'
+      } else {
+        catSet.forEach(cid => {
+          const chip = document.createElement('button'); chip.className = 'pill'; chip.textContent = categoriesMap.get(cid) || ('Категория #' + cid)
+          chip.addEventListener('click', () => { toggleFilter(filter.cats, cid); renderProducts() })
+          catWrap.appendChild(chip)
+        })
+      }
+      // Sizes
+      if (sizeSet.size === 0) {
+        sizeWrap.innerHTML = '<div class="muted" style="font-size:12px">Нет размеров</div>'
+      } else {
+        Array.from(sizeSet).sort().forEach(sz => {
+          const chip = document.createElement('button'); chip.className = 'pill'; chip.textContent = sz
+          chip.addEventListener('click', () => { toggleFilter(filter.sizes, sz); renderProducts() })
+          sizeWrap.appendChild(chip)
+        })
+      }
+    }
+
+    function legacyToggleFilter(set, value) {
+      if (set.has(value)) set.delete(value); else set.add(value)
+    }
+
+    function legacyListRenderProducts() {
+      const root = document.getElementById('products')
+      root.innerHTML = ''
+      const filtered = allProducts.filter(p => {
+        const q = filter.query.trim().toLowerCase()
+        const searchOk = !q || (String(p.title || '').toLowerCase().includes(q) || String(p.description || '').toLowerCase().includes(q))
+        const catOk = filter.cats.size ? filter.cats.has(p.category_id) : true
+        const sizeOk = filter.sizes.size ? (Array.isArray(p.sizes) && p.sizes.some(sz => filter.sizes.has(String(sz)))) : true
+        const statusOk = filter.statuses.size ? filter.statuses.has(p.status) : true
+        return searchOk && catOk && sizeOk && statusOk
+      })
+      if (!filtered.length) {
+        root.innerHTML = '<div class="muted" style="font-size:13px">Нет товаров по выбранным фильтрам</div>'
+        return
+      }
+      filtered.forEach(p => {
+        const card = document.createElement('div'); card.className = 'product'
+        const img = document.createElement('img'); img.className = 'ph'; if (Array.isArray(p.images) && p.images[0]) img.src = p.images[0]
+        const col = document.createElement('div');
+        const t = document.createElement('div'); t.style.fontWeight = '600'; t.textContent = p.title
+        const d = document.createElement('div'); d.className = 'muted'; d.style.fontSize = '12px'; d.textContent = (p.price_cents ? (p.price_cents / 100).toLocaleString('ru-RU') + ' ₽' : '')
+        col.append(t, d)
+        card.append(img, col)
+        root.appendChild(card)
+      })
+    }
+
+    // Use global functions from storage.js
+
+    // Глобальная переменная для хранения данных бренда
+    let currentBrand = null
+    let brandSuspended = false
+
+    function isBrandFrozen(b) {
+      const v = String(b?.status || b?.brand_status || '').toLowerCase()
+      const frozen = ['suspended', 'frozen', 'blocked', 'inactive']
+      return !!b?.is_frozen || frozen.includes(v)
+    }
+
+    function showFrozenMessage() {
+      const grid = document.getElementById('productsGrid')
+      if (grid) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Бренд заморожен. Товары временно скрыты.</div>'
+      }
+    }
+
+    // Brand follow functionality with versioned state to avoid flicker
+    let followSyncVersion = 0
+    let followPending = false
+    async function loadFollowStatus() {
+      const currentVersion = ++followSyncVersion
+      try {
+        const headers = await getAuthHeaders()
+        const response = await fetch(`/api/brands/${brandId}/follow-status`, { headers })
+        if (!response.ok) return
+        const data = await response.json().catch(() => ({}))
+        if (currentVersion !== followSyncVersion) return // outdated response
+        updateFollowButton(!!data.following)
+      } catch { }
+    }
+
+    function updateFollowButton(isFollowing) {
+      const btn = document.getElementById('followBtn')
+      if (!btn) return
+      const label = btn.querySelector('.btn-label')
+      if (isFollowing) {
+        btn.classList.add('active')
+        btn.title = 'Отписаться от бренда'
+        if (label) label.textContent = 'Вы подписаны'
+      } else {
+        btn.classList.remove('active')
+        btn.title = 'Подписаться на бренд'
+        if (label) label.textContent = 'Подписаться'
+      }
+    }
+
+    async function toggleBrandFollow() {
+      if (followPending) return
+      const btn = document.getElementById('followBtn')
+      const wasFollowing = btn?.classList.contains('active')
+      const optimistic = !wasFollowing
+      followPending = true
+      if (btn) btn.disabled = true
+      updateFollowButton(optimistic)
+      // bump version to ignore any in-flight status responses
+      followSyncVersion++
+      try {
+        const response = await fetch(`/api/brands/${brandId}/follow`, { method: 'POST', headers: await getAuthHeaders() })
+        const data = await response.json().catch(() => ({}))
+        if (response.ok && typeof data.following !== 'undefined') {
+          updateFollowButton(!!data.following)
+        } else {
+          // revert
+          updateFollowButton(wasFollowing)
+        }
+      } catch {
+        updateFollowButton(wasFollowing)
+      } finally {
+        followPending = false
+        if (btn) btn.disabled = false
+      }
+    }
+
+    async function loadBrandData() {
+      const bRes = await fetch('/public/brands/' + brandId)
+      currentBrand = await bRes.json()
+      renderBrand(currentBrand)
+      // Wire actions and follow state after brand data is available
+      bindActionHandlers()
+      loadFollowStatus()
+    }
+
+    async function loadBrandProducts() {
+      const headers = await getAuthHeaders()
+      const pRes = await fetch('/public/brands/' + brandId + '/products', { headers })
+      const data = await pRes.json()
+      // Показываем только активные товары бренда
+      state.products = Array.isArray(data) ? data.filter(p => p.status === 'active') : []
+      // Обновляем верхнюю границу цены и UI
+      const maxPriceRub = state.products.length ? Math.max(...state.products.map(p => (p.price_cents || 0) / 100)) : 50000
+      state.priceUpper = Math.max(0, Math.floor(maxPriceRub))
+      const priceMin = document.getElementById('priceMin')
+      const priceMax = document.getElementById('priceMax')
+      const priceMinInput = document.getElementById('priceMinInput')
+      const priceMaxInput = document.getElementById('priceMaxInput')
+        ;[priceMin, priceMax].forEach(el => { if (el) el.max = String(state.priceUpper) })
+        ;[priceMinInput, priceMaxInput].forEach(el => { if (el) el.max = String(state.priceUpper) })
+      state.priceMin = 0; state.priceMax = state.priceUpper
+      if (priceMin) priceMin.value = String(state.priceMin)
+      if (priceMax) priceMax.value = String(state.priceMax)
+      if (priceMinInput) priceMinInput.value = String(state.priceMin)
+      if (priceMaxInput) priceMaxInput.value = String(state.priceMax)
+      // Sizes chips
+      buildSizeFilterChips()
+      // Categories select только по товарам бренда (после загрузки публичных категорий)
+      try {
+        if (categories.list.length) {
+          const used = Array.from(new Set(state.products.map(p => Number(p.category_id)).filter(Boolean)))
+          const filteredCats = categories.list.filter(c => used.includes(Number(c.id)))
+          setCategories(filteredCats)
+        }
+      } catch { }
+      applyFilters()
+    }
+
+    async function init() {
+      console.log('Initializing brand page with brandId:', brandId)
+      if (!brandId) { console.error('No brand ID provided'); return }
+
+      // Биндинги действий выполняются в bindActionHandlers() после загрузки бренда
+      const filtersToggle = document.getElementById('filtersToggle')
+      const filtersPanel = document.getElementById('filtersPanel')
+      if (filtersToggle && filtersPanel) {
+        filtersToggle.addEventListener('click', () => {
+          const isVisible = filtersPanel.style.display !== 'none'
+          filtersPanel.style.display = isVisible ? 'none' : 'block'
+          filtersToggle.classList.toggle('active', !isVisible)
+        })
+      }
+      const searchInput = document.getElementById('brandSearch')
+      if (searchInput) { searchInput.addEventListener('input', (e) => { state.searchQuery = e.target.value; applyFilters() }) }
+      const categorySelect = document.getElementById('categorySelect')
+      if (categorySelect) { categorySelect.addEventListener('change', (e) => { state.currentFilter = e.target.value || 'all'; applyFilters() }) }
+      const priceMin = document.getElementById('priceMin')
+      const priceMax = document.getElementById('priceMax')
+      const priceMinInput = document.getElementById('priceMinInput')
+      const priceMaxInput = document.getElementById('priceMaxInput')
+      if (priceMin && priceMax && priceMinInput && priceMaxInput) {
+        const syncPriceState = () => { state.priceMin = parseInt(priceMin.value); state.priceMax = parseInt(priceMax.value); priceMinInput.value = state.priceMin; priceMaxInput.value = state.priceMax; applyFilters() }
+        priceMin.addEventListener('input', () => { let minVal = parseInt(priceMin.value) || 0; const maxVal = parseInt(priceMax.value) || state.priceUpper; if (maxVal - minVal < PRICE_GAP) { minVal = Math.max(0, maxVal - PRICE_GAP); priceMin.value = minVal } syncPriceState() })
+        priceMax.addEventListener('input', () => { const minVal = parseInt(priceMin.value) || 0; let maxVal = parseInt(priceMax.value) || state.priceUpper; if (maxVal - minVal < PRICE_GAP) { maxVal = Math.min(state.priceUpper, minVal + PRICE_GAP); priceMax.value = maxVal } syncPriceState() })
+        priceMinInput.addEventListener('change', (e) => { let v = parseInt(e.target.value) || 0; v = Math.max(0, v); const maxAllowed = parseInt(priceMax.value) - PRICE_GAP; if (v > maxAllowed) v = Math.max(0, maxAllowed); priceMin.value = v; syncPriceState() })
+        priceMaxInput.addEventListener('change', (e) => { let v = parseInt(e.target.value) || state.priceUpper; v = Math.min(state.priceUpper, v); const minAllowed = parseInt(priceMin.value) + PRICE_GAP; if (v < minAllowed) v = Math.min(state.priceUpper, minAllowed); priceMax.value = v; syncPriceState() })
+      }
+      document.querySelectorAll('.sort-btn[data-sort]').forEach(btn => {
+        btn.addEventListener('click', () => { document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.currentSort = btn.dataset.sort; applyFilters() })
+      })
+      const clearFiltersBtn = document.getElementById('clearFilters')
+      if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', () => {
+          state.currentFilter = 'all'; if (categorySelect) categorySelect.value = 'all'
+          document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active'))
+          const newest = document.querySelector('.sort-btn[data-sort="newest"]'); if (newest) newest.classList.add('active'); state.currentSort = 'newest'
+          state.searchQuery = ''; if (searchInput) searchInput.value = ''
+          state.priceMin = 0; state.priceMax = state.priceUpper
+          if (priceMin) priceMin.value = String(state.priceMin)
+          if (priceMax) priceMax.value = String(state.priceMax)
+          if (priceMinInput) priceMinInput.value = String(state.priceMin)
+          if (priceMaxInput) priceMaxInput.value = String(state.priceMax)
+          state.selectedSizes = []; const sizesHost = document.getElementById('sizesButtons'); if (sizesHost) sizesHost.querySelectorAll('.sort-btn.active').forEach(b => b.classList.remove('active'))
+          applyFilters()
+        })
+      }
+      // Биндинги чата выполняются в bindActionHandlers()
+
+      // Load data sequentially with tolerance
+      try { await loadCategories() } catch (e) { console.warn('loadCategories failed', e) }
+      try { await loadBrandData() } catch (e) { console.warn('loadBrandData failed', e) }
+      // Track brand profile view (fire-and-forget)
+      try {
+        await fetch(`/api/brands/${brandId}/profile-view`, { method: 'POST', headers: await getAuthHeaders() })
+      } catch (e) { console.warn('profile-view track failed', e) }
+      try { await loadBrandProducts() } catch (e) {
+        console.warn('loadBrandProducts failed', e)
+        const grid = document.getElementById('productsGrid')
+        if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--color-muted)">Ошибка загрузки товаров</div>'
+      }
+      // loadFollowStatus вызывается после renderBrand в loadBrandData()
+    }
+
+    // Check if we came from cart and update back button
+    function updateBackButton() {
+      const urlParams = new URLSearchParams(window.location.search)
+      const fromCart = urlParams.get('from')
+      const backBtn = document.getElementById('backBtn')
+
+      // Проверяем deep link еще раз (на случай если что-то изменилось)
+      const isDeepLink = window.Telegram?.WebApp?.initDataUnsafe?.start_param ||
+        document.referrer === '' ||
+        !document.referrer.includes(window.location.hostname)
+
+      if (fromCart === 'cart') {
+        backBtn.href = './cart.html'
+        backBtn.setAttribute('aria-label', 'Назад в корзину')
+      } else if (isDeepLink) {
+        backBtn.href = './index.html'
+        backBtn.setAttribute('aria-label', 'На главную')
+        console.log('Deep link confirmed in updateBackButton, set to index.html')
+      }
+    }
+
+    // Add vibration to footer buttons
+    function addFooterVibration() {
+      document.querySelectorAll('.footer .navbtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (window.Telegram?.WebApp?.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy')
+          } else if (navigator.vibrate) {
+            navigator.vibrate(200)
+          }
+        })
+      })
+    }
+
+    // Update cart badge
+    async function updateCartBadge() {
+      try {
+        const cart = await window.getCart()
+        const badge = document.getElementById('cartBadgeNav')
+        if (!badge) return
+
+        const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count.toString()
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      } catch (error) {
+        console.error('Error updating cart badge:', error)
+      }
+    }
+
+    // Wait for DOM to load
+    document.addEventListener('DOMContentLoaded', () => {
+      updateBackButton()
+      init()
+      addFooterVibration()
+      updateCartBadge()
+    })
+  </script>
+</body>
+
+</html>

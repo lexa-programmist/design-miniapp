@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Streetwear — Избранное</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728501920&r=10" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=14" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    /* Background blobs now in common.css */
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto
+    }
+
+    /* Match index.html form control sizing */
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    /* Category select same look/size as index.html */
+    .filters-panel select#categorySelect.input {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      border-radius: 10px;
+      padding: .7rem .9rem;
+      font-size: 14px;
+      line-height: 1.2;
+      min-height: 42px;
+    }
+
+    /* Header styles now in common.css */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .header>.row {
+      gap: .5rem
+    }
+
+    .header-spacer {
+      width: 38px;
+      height: 38px
+    }
+
+    .main {
+      padding: 1rem;
+      padding-bottom: 80px
+    }
+
+    /* Search and filters */
+    .search-container {
+      position: relative;
+      flex: 1
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      color: rgba(255, 255, 255, .95);
+      font: inherit;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, .4);
+      background: rgba(255, 255, 255, .15)
+    }
+
+    .filters-section {
+      margin-bottom: 16px
+    }
+
+    .filters-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .filters-toggle:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .filters-toggle.active {
+      background: var(--color-bg);
+      border-color: var(--color-border)
+    }
+
+    .filter-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.2s ease
+    }
+
+    .filters-toggle.active .filter-icon {
+      transform: rotate(180deg)
+    }
+
+    .filters-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(10px) saturate(1.1);
+      -webkit-backdrop-filter: blur(10px) saturate(1.1)
+    }
+
+    .filter-group {
+      margin-bottom: 16px
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0
+    }
+
+    .filter-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .sort-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .1);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .sort-btn:hover {
+      background: rgba(255, 255, 255, .15);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    .sort-btn.active {
+      background: rgba(96, 165, 250, .25);
+      color: rgba(96, 165, 250, .95);
+      border-color: rgba(96, 165, 250, .4)
+    }
+
+    /* Price range (как в index.html) */
+    .price-range {
+      display: grid;
+      gap: 12px
+    }
+
+    .price-slider-container {
+      position: relative;
+      height: 56px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center
+    }
+
+    .price-slider {
+      position: absolute;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    .price-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -6px
+    }
+
+    .price-slider::-webkit-slider-track {
+      height: 6px;
+      background: transparent;
+      border-radius: 3px
+    }
+
+    .price-slider::-moz-range-track {
+      height: 6px;
+      background: transparent;
+      border: none;
+      border-radius: 3px
+    }
+
+    /* Разводим ползунки по вертикали, как в index.html */
+    .price-slider#priceMin {
+      top: 28%;
+      z-index: 2
+    }
+
+    .price-slider#priceMax {
+      top: 72%;
+      z-index: 2
+    }
+
+    .price-track {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      width: 100%;
+      z-index: 0
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .price-input-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px)
+    }
+
+    .price-input {
+      border: none;
+      background: transparent;
+      font: inherit;
+      width: 60px;
+      text-align: right;
+      color: rgba(255, 255, 255, .95)
+    }
+
+    .price-input::-webkit-outer-spin-button,
+    .price-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0
+    }
+
+    .price-input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield
+    }
+
+    .price-input-group span {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .filter-actions {
+      text-align: center
+    }
+
+    .clear-filters {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .clear-filters:hover {
+      background: rgba(255, 255, 255, .12);
+      border-color: rgba(255, 255, 255, .25)
+    }
+
+    /* Glass buttons now in common.css */
+
+    /* Products */
+    .products-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    /* Product cards and actions now in common.css */
+    .product-image {
+      aspect-ratio: 3/4;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border)
+    }
+
+    .product-info {
+      padding: 12px
+    }
+
+    .product-price {
+      color: var(--color-accent);
+      font-weight: 600;
+      margin-top: 4px
+    }
+
+    /* Photo gallery for products */
+    .photo-gallery {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden
+    }
+
+    .gallery-track {
+      display: flex;
+      transition: transform 0.3s ease;
+      height: 100%
+    }
+
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative
+    }
+
+    .gallery-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 2
+    }
+
+    .gallery-nav:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-50%) scale(1.05)
+    }
+
+    .gallery-nav.prev {
+      left: 6px
+    }
+
+    .gallery-nav.next {
+      right: 6px
+    }
+
+    .gallery-nav svg {
+      width: 14px;
+      height: 14px;
+      fill: rgba(0, 0, 0, 0.6);
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.8))
+    }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      z-index: 2
+    }
+
+    .gallery-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease
+    }
+
+    .gallery-dot.active {
+      background: rgba(255, 255, 255, 0.9);
+      transform: scale(1.2)
+    }
+
+    .product-brand {
+      font-size: 12px;
+      color: var(--color-muted);
+      margin-bottom: 6px
+    }
+
+    .product-price {
+      font-weight: 600;
+      color: var(--color-text)
+    }
+
+    .remove-favorite {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px)
+    }
+
+    .remove-favorite:hover {
+      background: rgba(255, 255, 255, 1);
+      transform: scale(1.1)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+
+    <main class="main">
+      <!-- Search and filters -->
+      <div class="row" style="margin-top:12px">
+        <div class="search-container">
+          <input type="text" class="search-input" id="searchInput" placeholder="Поиск в избранном...">
+        </div>
+      </div>
+
+      <div class="filters-section" style="margin-top:12px">
+        <button class="filters-toggle" id="filtersToggle">
+          <span>Фильтры</span>
+          <svg class="filter-icon" viewBox="0 0 24 24">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+        </button>
+
+        <div class="filters-panel" id="filtersPanel" style="display:none">
+          <!-- Category filter (select) -->
+          <div class="filter-group">
+            <div class="filter-label">Тип товара</div>
+            <select id="categorySelect" class="input">
+              <option value="all" selected>Все</option>
+            </select>
+          </div>
+
+          <!-- Sort filter -->
+          <div class="filter-group">
+            <div class="filter-label">Сортировка</div>
+            <div class="sort-buttons">
+              <div class="sort-btn active" data-sort="newest"><span>Новые</span><span class="sort-icon">↓</span></div>
+              <div class="sort-btn" data-sort="price-asc"><span>Цена</span><span class="sort-icon">↑</span></div>
+              <div class="sort-btn" data-sort="price-desc"><span>Цена</span><span class="sort-icon">↓</span></div>
+            </div>
+          </div>
+
+          <!-- Sizes filter -->
+          <div class="filter-group">
+            <div class="filter-label">Размеры</div>
+            <div class="sort-buttons" id="sizesButtons"></div>
+          </div>
+
+          <!-- Price filter -->
+          <div class="filter-group">
+            <div class="filter-label">Цена</div>
+            <div class="price-range">
+              <div class="price-slider-container">
+                <div class="price-track"></div>
+                <input type="range" id="priceMin" class="price-slider" min="0" max="50000" value="0" step="1">
+                <input type="range" id="priceMax" class="price-slider" min="0" max="50000" value="50000" step="1">
+              </div>
+              <div class="price-inputs">
+                <div class="price-input-group">
+                  <label>От</label>
+                  <input type="number" class="price-input" id="priceMinInput" value="0" min="0" step="1">
+                  <span>₽</span>
+                </div>
+                <div class="price-input-group">
+                  <label>До</label>
+                  <input type="number" class="price-input" id="priceMaxInput" value="50000" min="0" step="1">
+                  <span>₽</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clear filters -->
+          <div class="filter-actions">
+            <button class="clear-filters" id="clearFilters">Сбросить фильтры</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="products-grid" style="margin-top:16px"></div>
+    </main>
+
+
+    <!-- Shared footer will be injected here -->
+    <div id="footer-root"></div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    function qs(sel) { return document.querySelector(sel) }
+
+    // Use global functions from storage.js
+
+    // State for filters
+    // State
+    const state = {
+      searchQuery: '',
+      priceMin: 0,
+      priceMax: 999999,
+      priceUpper: 50000,
+      selectedSizes: [],
+      currentFilter: 'all',
+      currentSort: 'newest'
+    }
+
+    // Categories state
+    const categories = { list: [], mapById: new Map() }
+    function setCategories(list) {
+      categories.list = Array.isArray(list) ? list : []
+      categories.mapById = new Map(categories.list.map(c => [Number(c.id), c]))
+      const sel = document.getElementById('categorySelect')
+      if (!sel) return
+      const current = sel.value
+      sel.innerHTML = ''
+      const optAll = document.createElement('option'); optAll.value = 'all'; optAll.textContent = 'Все'; sel.appendChild(optAll)
+      categories.list.forEach(c => { const o = document.createElement('option'); o.value = String(c.id); o.textContent = c.name || `Категория ${c.id}`; sel.appendChild(o) })
+      if (current && [...sel.options].some(o => o.value === current)) sel.value = current
+    }
+
+    // Глобальная переменная для загруженных favorites
+    let globalFavorites = []
+
+    // ПРОСТАЯ ФУНКЦИЯ КАК В profile.html - БЕЗ КЕШИРОВАНИЯ!
+    async function loadFavorites() {
+      try {
+        console.log('🔥 Making API call to /api/favorites')
+
+        const response = await fetch('/api/favorites', {
+          headers: await getAuthHeaders()
+        })
+
+        if (response.ok) {
+          const favorites = await response.json()
+          console.log('🔥 Loaded favorites from API:', favorites.length, 'items')
+          globalFavorites = favorites  // Сохраняем в глобальную переменную
+          return favorites
+        } else {
+          console.warn('Failed to load favorites:', response.status)
+          return []
+        }
+      } catch (error) {
+        console.error('Error loading favorites:', error)
+        return []
+      }
+    }
+
+    // Убираем кеширование - не нужно
+
+    async function getCart() {
+      const cartData = await window.UniversalStorage.getItem('cart')
+      return cartData ? JSON.parse(cartData) : []
+    }
+
+    async function updateCartBadge() {
+      const cart = await getCart()
+      const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0)
+      const badge = document.getElementById('cartBadgeNav')
+      if (badge) {
+        if (totalItems > 0) {
+          badge.textContent = totalItems
+          badge.style.display = 'grid'
+        } else {
+          badge.style.display = 'none'
+        }
+      }
+    }
+
+
+    function goToProduct(productId) {
+      // Сохраняем информацию о том, что нужно вернуться на saved.html
+      sessionStorage.setItem('returnToSaved', 'true')
+      window.navigateTo(`./product.html?id=${productId}`)
+    }
+
+    function buildSizeFilterChips(favorites) {
+      const host = document.getElementById('sizesButtons')
+      if (!host) return
+      const set = new Set()
+      favorites.forEach(p => {
+        const arr = Array.isArray(p.sizes) ? p.sizes : []
+        arr.filter(Boolean).forEach(s => set.add(String(s)))
+      })
+      const sizes = Array.from(set).sort((a, b) => {
+        const na = Number(a), nb = Number(b)
+        const an = Number.isFinite(na), bn = Number.isFinite(nb)
+        if (an && bn) return na - nb
+        if (an) return -1
+        if (bn) return 1
+        return a.localeCompare(b, 'ru')
+      })
+      host.innerHTML = sizes.map(sz => `<div class="sort-btn ${state.selectedSizes.includes(sz) ? 'active' : ''}" data-size="${sz}">${sz}</div>`).join('')
+      host.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sz = btn.dataset.size
+          const i = state.selectedSizes.indexOf(sz)
+          if (i >= 0) state.selectedSizes.splice(i, 1); else state.selectedSizes.push(sz)
+          btn.classList.toggle('active')
+          applyFilters(globalFavorites)
+        })
+      })
+    }
+
+    function applySorting(arr) {
+      const sort = state.currentSort
+      arr.sort((a, b) => {
+        switch (sort) {
+          case 'price-asc': return (a.price_cents || 0) - (b.price_cents || 0)
+          case 'price-desc': return (b.price_cents || 0) - (a.price_cents || 0)
+          case 'newest':
+          default: return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        }
+      })
+    }
+
+    async function applyFilters(favorites) {
+      // Получаем favorites как параметр, не загружаем заново!
+      const query = state.searchQuery.toLowerCase()
+
+      const filtered = favorites.filter(product => {
+        const searchOk = !query ||
+          (product.title && product.title.toLowerCase().includes(query)) ||
+          (product.brand_title && product.brand_title.toLowerCase().includes(query)) ||
+          (product.description && product.description.toLowerCase().includes(query))
+
+        const priceRub = (product.price_cents || 0) / 100
+        const priceOk = priceRub >= state.priceMin && priceRub <= state.priceMax
+        const catOk = state.currentFilter === 'all' || Number(product.category_id) === Number(state.currentFilter)
+        const sizesArr = Array.isArray(product.sizes) ? product.sizes : []
+        const sizesOk = !state.selectedSizes.length || state.selectedSizes.some(sz => sizesArr.includes(sz))
+
+        return searchOk && priceOk && sizesOk && catOk
+      })
+      applySorting(filtered)
+
+      await renderProducts(filtered)
+    }
+
+    async function renderProducts(products) {
+      const grid = qs('#productsGrid')
+
+      if (products.length === 0) {
+        // Показываем сообщение о пустом списке
+        const allFavorites = products || []
+        if (allFavorites.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:3rem 1rem;color:var(--color-muted)">
+              <div style="font-size:48px;margin-bottom:16px">♥</div>
+              <div style="font-size:18px;font-weight:600;margin-bottom:8px;color:var(--color-text)">Нет избранных товаров</div>
+              <div style="margin-bottom:20px">Добавьте товары в избранное, чтобы они появились здесь</div>
+              <a href="./index.html" class="glass-button btn-blue">Перейти к покупкам</a>
+            </div>
+          `
+        } else {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:2rem 1rem;color:var(--color-muted)">
+              <div style="font-size:18px;font-weight:600;margin-bottom:8px;color:var(--color-text)">Ничего не найдено</div>
+              <div>Попробуйте изменить фильтры</div>
+            </div>
+          `
+        }
+        return
+      }
+
+      grid.innerHTML = products.map(product => {
+        const images = Array.isArray(product.images) ? product.images : []
+        let imageHTML = ''
+        if (images.length > 0) {
+          imageHTML = `
+            <div class="photo-gallery" data-product-id="${product.id}">
+              <div class="gallery-track" data-current="0">
+                ${images.map((img, idx) => `
+                  <div class="gallery-slide">
+                    <img src="${img}" alt="${product.title}">
+                  </div>
+                `).join('')}
+              </div>
+              ${images.length > 1 ? `
+                <button class="gallery-nav prev" data-dir="prev">
+                  <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button class="gallery-nav next" data-dir="next">
+                  <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <div class="gallery-dots">
+                  ${images.map((_, idx) => `<div class="gallery-dot ${idx === 0 ? 'active' : ''}" data-slide="${idx}"></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `
+        } else {
+          imageHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--color-muted);font-size:12px">нет фото</div>'
+        }
+
+        return `
+          <div class="product-card" onclick="goToProduct(${product.id})">
+            <div class="product-image">
+              ${imageHTML}
+              <div class="product-actions">
+                <button class="action-btn favorite-btn active" data-product-id="${product.id}" title="Убрать из избранного" onclick="event.stopPropagation(); removeFavorite(${product.id})">
+                  <svg viewBox="0 0 24 24"><path d="M12 21s-6-4.35-8.5-7.2C1.2 11.2 2 8 4.7 6.8A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.3-1.2c2.7 1.2 3.5 4.4 1.2 7.0C18 16.65 12 21 12 21z"></path></svg>
+                </button>
+                <button class="action-btn share-btn" data-product-id="${product.id}" title="Поделиться товаром" onclick="event.stopPropagation(); shareProduct(${product.id}, '${product.title}', ${product.price_cents})">
+                  <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-title">${product.title || 'Товар'}</div>
+              <div class="product-brand">${product.brand_title || 'Бренд'}</div>
+              <div class="product-price">${((product.price_cents || 0) / 100).toLocaleString('ru-RU')} ₽</div>
+            </div>
+          </div>
+        `
+      }).join('')
+
+      // Bind gallery navigation after rendering
+      bindGalleryEvents()
+    }
+
+    // Bind gallery navigation events (copied from index.html)
+    function bindGalleryEvents() {
+      const grid = document.getElementById('productsGrid')
+
+      // Navigation buttons
+      grid.querySelectorAll('.gallery-nav').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const slides = gallery.querySelectorAll('.gallery-slide')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const current = parseInt(track.dataset.current)
+          const direction = e.currentTarget.dataset.dir
+
+          let newIndex = direction === 'next'
+            ? (current + 1) % slides.length
+            : (current - 1 + slides.length) % slides.length
+
+          track.style.transform = `translateX(-${newIndex * 100}%)`
+          track.dataset.current = newIndex
+
+          dots.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === newIndex)
+          })
+        })
+      })
+
+      // Dot navigation
+      grid.querySelectorAll('.gallery-dot').forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          const gallery = e.currentTarget.closest('.photo-gallery')
+          const track = gallery.querySelector('.gallery-track')
+          const dots = gallery.querySelectorAll('.gallery-dot')
+          const newIndex = parseInt(e.currentTarget.dataset.slide)
+
+          track.style.transform = `translateX(-${newIndex * 100}%)`
+          track.dataset.current = newIndex
+
+          dots.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === newIndex)
+          })
+        })
+      })
+    }
+
+    // Search input
+    const searchInput = document.getElementById('searchInput')
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value
+        applyFilters(globalFavorites)  // Используем уже загруженные данные
+      })
+    }
+
+    // Filters toggle
+    const filtersToggle = document.getElementById('filtersToggle')
+    const filtersPanel = document.getElementById('filtersPanel')
+
+    if (filtersToggle && filtersPanel) {
+      filtersToggle.addEventListener('click', () => {
+        const isVisible = filtersPanel.style.display !== 'none'
+        filtersPanel.style.display = isVisible ? 'none' : 'block'
+        filtersToggle.classList.toggle('active', !isVisible)
+      })
+    }
+
+    // Price filters handled by sliders below
+
+    // Clear filters
+    const clearFiltersBtn = document.getElementById('clearFilters')
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        state.searchQuery = ''
+        state.priceMin = 0
+        state.priceMax = state.priceUpper
+        state.selectedSizes = []
+        state.currentFilter = 'all'
+        state.currentSort = 'newest'
+
+        if (searchInput) searchInput.value = ''
+        const priceMin = document.getElementById('priceMin')
+        const priceMax = document.getElementById('priceMax')
+        const priceMinInput = document.getElementById('priceMinInput')
+        const priceMaxInput = document.getElementById('priceMaxInput')
+        if (priceMin) priceMin.value = String(state.priceMin)
+        if (priceMax) priceMax.value = String(state.priceMax)
+        if (priceMinInput) priceMinInput.value = String(state.priceMin)
+        if (priceMaxInput) priceMaxInput.value = String(state.priceMax)
+        const sizesHost = document.getElementById('sizesButtons')
+        if (sizesHost) sizesHost.querySelectorAll('.sort-btn.active').forEach(b => b.classList.remove('active'))
+        const catSelect = document.getElementById('categorySelect'); if (catSelect) catSelect.value = 'all'
+        document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active'))
+        const newest = document.querySelector('.sort-btn[data-sort="newest"]'); if (newest) newest.classList.add('active')
+
+        applyFilters(globalFavorites)
+      })
+    }
+
+    // Cart button
+    document.addEventListener('DOMContentLoaded', async () => {
+      await updateCartBadge()
+
+      // Cart badge is now in navigation
+    })
+
+    // Wait for Telegram WebApp to load (with timeout) - copied from profile.html
+    function waitForTelegram(timeout = 3000) {
+      return new Promise((resolve) => {
+        const startTime = Date.now()
+
+        function check() {
+          if (window.Telegram?.WebApp) {
+            resolve(true)
+          } else if (Date.now() - startTime > timeout) {
+            console.warn('Telegram WebApp not loaded after timeout')
+            resolve(false)
+          } else {
+            setTimeout(check, 100)
+          }
+        }
+
+        check()
+      })
+    }
+
+    // Sort buttons
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sort-btn[data-sort]')
+      if (!btn) return
+      document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      state.currentSort = btn.dataset.sort
+      applyFilters(globalFavorites)
+    })
+
+    // Price sliders
+    const PRICE_GAP = 0
+    const priceMin = document.getElementById('priceMin')
+    const priceMax = document.getElementById('priceMax')
+    const priceMinInput = document.getElementById('priceMinInput')
+    const priceMaxInput = document.getElementById('priceMaxInput')
+    function syncPrice() {
+      state.priceMin = parseInt(priceMin.value)
+      state.priceMax = parseInt(priceMax.value)
+      priceMinInput.value = state.priceMin
+      priceMaxInput.value = state.priceMax
+      applyFilters(globalFavorites)
+    }
+    priceMin?.addEventListener('input', () => {
+      let minVal = parseInt(priceMin.value), maxVal = parseInt(priceMax.value)
+      if (maxVal - minVal < PRICE_GAP) { minVal = Math.max(0, maxVal - PRICE_GAP); priceMin.value = minVal }
+      syncPrice()
+    })
+    priceMax?.addEventListener('input', () => {
+      let minVal = parseInt(priceMin.value), maxVal = parseInt(priceMax.value)
+      if (maxVal - minVal < PRICE_GAP) { maxVal = Math.min(state.priceUpper, minVal + PRICE_GAP); priceMax.value = maxVal }
+      syncPrice()
+    })
+    priceMinInput?.addEventListener('change', (e) => {
+      let v = parseInt(e.target.value) || 0
+      const maxAllowed = parseInt(priceMax.value) - PRICE_GAP
+      if (v > maxAllowed) v = Math.max(0, maxAllowed)
+      priceMin.value = v; syncPrice()
+    })
+    priceMaxInput?.addEventListener('change', (e) => {
+      let v = parseInt(e.target.value) || state.priceUpper
+      const minAllowed = parseInt(priceMin.value) + PRICE_GAP
+      if (v < minAllowed) v = Math.min(state.priceUpper, minAllowed)
+      priceMax.value = v; syncPrice()
+    })
+
+    // Category select
+    const categorySelect = document.getElementById('categorySelect')
+    categorySelect?.addEventListener('change', (e) => { state.currentFilter = e.target.value || 'all'; applyFilters(globalFavorites) })
+
+    // Load categories and favorites
+    async function loadCategories() {
+      try { const res = await fetch('/public/categories'); const cats = await res.json(); setCategories(cats) } catch { setCategories([]) }
+    }
+
+    console.log('Saved page loaded, loading favorites...')
+    loadCategories().then(() => {
+      loadFavorites().then(favorites => {
+        console.log('Favorites loaded:', favorites.length, 'items')
+        // Set price limits by favorites
+        const prices = favorites.map(f => (f.price_cents || 0) / 100)
+        const maxRub = prices.length ? Math.max(...prices) : 50000
+        state.priceUpper = Math.max(0, Math.floor(maxRub))
+        if (priceMin) priceMin.max = String(state.priceUpper)
+        if (priceMax) priceMax.max = String(state.priceUpper)
+        if (priceMaxInput) priceMaxInput.value = String(state.priceUpper)
+
+        // Filter categories by used
+        try {
+          const usedIds = Array.from(new Set(favorites.map(p => Number(p.category_id)).filter(Boolean)))
+          if (categories.list.length) {
+            const filteredCats = categories.list.filter(c => usedIds.includes(Number(c.id)))
+            setCategories(filteredCats)
+          }
+        } catch { }
+
+        buildSizeFilterChips(favorites)
+        applyFilters(favorites)
+      })
+    })
+
+    // Очищаем флаг возврата, так как мы уже на saved.html
+    if (sessionStorage.getItem('returnToSaved') === 'true') {
+      sessionStorage.removeItem('returnToSaved')
+    }
+
+    // НЕ вызываем applyFilters() сразу - только после инициализации!
+
+    // Функция удаления из избранного
+    async function removeFavorite(productId) {
+      try {
+        const headers = await getAuthHeaders()
+        const res = await fetch(`/api/products/${productId}/favorite`, {
+          method: 'POST',
+          headers
+        })
+        if (res.ok) {
+          // Перезагружаем избранное
+          const favorites = await loadFavorites()
+          applyFilters(favorites)
+        }
+      } catch (err) {
+        console.error('Ошибка удаления из избранного:', err)
+      }
+    }
+
+    // Функция поделиться товаром
+    async function shareProduct(productId, title, priceCents) {
+      try {
+        // Создаем красивое сообщение для шаринга
+        const miniAppUrl = window.APP_CONFIG.getProductUrl(productId)
+
+        // Формируем красивый текст сообщения
+        const price = (priceCents / 100).toLocaleString('ru-RU')
+        const description = 'Отличный товар из избранного!'
+
+        // Функция для создания красивой рамки
+        function createBoxedMessage(title, price, brand, description) {
+          const lines = [
+            `🛍️ ${title}`,
+            `💰 ${price} ₽`,
+            `🏪 Магазин: ${brand}`,
+            `📝 ${description}`
+          ]
+
+          // Находим самую длинную строку
+          const maxLength = Math.max(...lines.map(line => line.length))
+          const boxWidth = Math.min(maxLength + 2, 40) // Максимум 40 символов
+
+          // Переносим длинные строки
+          const wrappedLines = []
+          lines.forEach(line => {
+            if (line.length <= boxWidth - 2) {
+              wrappedLines.push(line)
+            } else {
+              // Разбиваем длинную строку
+              const prefix = line.substring(0, 2) // Эмодзи + пробел
+              const text = line.substring(2)
+              const words = text.split(' ')
+              let currentLine = prefix
+
+              words.forEach(word => {
+                if ((currentLine + word).length <= boxWidth - 2) {
+                  currentLine += (currentLine === prefix ? '' : ' ') + word
+                } else {
+                  wrappedLines.push(currentLine)
+                  currentLine = '  ' + word // Отступ для продолжения
+                }
+              })
+              if (currentLine.trim()) wrappedLines.push(currentLine)
+            }
+          })
+
+          // Создаем рамку в новом формате
+          const topLine = '+' + '-'.repeat(42)
+          const bottomLine = '+' + '-'.repeat(42)
+
+          const boxedLines = wrappedLines.map(line => {
+            return '| ' + line
+          })
+
+          return [topLine, ...boxedLines, bottomLine].join('\n')
+        }
+
+        const shareText = createBoxedMessage(title, price, 'Магазин', description)
+
+        if (window.Telegram?.WebApp) {
+          // Используем Telegram share для выбора чата
+          const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(miniAppUrl)}&text=${encodeURIComponent(shareText)}`
+          window.Telegram.WebApp.openTelegramLink(shareUrl)
+        } else if (navigator.share) {
+          await navigator.share({
+            title: title,
+            text: shareText,
+            url: miniAppUrl
+          })
+        } else {
+          const fullMessage = `${shareText}\n\n${miniAppUrl}`
+          await navigator.clipboard.writeText(fullMessage)
+          alert('Сообщение скопировано в буфер обмена!')
+        }
+      } catch (err) {
+        console.error('Ошибка при попытке поделиться:', err)
+        try {
+          const simpleText = `${title} - ${(priceCents / 100).toLocaleString('ru-RU')} ₽`
+          await navigator.clipboard.writeText(`${simpleText}\n${window.location.origin}/product.html?id=${productId}`)
+          alert('Ссылка скопирована в буфер обмена!')
+        } catch (clipErr) {
+          alert('Не удалось поделиться товаром')
+        }
+      }
+    }
+
+
+    // Initialize
+    loadProducts()
+      // Scroll-to-top button (appears after ~600px scroll)
+      (function () {
+        try {
+          const btn = document.createElement('button');
+          btn.id = 'scrollTop';
+          btn.className = 'scroll-top';
+          btn.setAttribute('aria-label', 'Наверх');
+          btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5l-7 7m7-7l7 7M12 5v14"/></svg>';
+          document.body.appendChild(btn);
+
+          const threshold = 600;
+          function update() {
+            const sc = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+            if (sc > threshold) btn.classList.add('show'); else btn.classList.remove('show');
+          }
+          window.addEventListener('scroll', update, { passive: true });
+          btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+          update();
+        } catch (e) { }
+      })();
+  </script>
+</body>
+
+</html>

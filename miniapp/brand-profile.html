@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Streetwear — Профиль бренда</title>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=3" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    input,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 16px
+    }
+
+    .telegram-safe-area {
+      padding-top: env(safe-area-inset-top, 0)
+    }
+
+    .header .chip {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      /* Увеличиваем непрозрачность */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      /* Делаем обводку заметнее */
+      margin-left: 0;
+      /* Убираем отрицательный отступ */
+      padding: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      /* Добавляем тень для лучшей видимости */
+      margin-top: 8px !important;
+      /* ↓ смещаем вниз */
+    }
+
+    .header .chip::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 30px;
+      background-color: white;
+      mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="-2.4 -2.4 28.8 28.8" xmlns="http://www.w3.org/2000/svg"><path d="M9.66088 8.53078C9.95402 8.23813 9.95442 7.76326 9.66178 7.47012C9.36913 7.17698 8.89426 7.17658 8.60112 7.46922L9.66088 8.53078ZM4.47012 11.5932C4.17698 11.8859 4.17658 12.3607 4.46922 12.6539C4.76187 12.947 5.23674 12.9474 5.52988 12.6548L4.47012 11.5932ZM5.51318 11.5771C5.21111 11.2936 4.73648 11.3088 4.45306 11.6108C4.16964 11.9129 4.18475 12.3875 4.48682 12.6709L5.51318 11.5771ZM8.61782 16.5469C8.91989 16.8304 9.39452 16.8152 9.67794 16.5132C9.96136 16.2111 9.94625 15.7365 9.64418 15.4531L8.61782 16.5469ZM5 11.374C4.58579 11.374 4.25 11.7098 4.25 12.124C4.25 12.5382 4.58579 12.874 5 12.874V11.374ZM15.37 12.124V12.874L15.3723 12.874L15.37 12.124ZM17.9326 13.1766L18.4614 12.6447V12.6447L17.9326 13.1766ZM18.25 15.7351C18.2511 16.1493 18.5879 16.4841 19.0021 16.483C19.4163 16.4819 19.7511 16.1451 19.75 15.7309L18.25 15.7351ZM8.60112 7.46922L4.47012 11.5932L5.52988 12.6548L9.66088 8.53078L8.60112 7.46922ZM4.48682 12.6709L8.61782 16.5469L9.64418 15.4531L5.51318 11.5771L4.48682 12.6709ZM5 12.874H15.37V11.374H5V12.874ZM15.3723 12.874C16.1333 12.8717 16.8641 13.1718 17.4038 13.7084L18.4614 12.6447C17.6395 11.8276 16.5267 11.3705 15.3677 11.374L15.3723 12.874ZM17.4038 13.7084C17.9435 14.245 18.2479 14.974 18.25 15.7351L19.75 15.7309C19.7468 14.572 19.2833 13.4618 18.4614 12.6447L17.4038 13.7084Z" fill="white"/></svg>') no-repeat center / contain;
+
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .main {
+      padding: 1rem
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--color-muted)
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: 10px;
+      padding: .6rem .75rem
+    }
+
+    #brandAbout {
+      resize: vertical;
+      overflow-x: hidden
+    }
+
+    /* Avatar upload */
+    .avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      border: 1px dashed var(--color-border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--color-surface)
+    }
+
+    .avatar-plus {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      display: grid;
+      place-items: center;
+      color: var(--color-muted)
+    }
+
+    .avatar-wrap.has-image {
+      border-style: solid
+    }
+
+    .avatar-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none
+    }
+
+    .avatar-wrap.has-image .avatar-img {
+      display: block
+    }
+
+    .avatar-input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer
+    }
+
+    /* Cover (banner) editor */
+    .cover-card {
+      margin-top: 12px
+    }
+
+    .cover-editor {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/1;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--color-surface);
+      cursor: grab;
+      user-select: none
+    }
+
+    .cover-editor.dragging {
+      cursor: grabbing
+    }
+
+    .cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-position: 50% 50%;
+      transform: scale(1);
+      transform-origin: center;
+      will-change: transform, object-position
+    }
+    /* Рабочая область: показываем весь снимок */
+    .cover-editor .cover-img { object-fit: contain }
+    /* Превью результата обложки: заполняем кадр */
+    .cover-preview .cover-img { object-fit: cover }
+
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, .08), rgba(0, 0, 0, .08))
+    }
+
+    .cover-frame {
+      position: absolute;
+      border: 2px dashed rgba(255, 255, 255, .75);
+      border-radius: 10px;
+      pointer-events: auto;
+      box-sizing: border-box
+    }
+
+    .cover-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px
+    }
+
+    .cover-zoom {
+      flex: 1
+    }
+
+    /* Превью выбранной обложки */
+    .cover-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/1;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--color-surface);
+      margin-top: 8px
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        max-width: 420px
+      }
+
+      .main {
+        padding: .75rem
+      }
+
+      .px {
+        padding-left: .75rem;
+        padding-right: .75rem
+      }
+
+      .py {
+        padding-top: .6rem;
+        padding-bottom: .6rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header telegram-safe-area">
+      <div class="row px py">
+        <a class="chip" href="./brand-dashboard.html" aria-label="Назад"></a>
+        <div class="row" style="flex:1 1 auto;opacity:0;pointer-events:none"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card">
+        <div class="grid" style="grid-template-columns:120px 1fr;align-items:start">
+          <div class="grid" style="gap:8px;justify-items:center">
+            <div id="avatar" class="avatar-wrap" title="Загрузить логотип">
+              <img id="avatarImg" class="avatar-img" alt="Логотип" src="" />
+              <div class="avatar-plus">+
+              </div>
+              <input id="avatarInput" class="avatar-input" type="file" accept="image/*" />
+            </div>
+            <div class="muted" style="font-size:12px">PNG/JPG, до 5 МБ</div>
+          </div>
+          <div class="grid">
+            <div>
+              <label class="label">Название бренда</label>
+              <input id="brandName" class="input" placeholder="Например, MONO STREET" />
+            </div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label class="label">Instagram</label>
+                <input id="brandInstagram" class="input" placeholder="@brand_ig" />
+              </div>
+              <div>
+                <label class="label">Сайт</label>
+                <input id="brandWebsite" class="input" placeholder="https://brand.site" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label class="label">TikTok</label>
+                <input id="brandTiktok" class="input" placeholder="@brand_tiktok" />
+              </div>
+              <div>
+                <label class="label">Telegram канал</label>
+                <input id="brandTelegram" class="input" placeholder="@brand_channel" />
+              </div>
+            </div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label class="label">Страна (ISO-2)</label>
+                <input id="brandCountry" class="input" placeholder="Например, RU" list="countryList" maxlength="2" />
+              </div>
+              <div>
+                <label class="label">Город</label>
+                <input id="brandCity" class="input" placeholder="Например, Москва" list="cityList" />
+              </div>
+            </div>
+            <div>
+              <label class="label">Описание</label>
+              <textarea id="brandAbout" class="input" rows="4" placeholder="Коротко о бренде"></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <a class="chip" href="./brand-dashboard.html">Отмена</a>
+              <button id="saveBrandProfile" class="button">Сохранить</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Brand cover (banner) -->
+      <section class="card cover-card">
+        <div class="section-title">Обложка (фон)</div>
+        <div id="coverEditor" class="cover-editor" title="Перетащите для позиционирования">
+          <img id="coverImg" class="cover-img" alt="Обложка бренда" src="" />
+          <div class="cover-overlay"></div>
+          <div class="cover-frame"></div>
+        </div>
+        <div class="cover-controls">
+          <label class="label" for="coverInput" style="min-width:fit-content">Изображение</label>
+          <input id="coverInput" type="file" accept="image/*" />
+          <label class="label" for="coverZoom" style="min-width:fit-content">Масштаб</label>
+          <input id="coverZoom" class="cover-zoom" type="range" min="1" max="2.5" step="0.01" value="1" />
+          <button id="coverReset" class="chip">Сбросить вид</button>
+        </div>
+        <div id="coverPreview" class="cover-preview" style="display:none">
+          <img id="coverPreviewImg" class="cover-img" alt="Предпросмотр" src="" />
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Совет: загрузите широкое изображение. Перемещайте и
+          масштабируйте для выбора области показа.</div>
+      </section>
+
+      <datalist id="countryList"></datalist>
+      <datalist id="cityList"></datalist>
+    </main>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js"></script>
+  <script src="./assets/js/navigate.js"></script>
+  <script>
+    function toRelativeUploadsUrl(u) {
+      try {
+        if (!u) return null
+        // If already relative
+        if (u.startsWith('/uploads/')) return u
+        const parsed = new URL(u, window.location.origin)
+        return parsed.pathname.startsWith('/uploads/') ? parsed.pathname : u
+      } catch { return u }
+    }
+    const avatarWrap = document.querySelector('.avatar-wrap')
+    const avatarImg = document.querySelector('.avatar-img')
+    const avatarInput = document.querySelector('.avatar-input')
+    // NOTE: input.overlay covers the avatar box, so we DON'T trigger input.click() manually
+    // This avoids double file dialogs on some devices/WebApp shells
+
+    let isUploading = false
+    let originalLogoUrl = null // keep server value to avoid wiping logo on re-save
+    // Cover state
+    let originalCoverUrl = null
+    let coverUrl = null
+    let coverPosX = 50
+    let coverPosY = 50
+    let coverZoom = 1
+    const coverEditor = document.getElementById('coverEditor')
+    const coverImg = document.getElementById('coverImg')
+    const coverInput = document.getElementById('coverInput')
+    const coverZoomInput = document.getElementById('coverZoom')
+    const coverResetBtn = document.getElementById('coverReset')
+    const coverFrame = document.querySelector('.cover-frame')
+    const coverPreview = document.getElementById('coverPreview')
+    const coverPreviewImg = document.getElementById('coverPreviewImg')
+    let imgNaturalW = 0, imgNaturalH = 0
+
+    function getDisplayedImageRect() {
+      const ew = coverEditor?.clientWidth || 0
+      const eh = coverEditor?.clientHeight || 0
+      if (!ew || !eh || !imgNaturalW || !imgNaturalH) return { x: 0, y: 0, width: 0, height: 0 }
+      const ia = imgNaturalW / imgNaturalH
+      const ea = ew / eh
+      let w = 0, h = 0, x = 0, y = 0
+      if (ia >= ea) { // image is wider or equal
+        w = ew
+        h = ew / ia
+        x = 0
+        y = (eh - h) / 2
+      } else { // image is taller
+        h = eh
+        w = eh * ia
+        x = (ew - w) / 2
+        y = 0
+      }
+      return { x, y, width: w, height: h }
+    }
+
+    function updatePreview() {
+      if (!coverPreview || !coverPreviewImg) return
+      if (coverUrl) {
+        coverPreview.style.display = 'block'
+        if (coverPreviewImg.src !== coverUrl) coverPreviewImg.src = coverUrl
+        coverPreviewImg.style.objectPosition = `${coverPosX}% ${coverPosY}%`
+        coverPreviewImg.style.transform = `scale(${coverZoom})`
+      } else {
+        coverPreview.style.display = 'none'
+      }
+    }
+
+    function updateFrameFromState() {
+      if (!coverEditor || !coverFrame) return
+      const rect = getDisplayedImageRect()
+      if (rect.width <= 0 || rect.height <= 0) { coverFrame.style.display = 'none'; return }
+      let baseW = Math.min(rect.width, rect.height * 3)
+      let frameW = baseW / coverZoom
+      let frameH = frameW / 3
+      let cx = rect.x + (coverPosX / 100) * rect.width
+      let cy = rect.y + (coverPosY / 100) * rect.height
+      const minCx = rect.x + frameW / 2
+      const maxCx = rect.x + rect.width - frameW / 2
+      const minCy = rect.y + frameH / 2
+      const maxCy = rect.y + rect.height - frameH / 2
+      cx = Math.max(minCx, Math.min(maxCx, cx))
+      cy = Math.max(minCy, Math.min(maxCy, cy))
+      // reflect clamp back to percentages
+      coverPosX = ((cx - rect.x) / rect.width) * 100
+      coverPosY = ((cy - rect.y) / rect.height) * 100
+      // apply styles
+      coverFrame.style.display = 'block'
+      coverFrame.style.width = `${frameW}px`
+      coverFrame.style.height = `${frameH}px`
+      coverFrame.style.left = `${cx - frameW / 2}px`
+      coverFrame.style.top = `${cy - frameH / 2}px`
+    }
+
+    function applyCoverPreview() {
+      if (coverImg) {
+        coverImg.style.display = coverUrl ? 'block' : 'none'
+      }
+      updateFrameFromState()
+      updatePreview()
+    }
+
+    function setCoverFromUrl(url) {
+      coverUrl = url || null
+      if (coverImg) coverImg.src = coverUrl || ''
+      if (coverPreviewImg) coverPreviewImg.src = coverUrl || ''
+      if (coverPreview) coverPreview.style.display = coverUrl ? 'block' : 'none'
+      applyCoverPreview()
+    }
+
+    // Upload cover
+    coverInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]
+      if (!file || isUploading) return
+      isUploading = true
+      try {
+        const fd = new FormData()
+        fd.append('file', file)
+        const headers = await getAuthHeaders()
+        delete headers['Content-Type']
+        const res = await fetch('/upload/image?type=cover', { method: 'POST', headers, body: fd })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data?.error || 'upload_failed')
+        setCoverFromUrl(data.url)
+      } catch (err) {
+        console.error('cover upload failed', err)
+        alert('Не удалось загрузить обложку')
+      } finally {
+        isUploading = false
+        e.target.value = ''
+      }
+    })
+
+    // Zoom control
+    coverZoomInput?.addEventListener('input', () => {
+      const z = Number(coverZoomInput.value)
+      if (Number.isFinite(z)) { coverZoom = Math.max(1, Math.min(2.5, z)); applyCoverPreview() }
+    })
+    coverResetBtn?.addEventListener('click', (e) => {
+      e.preventDefault()
+      coverPosX = 50; coverPosY = 50; coverZoom = 1
+      if (coverZoomInput) coverZoomInput.value = '1'
+      applyCoverPreview()
+    })
+
+    // Frame drag handlers (move selection frame over the image)
+    ;(() => {
+      if (!coverEditor || !coverFrame) return
+      let dragging = false
+      let startX = 0, startY = 0
+      coverFrame.addEventListener('mousedown', (e) => {
+        dragging = true; coverEditor.classList.add('dragging'); startX = e.clientX; startY = e.clientY; e.preventDefault()
+      })
+      window.addEventListener('mouseup', () => { if (dragging) { dragging = false; coverEditor.classList.remove('dragging') } })
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return
+        const dx = e.clientX - startX
+        const dy = e.clientY - startY
+        startX = e.clientX; startY = e.clientY
+        const rect = getDisplayedImageRect()
+        if (rect.width > 0 && rect.height > 0) {
+          const fw = parseFloat(coverFrame.style.width) || 0
+          const fh = parseFloat(coverFrame.style.height) || 0
+          let cx = rect.x + (coverPosX / 100) * rect.width + dx
+          let cy = rect.y + (coverPosY / 100) * rect.height + dy
+          const minCx = rect.x + fw / 2, maxCx = rect.x + rect.width - fw / 2
+          const minCy = rect.y + fh / 2, maxCy = rect.y + rect.height - fh / 2
+          cx = Math.max(minCx, Math.min(maxCx, cx))
+          cy = Math.max(minCy, Math.min(maxCy, cy))
+          coverPosX = ((cx - rect.x) / rect.width) * 100
+          coverPosY = ((cy - rect.y) / rect.height) * 100
+          updateFrameFromState(); updatePreview()
+        }
+      })
+      // touch
+      coverFrame.addEventListener('touchstart', (e) => {
+        const t = e.touches[0]; if (!t) return; dragging = true; coverEditor.classList.add('dragging'); startX = t.clientX; startY = t.clientY
+      }, { passive: true })
+      window.addEventListener('touchend', () => { if (dragging) { dragging = false; coverEditor.classList.remove('dragging') } }, { passive: true })
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches[0]) return
+        const t = e.touches[0]
+        const dx = t.clientX - startX
+        const dy = t.clientY - startY
+        startX = t.clientX; startY = t.clientY
+        const rect = getDisplayedImageRect()
+        if (rect.width > 0 && rect.height > 0) {
+          const fw = parseFloat(coverFrame.style.width) || 0
+          const fh = parseFloat(coverFrame.style.height) || 0
+          let cx = rect.x + (coverPosX / 100) * rect.width + dx
+          let cy = rect.y + (coverPosY / 100) * rect.height + dy
+          const minCx = rect.x + fw / 2, maxCx = rect.x + rect.width - fw / 2
+          const minCy = rect.y + fh / 2, maxCy = rect.y + rect.height - fh / 2
+          cx = Math.max(minCx, Math.min(maxCx, cx))
+          cy = Math.max(minCy, Math.min(maxCy, cy))
+          coverPosX = ((cx - rect.x) / rect.width) * 100
+          coverPosY = ((cy - rect.y) / rect.height) * 100
+          updateFrameFromState(); updatePreview()
+        }
+      }, { passive: false })
+    })()
+
+    // Image load and resize observers
+    if (coverImg) {
+      coverImg.addEventListener('load', () => {
+        imgNaturalW = coverImg.naturalWidth || 0
+        imgNaturalH = coverImg.naturalHeight || 0
+        applyCoverPreview()
+      })
+    }
+    window.addEventListener('resize', () => applyCoverPreview())
+    avatarInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]
+      if (!file || isUploading) return
+
+      isUploading = true
+      try {
+        console.log('Starting image upload...')
+        const fd = new FormData()
+        fd.append('file', file)
+        const headers = await getAuthHeaders()
+        delete headers['Content-Type']
+        const res = await fetch('/upload/image?type=avatar', { method: 'POST', headers, body: fd })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data?.error || 'upload_failed')
+        avatarImg.src = data.url
+        avatarWrap.classList.add('has-image')
+        console.log('Image uploaded successfully:', data.url)
+      } catch (err) {
+        console.error('upload failed', err)
+        alert('Не удалось загрузить изображение')
+      } finally {
+        isUploading = false
+        // Очищаем input для возможности повторного выбора того же файла
+        e.target.value = ''
+      }
+    })
+
+    function getQueryParam(name) {
+      const url = new URL(window.location.href)
+      return url.searchParams.get(name)
+    }
+
+    async function loadBrand() {
+      try {
+        console.log('🔍 Loading brand profile...')
+
+        // Используем унифицированную систему авторизации
+        const headers = await getAuthHeaders()
+        console.log('🔧 Auth headers received:', headers)
+
+        const res = await fetch('/api/my/brand', { headers })
+        const data = await res.json()
+
+        console.log('📊 Brand data response:', data)
+
+        if (!res.ok) {
+          console.warn('❌ GET /api/my/brand failed:', data)
+          return
+        }
+
+        // Заполняем поля формы существующими данными
+        if (data.brand) {
+          const brand = data.brand
+          document.getElementById('brandName').value = brand.title || brand.name || ''
+          document.getElementById('brandInstagram').value = brand.socials?.instagram || ''
+          document.getElementById('brandWebsite').value = brand.socials?.website || ''
+          document.getElementById('brandTiktok').value = brand.socials?.tiktok || ''
+          document.getElementById('brandTelegram').value = brand.socials?.telegram_channel || brand.socials?.telegram || ''
+          document.getElementById('brandCountry').value = brand.socials?.country || ''
+          document.getElementById('brandCity').value = brand.socials?.city || ''
+          document.getElementById('brandAbout').value = brand.description || ''
+
+          // Persist existing logo to avoid clearing it on save if user doesn't re-upload
+          originalLogoUrl = brand.logo_url || null
+          if (originalLogoUrl) {
+            avatarImg.src = originalLogoUrl
+            avatarWrap.classList.add('has-image')
+          }
+
+          // Cover
+          originalCoverUrl = brand.cover_url || null
+          if (originalCoverUrl) {
+            setCoverFromUrl(originalCoverUrl)
+          }
+          try {
+            let cs = brand.cover_settings
+            if (typeof cs === 'string') cs = JSON.parse(cs)
+            if (cs) {
+              if (Number.isFinite(cs.posX)) coverPosX = Math.max(0, Math.min(100, Number(cs.posX)))
+              if (Number.isFinite(cs.posY)) coverPosY = Math.max(0, Math.min(100, Number(cs.posY)))
+              if (Number.isFinite(cs.zoom)) coverZoom = Math.max(1, Math.min(2.5, Number(cs.zoom)))
+              if (coverZoomInput) coverZoomInput.value = String(coverZoom)
+              applyCoverPreview()
+            }
+          } catch { }
+
+          console.log('✅ Brand profile loaded:', brand.name)
+          try {
+            await window.UniversalStorage.setItem('last_brand_title', document.getElementById('brandName').value.trim())
+            await window.UniversalStorage.setItem('last_brand_country', (document.getElementById('brandCountry').value || '').trim().toUpperCase())
+            await window.UniversalStorage.setItem('last_brand_city', (document.getElementById('brandCity').value || '').trim())
+          } catch { }
+        } else {
+          console.log('⚠️ No brand data found')
+        }
+      } catch (e) {
+        console.error('❌ Error loading brand:', e)
+      }
+    }
+
+    document.getElementById('saveBrandProfile')?.addEventListener('click', async () => {
+      try {
+        console.log('💾 Saving brand profile...')
+
+        // Preserve logo: if user uploaded now, take avatarImg.src; otherwise keep original
+        const finalLogoUrl = (avatarWrap.classList.contains('has-image') && avatarImg?.src) ? avatarImg.src : originalLogoUrl
+
+        const payload = {
+          name: document.getElementById('brandName').value.trim(),
+          description: document.getElementById('brandAbout').value.trim(),
+          logo_url: toRelativeUploadsUrl(finalLogoUrl) || null,
+          socials: {
+            instagram: document.getElementById('brandInstagram').value.trim(),
+            website: document.getElementById('brandWebsite').value.trim(),
+            tiktok: document.getElementById('brandTiktok').value.trim(),
+            telegram_channel: document.getElementById('brandTelegram').value.trim(),
+            country: (document.getElementById('brandCountry').value || '').trim().toUpperCase(),
+            city: document.getElementById('brandCity').value.trim()
+          },
+          cover_url: toRelativeUploadsUrl(coverUrl || originalCoverUrl) || null,
+          cover_settings: { posX: coverPosX, posY: coverPosY, zoom: coverZoom }
+        }
+
+        console.log('📤 Payload:', payload)
+        try {
+          await window.UniversalStorage.setItem('last_brand_title', payload.name || '')
+          await window.UniversalStorage.setItem('last_brand_country', payload.socials.country || '')
+          await window.UniversalStorage.setItem('last_brand_city', payload.socials.city || '')
+        } catch { }
+
+        // Используем унифицированную систему авторизации
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        const res = await fetch('/api/my/brand', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload)
+        })
+
+        const data = await res.json()
+        console.log('📥 Response:', data)
+
+        if (!res.ok) {
+          alert('Ошибка сохранения: ' + (data?.error || res.status))
+          return
+        }
+
+        alert('Профиль сохранён')
+        window.navigateTo('./brand-dashboard.html')
+      } catch (e) {
+        console.error('❌ Save error:', e)
+        alert('Не удалось сохранить профиль')
+      }
+    })
+
+    // Country & City pickers
+    function debounce(fn, ms) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms) } }
+    async function populateCountries() {
+      try {
+        const dl = document.getElementById('countryList')
+        if (!dl) return
+        dl.innerHTML = ''
+        const resp = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2')
+        const arr = await resp.json()
+        arr
+          .filter(c => c?.cca2 && c?.name?.common)
+          .sort((a, b) => a.name.common.localeCompare(b.name.common, 'ru'))
+          .forEach(c => {
+            const opt = document.createElement('option')
+            opt.value = String(c.cca2).toUpperCase()
+            opt.label = c.name.common
+            dl.appendChild(opt)
+          })
+      } catch (e) { console.warn('populateCountries failed', e) }
+    }
+    const searchCities = debounce(async () => {
+      try {
+        const code = (document.getElementById('brandCountry').value || '').trim().toLowerCase()
+        const q = (document.getElementById('brandCity').value || '').trim()
+        const dl = document.getElementById('cityList')
+        if (!dl || !q || q.length < 2) { if (dl) dl.innerHTML = ''; return }
+        const params = new URLSearchParams({ format: 'json', addressdetails: '1', limit: '8', q })
+        if (code && code.length === 2) params.append('countrycodes', code)
+        const url = `https://nominatim.openstreetmap.org/search?${params.toString()}`
+        const resp = await fetch(url, { headers: { 'Accept-Language': 'ru,en' } })
+        const arr = await resp.json()
+        dl.innerHTML = ''
+        arr.forEach(it => {
+          const city = it?.address?.city || it?.address?.town || it?.address?.village || it?.display_name
+          if (!city) return
+          const opt = document.createElement('option')
+          opt.value = city
+          opt.label = it.display_name
+          dl.appendChild(opt)
+        })
+      } catch (e) { /* ignore */ }
+    }, 400)
+    function initCountryCityPickers() {
+      populateCountries()
+      const countryInput = document.getElementById('brandCountry')
+      const cityInput = document.getElementById('brandCity')
+      const nameInput = document.getElementById('brandName')
+      countryInput?.addEventListener('input', () => {
+        countryInput.value = countryInput.value.toUpperCase().slice(0, 2)
+        cityInput.value = ''
+        document.getElementById('cityList').innerHTML = ''
+        try { window.UniversalStorage.setItem('last_brand_country', countryInput.value) } catch { }
+      })
+      cityInput?.addEventListener('input', searchCities)
+      cityInput?.addEventListener('focus', searchCities)
+      const persistLocal = debounce(() => {
+        try {
+          window.UniversalStorage.setItem('last_brand_title', (nameInput?.value || '').trim())
+          window.UniversalStorage.setItem('last_brand_country', (countryInput?.value || '').trim().toUpperCase())
+          window.UniversalStorage.setItem('last_brand_city', (cityInput?.value || '').trim())
+        } catch { }
+      }, 400)
+      nameInput?.addEventListener('input', persistLocal)
+      countryInput?.addEventListener('input', persistLocal)
+      cityInput?.addEventListener('input', persistLocal)
+    }
+
+    // Wait for storage.js to load, then load brand
+    setTimeout(() => {
+      if (window.getAuthHeaders) {
+        loadBrand(); initCountryCityPickers()
+      } else {
+        console.error('getAuthHeaders not loaded, retrying...')
+        setTimeout(() => { loadBrand(); initCountryCityPickers() }, 1000)
+      }
+    }, 500)
+  </script>
+</body>
+
+</html>

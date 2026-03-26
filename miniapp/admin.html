@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Streetwear — Супер‑админ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/browser-gate.js?v=3"></script>
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: saturate(1.1) blur(6px);
+      background: color-mix(in oklab, var(--color-bg) 85%, transparent);
+      border-bottom: 1px solid var(--color-border)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem
+    }
+
+    .title {
+      font-weight: 600
+    }
+
+    .main {
+      padding: 1rem
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .two {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 480px) {
+      .main {
+        padding: 0.75rem
+      }
+
+      .px {
+        padding-left: .75rem;
+        padding-right: .75rem
+      }
+
+      .py {
+        padding-top: .6rem;
+        padding-bottom: .6rem
+      }
+
+      .two {
+        grid-template-columns: 1fr
+      }
+
+      .row {
+        gap: .6rem
+      }
+    }
+
+    /* Admin: Active Access improved UI */
+    .bo-access-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 8px 0;
+      width: 100%
+    }
+
+    .bo-search {
+      flex: 1 1 280px;
+      min-width: 220px
+    }
+
+    .bo-access-scroll {
+      max-height: 380px;
+      overflow: auto;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+      width: 100%;
+      max-width: 100%
+    }
+
+    .bo-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap
+    }
+
+    .bo-head>* {
+      min-width: 0
+    }
+
+    .bo-brand {
+      font-weight: 600;
+      word-break: break-word;
+      overflow-wrap: anywhere
+    }
+
+    .bo-ids {
+      font-size: 12px;
+      word-break: break-word;
+      overflow-wrap: anywhere
+    }
+
+    .bo-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px
+    }
+
+    .bo-dates .muted {
+      word-break: break-word;
+      overflow-wrap: anywhere
+    }
+
+    .bo-dates-inline {
+      margin-top: 6px;
+      word-break: break-word;
+      overflow-wrap: anywhere
+    }
+
+    .bo-amount {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap
+    }
+
+    .bo-amount input {
+      width: 80px;
+      padding: 2px 6px;
+      border: 1px solid var(--color-border);
+      background: transparent;
+      color: inherit;
+      border-radius: 6px
+    }
+
+    .bo-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 8px
+    }
+
+    /* Right-aligned dates and amount */
+    .bo-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap
+    }
+
+    .bo-left {
+      min-width: 0;
+      flex: 1 1 50%
+    }
+
+    .bo-right {
+      min-width: 0;
+      flex: 0 1 280px;
+      text-align: right
+    }
+
+    .bo-right .bo-amount {
+      justify-content: flex-end
+    }
+
+    /* Scroll for assigned roles list */
+    .roles-scroll {
+      max-height: 380px;
+      overflow: auto;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      background: color-mix(in oklab, var(--color-bg) 92%, transparent)
+    }
+
+    /* Ice highlight for active action */
+    .chip.ice {
+      border: 1px solid #6cc0ff;
+      color: #6cc0ff;
+      background: rgba(108, 192, 255, .12)
+    }
+
+    @media (max-width: 480px) {
+      .bo-dates {
+        grid-template-columns: 1fr
+      }
+
+      .bo-actions {
+        justify-content: flex-start
+      }
+
+      .bo-access-scroll {
+        max-height: 50vh
+      }
+
+      .roles-scroll {
+        max-height: 50vh
+      }
+
+      .bo-search {
+        flex: 1 1 100%
+      }
+
+      .bo-right {
+        flex: 1 1 100%;
+        text-align: left
+      }
+
+      .bo-right .bo-amount {
+        justify-content: flex-start
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="row px py">
+        <a class="chip" href="./profile.html" aria-label="Назад">←</a>
+        <div class="row" style="flex:1 1 auto">
+          <div style="width:20px;height:20px;border-radius:6px;background:var(--color-accent)"></div>
+          <div class="title">Супер‑админ панель</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="grid">
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Быстрые действия</span>
+            <button id="toggleQuickBtn" class="chip">Открыть</button>
+          </div>
+          <div id="quickPanel" style="display:none">
+            <div style="margin-bottom:12px">
+              <button id="debugAuthBtn" class="button ghost" style="font-size:12px">🔍 Debug Auth</button>
+            </div>
+            <div class="two">
+              <div class="card">
+                <div class="section-title">Назначить роль</div>
+                <div class="list">
+                  <div class="list-item">
+                    <div class="muted" style="font-size:13px">@Username или Telegram ID</div>
+                    <input id="roleUserInput" class="input" placeholder="@username или 123456789" style="width:200px" />
+                  </div>
+                  <div class="list-item">
+                    <div class="muted" style="font-size:13px">Роль</div>
+                    <select id="roleSelect" class="input" style="width:160px">
+                      <option value="reader">Reader (обычный пользователь)</option>
+                      <option value="brand_owner">Brand Owner (владелец бренда)</option>
+                      <option value="support">Support (поддержка)</option>
+                      <option value="super_admin">Super Admin (супер-админ)</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button id="assignRoleBtn" class="button">Назначить</button>
+                  <button class="button ghost" onclick="clearRoleForm()">Отмена</button>
+                </div>
+                <div id="roleMessage" style="margin-top:10px;font-size:13px;display:none"></div>
+              </div>
+              <div class="card">
+                <div class="section-title">Назначенные роли</div>
+                <div class="roles-scroll">
+                  <div id="usersList" class="list">
+                    <div class="muted" style="font-size:12px;text-align:center;padding:1rem">Загрузка...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications retention (TTL) -->
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Хранение уведомлений</span>
+            <button id="toggleTtlBtn" class="chip">Открыть</button>
+          </div>
+          <div id="ttlPanel" style="display:none">
+            <div class="list">
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Удалять уведомления старше</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="ttlDays" class="input" type="number" min="1" max="365" value="5" style="width:120px" />
+                  <span class="muted" style="font-size:13px">дней</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="saveTtlBtn" class="button">Сохранить</button>
+              <div id="ttlMessage" style="display:none;font-size:13px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Brand owner access (testing in minutes) -->
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Доступ владельцев брендов (тест, минуты)</span>
+            <button id="toggleBoCfgBtn" class="chip">Открыть</button>
+          </div>
+          <div id="boCfgPanel" style="display:none">
+            <div class="list">
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Длительность доступа</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="boDuration" class="input" type="number" min="1" value="43200" style="width:140px" />
+                  <span class="muted" style="font-size:13px">минут</span>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Оповещение до истечения</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="boReminder" class="input" type="number" min="1" value="1440" style="width:140px" />
+                  <span class="muted" style="font-size:13px">минут</span>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">TRC20 адрес для оплаты</div>
+                <input id="boTrc20" class="input" placeholder="Введите адрес TRC20" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="boSaveBtn" class="button">Сохранить</button>
+              <div id="boCfgMessage" style="display:none;font-size:13px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Current brand-owner access records -->
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Активные доступы Brand Owner</span>
+            <button id="toggleAccessBtn" class="chip">Открыть</button>
+          </div>
+          <div id="boAccessPanel" style="display:none">
+            <div class="bo-access-toolbar">
+              <input id="boSearch" class="input bo-search" placeholder="Поиск: бренд / @username / ID" />
+              <button id="boRefreshBtn" class="chip">Обновить</button>
+            </div>
+            <div class="bo-access-scroll">
+              <div id="boAccessList" class="list">
+                <div class="muted" style="font-size:12px;text-align:center;padding:1rem">Загрузка...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Рассылка</span>
+            <button id="toggleBroadcastBtn" class="chip">Открыть</button>
+          </div>
+          <div id="broadcastPanel" class="grid" style="display:none">
+            <div class="list">
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Кому</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <label class="chip" style="display:flex;align-items:center;gap:6px"><input type="radio"
+                      name="bcAudience" value="all" checked /> Всем пользователям</label>
+                  <label class="chip" style="display:flex;align-items:center;gap:6px"><input type="radio"
+                      name="bcAudience" value="brand_owners" /> Владельцам брендов</label>
+                </div>
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Заголовок (необязательно)</div>
+                <input id="bcTitle" class="input" placeholder="Например: Обновление платформы" />
+              </div>
+              <div class="list-item" style="align-items:flex-start">
+                <div class="muted" style="font-size:13px">Текст</div>
+                <textarea id="bcText" class="input" placeholder="Введите текст объявления" rows="4"
+                  style="width:100%"></textarea>
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Приоритет</div>
+                <select id="bcPriority" class="input" style="width:160px">
+                  <option value="normal">Обычный</option>
+                  <option value="high">Высокий</option>
+                </select>
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Deep link (опционально)</div>
+                <input id="bcLink" class="input" placeholder="Например: brand.html?id=123" />
+              </div>
+              <div class="list-item">
+                <div class="muted" style="font-size:13px">Фото для бота (до 2)</div>
+                <input id="bcPhotos" type="file" accept="image/*" multiple style="max-width:100%" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="bcCancelBtn" class="button ghost">Отмена</button>
+              <button id="bcSendBtn" class="button" style="background:var(--color-accent);color:#000">Разослать</button>
+              <button id="bcSendBotBtn" class="button" style="background:#4ecdc4;color:#000">Разослать в боте</button>
+            </div>
+            <div id="bcMessage" style="display:none;font-size:13px"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Глобальная аналитика</div>
+          <div class="two">
+            <div class="card">
+              <div id="statBrandOwners" style="font-weight:700;font-size:18px">—</div>
+              <div class="muted" style="font-size:12px">Активные бренды</div>
+            </div>
+            <div class="card">
+              <div id="statTotalProducts" style="font-weight:700;font-size:18px">—</div>
+              <div class="muted" style="font-size:12px">Всего лотов</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Глобальные реферальные ссылки (Mini App)</span>
+            <button id="grefRefreshBtn" class="chip">Обновить</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-bottom:8px">
+            <input id="grefLabel" class="input" placeholder="Метка ссылки (кампания, виджет, пост...)" />
+            <button id="grefCreateBtn" class="button">Создать</button>
+          </div>
+          <div class="list" id="grefList">
+            <div class="muted" style="font-size:12px;text-align:center;padding:1rem">Загрузка...</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Заходы в Mini App</div>
+          <div class="row" style="flex-wrap:wrap; gap:8px; margin-bottom:8px">
+            <select id="gopenPeriod" class="input" style="width:140px">
+              <option value="day">День</option>
+              <option value="week" selected>Неделя</option>
+              <option value="month">Месяц</option>
+            </select>
+            <select id="gopenRefSelect" class="input" style="min-width:180px; flex:1 1 auto">
+              <option value="">Все источники</option>
+            </select>
+            <button id="gopenReloadBtn" class="chip">Обновить</button>
+          </div>
+          <div style="width:100%;height:300px;position:relative">
+            <canvas id="gopenChart"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Настройки платформы</div>
+          <div class="list">
+            <div class="list-item">
+              <div>Платёжные провайдеры</div><a class="chip" href="#">Stripe</a>
+            </div>
+            <div class="list-item">
+              <div>Уведомления</div><a class="chip" href="#">Telegram / Email / SMS</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script>
+    // Get current user info for API calls
+    async function getCurrentUser() {
+      try {
+        const response = await fetch('/me', { headers: await getAuthHeaders() })
+        return await response.json()
+      } catch (error) {
+        console.error('Error getting current user:', error)
+        return null
+      }
+    }
+
+    // Assign role function
+    async function assignRole() {
+      const userInput = document.getElementById('roleUserInput').value.trim()
+      const role = document.getElementById('roleSelect').value
+      const messageDiv = document.getElementById('roleMessage')
+      const button = document.getElementById('assignRoleBtn')
+
+      if (!userInput) {
+        showMessage('Введите @username или Telegram ID', 'error')
+        return
+      }
+
+      // Определяем, это username или ID
+      const isUsername = userInput.startsWith('@') || !/^\d+$/.test(userInput)
+      const cleanInput = userInput.replace('@', '')
+
+      button.disabled = true
+      button.textContent = 'Назначаю...'
+
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        console.log('🔧 Assigning role with headers:', headers)
+
+        const requestBody = isUsername ?
+          { username: cleanInput, role: role } :
+          { telegram_id: parseInt(cleanInput), role: role }
+
+        const response = await fetch('/api/admin/assign-role?admin=true', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify(requestBody)
+        })
+
+        const result = await response.json()
+
+        if (response.ok && result.success) {
+          showMessage(result.message, 'success')
+          clearRoleForm()
+          loadUsers() // Reload list after assigning role
+        } else {
+          showMessage(result.error || 'Ошибка при назначении роли', 'error')
+        }
+      } catch (error) {
+        console.error('Error assigning role:', error)
+        showMessage('Ошибка сети. Попробуйте еще раз.', 'error')
+      } finally {
+        button.disabled = false
+        button.textContent = 'Назначить'
+      }
+    }
+
+    // Show message function
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('roleMessage')
+      messageDiv.textContent = text
+      messageDiv.style.display = 'block'
+      messageDiv.style.color = type === 'success' ? 'var(--color-accent)' : '#ff4444'
+
+      // Hide message after 5 seconds
+      setTimeout(() => {
+        messageDiv.style.display = 'none'
+      }, 5000)
+    }
+
+    // Create brand access function
+    async function createBrandAccess() {
+      const userId = document.getElementById('brandUserId').value.trim()
+      const brandName = document.getElementById('brandName').value.trim()
+      const messageDiv = document.getElementById('brandMessage')
+      const button = document.getElementById('createBrandBtn')
+
+      if (!userId) {
+        showBrandMessage('Введите Telegram ID пользователя', 'error')
+        return
+      }
+
+      if (!/^\d+$/.test(userId)) {
+        showBrandMessage('Telegram ID должен содержать только цифры', 'error')
+        return
+      }
+
+      if (!brandName) {
+        showBrandMessage('Введите название бренда', 'error')
+        return
+      }
+
+      button.disabled = true
+      button.textContent = 'Создаю доступ...'
+
+      try {
+        // Используем унифицированную систему авторизации
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        console.log('🔧 Creating brand access with headers:', headers)
+
+        const response = await fetch('/api/admin/create-brand-access?admin=true', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            telegram_id: parseInt(userId),
+            brand_name: brandName
+          })
+        })
+
+        const result = await response.json()
+
+        if (response.ok && result.success) {
+          showBrandMessage(result.message, 'success')
+          clearBrandForm()
+        } else {
+          showBrandMessage(result.error || 'Ошибка при создании доступа к бренду', 'error')
+        }
+      } catch (error) {
+        console.error('Error creating brand access:', error)
+        showBrandMessage('Ошибка сети. Попробуйте еще раз.', 'error')
+      } finally {
+        button.disabled = false
+        button.textContent = 'Выдать доступ'
+      }
+    }
+
+    // Show brand message function
+    function showBrandMessage(text, type) {
+      const messageDiv = document.getElementById('brandMessage')
+      messageDiv.textContent = text
+      messageDiv.style.display = 'block'
+      messageDiv.style.color = type === 'success' ? 'var(--color-accent)' : '#ff4444'
+
+      // Hide message after 5 seconds
+      setTimeout(() => {
+        messageDiv.style.display = 'none'
+      }, 5000)
+    }
+
+    // Clear brand form function
+    function clearBrandForm() {
+      document.getElementById('brandUserId').value = ''
+      document.getElementById('brandName').value = ''
+      document.getElementById('brandMessage').style.display = 'none'
+    }
+
+    // Clear role form function
+    function clearRoleForm() {
+      document.getElementById('roleUserInput').value = ''
+      document.getElementById('roleSelect').value = 'reader'
+      document.getElementById('roleMessage').style.display = 'none'
+    }
+
+    // Load users with elevated roles
+    async function loadUsers() {
+      try {
+        console.log('🔧 loadUsers: Starting to load users...')
+        const headers = await getAuthHeaders()
+        console.log('🔧 loadUsers: Headers:', headers)
+
+        const response = await fetch('/api/admin/users?admin=true', { headers })
+        console.log('🔧 loadUsers: Response status:', response.status)
+
+        if (!response.ok) {
+          const errorText = await response.text()
+          console.error('🔧 loadUsers: API error:', errorText)
+          throw new Error(`API error: ${response.status}`)
+        }
+
+        const users = await response.json()
+        console.log('🔧 loadUsers: All users:', users)
+
+        const filteredUsers = users.filter(u => u.role !== 'reader')
+        console.log('🔧 loadUsers: Filtered users (non-readers):', filteredUsers)
+
+        renderUsers(filteredUsers)
+      } catch (error) {
+        console.error('Error loading users:', error)
+        document.getElementById('usersList').innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Ошибка загрузки</div>'
+      }
+    }
+
+    // Render users list
+    function renderUsers(users) {
+      const container = document.getElementById('usersList')
+      if (!users.length) {
+        container.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Нет пользователей</div>'
+        return
+      }
+      container.innerHTML = ''
+
+      users.forEach(user => {
+        const roleColor = user.role === 'super_admin' ? '#ff6b6b' : user.role === 'brand_owner' ? '#4ecdc4' : user.role === 'support' ? '#ffa500' : '#95a5a6'
+        const roleText = user.role === 'super_admin' ? 'Super Admin' : user.role === 'brand_owner' ? 'Brand Owner' : user.role === 'support' ? 'Support' : 'Reader'
+
+        // 🔒 ЗАЩИТА: Скрыть кнопку сброса для главного админа
+        const isMainAdmin = user.telegram_id === 612646354
+        const demoteButton = isMainAdmin ?
+          '<span class="chip" style="color:#666;cursor:not-allowed">Защищен</span>' :
+          `<button class="chip" onclick="demoteUser(${user.telegram_id})" style="color:#ff4444">Сбросить</button>`
+
+        const item = document.createElement('div')
+        item.className = 'list-item'
+        item.innerHTML = `
+          <div>
+            <div style="font-weight:500">${user.username ? `@${user.username}` : `ID: ${user.telegram_id}`}${isMainAdmin ? ' 👑' : ''}</div>
+            <div class="muted" style="font-size:12px">Telegram ID: ${user.telegram_id}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="chip" style="background:${roleColor};color:white;font-size:11px">${roleText}</span>
+            ${demoteButton}
+          </div>
+        `
+        container.appendChild(item)
+      })
+    }
+
+    // Demote user to reader
+    window.demoteUser = async function (telegramId) {
+      if (!confirm(`Сбросить роль пользователя ${telegramId} до Reader?`)) return
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+
+        const response = await fetch('/api/admin/assign-role?admin=true', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            telegram_id: telegramId,
+            role: 'reader'
+          })
+        })
+
+        const result = await response.json()
+        if (response.ok && result.success) {
+          showMessage('Роль сброшена до Reader', 'success')
+          loadUsers() // Reload list
+        } else {
+          showMessage(result.error || 'Ошибка при сбросе роли', 'error')
+        }
+      } catch (error) {
+        console.error('Error demoting user:', error)
+        showMessage('Ошибка сети', 'error')
+      }
+    }
+
+    // Add event listeners
+    document.getElementById('assignRoleBtn').addEventListener('click', assignRole)
+
+    // Debug auth button
+    document.getElementById('debugAuthBtn').addEventListener('click', async function () {
+      try {
+        console.log('Debug Auth Headers:', await getAuthHeaders())
+        showMessage('Debug info выведен в консоль (F12)', 'success')
+      } catch (error) {
+        showMessage('Ошибка debug: ' + error.message, 'error')
+      }
+    })
+
+    // Add Enter key support for role input
+    document.getElementById('roleUserInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        assignRole()
+      }
+    })
+
+    // Wait for auth system to load, then load users
+    setTimeout(async () => {
+      if (window.getAuthHeaders) {
+        console.log('🔧 Admin page: Auth system ready, loading users...')
+        const headers = await getAuthHeaders()
+        console.log('🔧 Admin page: Current user headers:', headers)
+        loadUsers()
+      } else {
+        console.error('🔧 Admin page: getAuthHeaders not available!')
+        setTimeout(() => {
+          if (window.getAuthHeaders) {
+            console.log('🔧 Admin page: Auth system ready (delayed), loading users...')
+            loadUsers()
+          } else {
+            console.error('🔧 Admin page: getAuthHeaders still not available after delay!')
+          }
+        }, 1000)
+      }
+    }, 500)
+
+    // ===== Broadcast UI logic =====
+    const toggleBroadcastBtn = document.getElementById('toggleBroadcastBtn')
+    const broadcastPanel = document.getElementById('broadcastPanel')
+    const bcCancelBtn = document.getElementById('bcCancelBtn')
+    const bcSendBtn = document.getElementById('bcSendBtn')
+    const bcMessage = document.getElementById('bcMessage')
+    const bcSendBotBtn = document.getElementById('bcSendBotBtn')
+
+    function setBcMessage(text, type = 'info') {
+      bcMessage.textContent = text
+      bcMessage.style.display = 'block'
+      bcMessage.style.color = type === 'success' ? 'var(--color-accent)' : (type === 'error' ? '#ff4444' : 'inherit')
+      setTimeout(() => { bcMessage.style.display = 'none' }, 5000)
+    }
+
+    function toggleBroadcast(open) {
+      const isOpen = open !== undefined ? open : (broadcastPanel.style.display === 'none')
+      broadcastPanel.style.display = isOpen ? 'block' : 'none'
+      toggleBroadcastBtn.textContent = isOpen ? 'Скрыть' : 'Открыть'
+    }
+
+    // Generic toggle helper for collapsible sections
+    function setupToggle(btnId, panelId) {
+      const btn = document.getElementById(btnId)
+      const panel = document.getElementById(panelId)
+      if (!btn || !panel) return
+      btn.addEventListener('click', () => {
+        const isOpen = panel.style.display === 'none' || panel.style.display === ''
+        panel.style.display = isOpen ? 'block' : 'none'
+        btn.textContent = isOpen ? 'Скрыть' : 'Открыть'
+      })
+    }
+    // Setup collapsibles
+    setupToggle('toggleQuickBtn', 'quickPanel')
+    setupToggle('toggleTtlBtn', 'ttlPanel')
+    setupToggle('toggleBoCfgBtn', 'boCfgPanel')
+    setupToggle('toggleAccessBtn', 'boAccessPanel')
+
+    toggleBroadcastBtn.addEventListener('click', () => toggleBroadcast())
+    bcCancelBtn.addEventListener('click', () => toggleBroadcast(false))
+
+    async function sendBroadcast() {
+      const audience = document.querySelector('input[name="bcAudience"]:checked')?.value || 'all'
+      const title = document.getElementById('bcTitle').value.trim()
+      const text = document.getElementById('bcText').value.trim()
+      const priority = document.getElementById('bcPriority').value
+      const deep_link = document.getElementById('bcLink').value.trim()
+
+      if (!text) {
+        setBcMessage('Введите текст объявления', 'error')
+        return
+      }
+
+      // Single confirmation
+      const audienceText = audience === 'all' ? 'всех пользователей' : 'владельцев брендов'
+      if (!confirm(`Отправить рассылку для: ${audienceText}?`)) return
+
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        bcSendBtn.disabled = true
+        bcSendBtn.textContent = 'Отправляю...'
+
+        const resp = await fetch('/api/admin/broadcast', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ audience, title, text, priority, deep_link })
+        })
+        // Robust response parsing (not all errors may be JSON)
+        const ct = resp.headers.get('content-type') || ''
+        let result
+        if (ct.includes('application/json')) {
+          result = await resp.json()
+        } else {
+          const raw = await resp.text()
+          try { result = JSON.parse(raw) } catch { result = { error: raw } }
+        }
+
+        if (!resp.ok) {
+          setBcMessage((result && result.error) ? `Ошибка: ${result.error}` : `Ошибка (${resp.status})`, 'error')
+          return
+        }
+
+        if (result && result.success) {
+          setBcMessage(`Разослано: ${result.count}`, 'success')
+          toggleBroadcast(false)
+          // clear fields
+          document.getElementById('bcTitle').value = ''
+          document.getElementById('bcText').value = ''
+          document.getElementById('bcPriority').value = 'normal'
+          document.getElementById('bcLink').value = ''
+        } else {
+          setBcMessage((result && result.error) || 'Ошибка при рассылке', 'error')
+        }
+      } catch (e) {
+        console.error('Broadcast error:', e)
+        setBcMessage('Ошибка сети или доступ заблокирован', 'error')
+      } finally {
+        bcSendBtn.disabled = false
+        bcSendBtn.textContent = 'Разослать'
+      }
+    }
+
+    bcSendBtn.addEventListener('click', sendBroadcast)
+
+    async function sendBotBroadcast() {
+      const audience = document.querySelector('input[name="bcAudience"]:checked')?.value || 'all'
+      const title = document.getElementById('bcTitle').value.trim()
+      const text = document.getElementById('bcText').value.trim()
+      const deep_link = document.getElementById('bcLink').value.trim()
+      const photosInput = document.getElementById('bcPhotos')
+
+      if (!text) { setBcMessage('Введите текст объявления', 'error'); return }
+
+      const files = Array.from(photosInput?.files || [])
+      if (files.length > 2) { setBcMessage('Можно прикрепить не более 2 фото', 'error'); return }
+
+      if (!confirm(`Отправить рассылку в боте для: ${audience === 'all' ? 'всех пользователей' : 'владельцев брендов'}?`)) return
+
+      try {
+        const headers = await getAuthHeaders()
+        const fd = new FormData()
+        fd.append('audience', audience)
+        fd.append('title', title)
+        fd.append('text', text)
+        fd.append('deep_link', deep_link)
+        files.forEach(f => fd.append('photos', f))
+
+        bcSendBotBtn.disabled = true
+        bcSendBotBtn.textContent = 'Отправляю...'
+        const resp = await fetch('/api/admin/bot-broadcast', {
+          method: 'POST',
+          headers, // do NOT set Content-Type for FormData
+          body: fd
+        })
+        const ct = resp.headers.get('content-type') || ''
+        let result
+        if (ct.includes('application/json')) result = await resp.json(); else { const raw = await resp.text(); try { result = JSON.parse(raw) } catch { result = { error: raw } } }
+        if (!resp.ok) { setBcMessage((result && result.error) ? `Ошибка: ${result.error}` : `Ошибка (${resp.status})`, 'error'); return }
+        setBcMessage(`Бот: разослано ${result.count}`, 'success')
+        // clear fields
+        if (photosInput) photosInput.value = ''
+      } catch (e) {
+        console.error('Bot broadcast error:', e)
+        setBcMessage('Ошибка сети или доступ заблокирован', 'error')
+      } finally {
+        bcSendBotBtn.disabled = false
+        bcSendBotBtn.textContent = 'Разослать в боте'
+      }
+    }
+
+    if (bcSendBotBtn) bcSendBotBtn.addEventListener('click', sendBotBroadcast)
+
+    // ===== Notifications TTL logic =====
+    async function loadTtl() {
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/admin/notifications/ttl?admin=true', { headers })
+        if (!resp.ok) throw new Error('ttl_get_failed')
+        const data = await resp.json()
+        const input = document.getElementById('ttlDays')
+        if (input && Number.isFinite(Number(data.days))) input.value = String(data.days)
+      } catch (e) {
+        const m = document.getElementById('ttlMessage')
+        if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Не удалось загрузить TTL' }
+      }
+    }
+
+    async function saveTtl() {
+      const input = document.getElementById('ttlDays')
+      const m = document.getElementById('ttlMessage')
+      const val = Number(input?.value || 0)
+      if (!Number.isFinite(val) || val < 1 || val > 365) {
+        if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Должно быть от 1 до 365 дней' }
+        return
+      }
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        const resp = await fetch('/api/admin/notifications/ttl?admin=true', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ days: Math.floor(val) })
+        })
+        const ok = resp.ok
+        if (m) { m.style.display = 'block'; m.style.color = ok ? 'var(--color-accent)' : '#ff4444'; m.textContent = ok ? 'Сохранено' : 'Ошибка сохранения' }
+      } catch (e) {
+        if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Ошибка сети' }
+      }
+    }
+
+
+    document.getElementById('saveTtlBtn').addEventListener('click', saveTtl)
+    // Load TTL on page init
+    loadTtl()
+
+    // ===== Global analytics (brand owners & total products) =====
+    async function loadAnalytics() {
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/admin/analytics?admin=true', { headers })
+        if (!resp.ok) { throw new Error('analytics_error') }
+        const data = await resp.json()
+        const ownersEl = document.getElementById('statBrandOwners')
+        const productsEl = document.getElementById('statTotalProducts')
+        if (ownersEl) ownersEl.textContent = String(data.brandOwners ?? '0')
+        if (productsEl) productsEl.textContent = String(data.totalProducts ?? '0')
+      } catch (e) {
+        console.warn('Analytics load failed:', e?.message)
+      }
+    }
+    // initial load and periodic refresh
+    loadAnalytics()
+    setInterval(loadAnalytics, 30000)
+
+    // ===== Brand-owner config & access =====
+    async function loadBoConfig() {
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/admin/brand-owner-config?admin=true', { headers })
+        if (!resp.ok) throw new Error('bo_cfg_get_failed')
+        const data = await resp.json()
+        const dur = document.getElementById('boDuration')
+        const rem = document.getElementById('boReminder')
+        const addr = document.getElementById('boTrc20')
+        if (dur) dur.value = String(data.duration_minutes ?? 43200)
+        if (rem) rem.value = String(data.reminder_offset_minutes ?? 1440)
+        if (addr) addr.value = data.trc20_address || ''
+      } catch (e) {
+        const m = document.getElementById('boCfgMessage')
+        if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Не удалось загрузить настройки доступа' }
+      }
+    }
+
+    async function saveBoConfig() {
+      const dur = Number(document.getElementById('boDuration')?.value || 0)
+      const rem = Number(document.getElementById('boReminder')?.value || 0)
+      const addr = document.getElementById('boTrc20')?.value.trim() || ''
+      const m = document.getElementById('boCfgMessage')
+      if (!Number.isFinite(dur) || dur < 1) { if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Длительность должна быть >= 1' }; return }
+      if (!Number.isFinite(rem) || rem < 1) { if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Оповещение должно быть >= 1' }; return }
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        const resp = await fetch('/api/admin/brand-owner-config?admin=true', {
+          method: 'PUT', headers, body: JSON.stringify({ duration_minutes: Math.floor(dur), reminder_offset_minutes: Math.floor(rem), trc20_address: addr })
+        })
+        const ok = resp.ok
+        if (m) { m.style.display = 'block'; m.style.color = ok ? 'var(--color-accent)' : '#ff4444'; m.textContent = ok ? 'Сохранено' : 'Ошибка сохранения' }
+      } catch (e) { if (m) { m.style.display = 'block'; m.style.color = '#ff4444'; m.textContent = 'Ошибка сети' } }
+    }
+
+    // Compact date formatter: DD.MM.YY HH:mm
+    function fmt(dt) {
+      if (!dt) return '—'
+      const d = new Date(dt)
+      if (isNaN(d)) return '—'
+      const dd = String(d.getDate()).padStart(2, '0')
+      const mm = String(d.getMonth() + 1).padStart(2, '0')
+      const yy = String(d.getFullYear()).slice(-2)
+      const hh = String(d.getHours()).padStart(2, '0')
+      const mi = String(d.getMinutes()).padStart(2, '0')
+      return `${dd}.${mm}.${yy} ${hh}:${mi}`
+    }
+
+    let _boRows = []
+    // Short-lived local status override to avoid flicker after actions
+    const _statusOverride = Object.create(null) // { [telegram_id]: { status: 'approved'|'suspended', until: timestamp } }
+    function getComputedStatus(r) {
+      const key = String(r.telegram_id)
+      const ov = _statusOverride[key]
+      if (ov && ov.until > Date.now()) return ov.status
+      return r.brand_status
+    }
+    function mergeRowsPreservingStatus(oldRows, newRows) {
+      try {
+        const map = Object.create(null)
+        for (const x of (oldRows || [])) map[String(x.telegram_id)] = x
+        return (newRows || []).map(r => {
+          const prev = map[String(r.telegram_id)]
+          if (!r.brand_status && prev?.brand_status) r.brand_status = prev.brand_status
+          return r
+        })
+      } catch { return newRows }
+    }
+    function renderBoAccess(rows) {
+      const list = document.getElementById('boAccessList')
+      if (!list) return
+      if (!Array.isArray(rows) || rows.length === 0) { list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Нет активных записей</div>'; return }
+      list.innerHTML = ''
+      rows.sort((a, b) => new Date(a.expire_at) - new Date(b.expire_at))
+      rows.forEach(r => {
+        const el = document.createElement('div')
+        el.className = 'list-item'
+        const owner = r.username ? ('@' + r.username) : String(r.telegram_id)
+        const ownerLine = r.username ? (`Владелец: ${owner} · Telegram ID: ${r.telegram_id}`) : (`Владелец: ${owner}`)
+        const brand = r.brand_name || r.brand_title || '—'
+        const start = fmt(r.start_at)
+        const exp = fmt(r.expire_at)
+        const rem = r.reminder_sent ? 'Отправлено' : 'Не отправлено'
+        const amount = r.payment_amount || 30
+        const cs = String(getComputedStatus(r) || '').toLowerCase()
+        const isFrozen = cs === 'suspended'
+        const freezeCls = 'chip' + (isFrozen ? '' : ' ice')
+        const unfreezeCls = 'chip' + (isFrozen ? ' ice' : '')
+        const currentTier = r.subscription_tier || 'bronze'
+        el.innerHTML = `
+          <div class="bo-row">
+            <div class="bo-left">
+              <div class="bo-brand">${brand}</div>
+              <div class="bo-ids muted">${ownerLine}</div>
+              <div class="bo-actions">
+                ${r.brand_id ? `<a class="chip" href="./brand-analytics.html?brand_id=${r.brand_id}" style="font-size:11px;padding:2px 6px">📈 Аналитика</a>` : ''}
+                <button class="${freezeCls}" onclick="freezeBrand(${r.telegram_id})">🧊 Заморозить</button>
+                <button class="${unfreezeCls}" onclick="unfreezeBrand(${r.telegram_id})">✅ Разморозить</button>
+                <button class="chip" onclick="deleteBrand(${r.telegram_id})" style="color:#ff4444">🗑️ Удалить бренд</button>
+                <button class="chip" onclick="deleteBoAccess(${r.telegram_id})" style="color:#ff8888">Удалить доступ</button>
+              </div>
+            </div>
+            <div class="bo-right">
+              <div class="bo-dates-inline muted" style="font-size:12px">${start} — ${exp} (${rem})</div>
+              <div class="bo-amount">
+                <span style="font-size:12px">Подписка:</span>
+                <select id="tier_${r.telegram_id}" style="padding:4px 8px;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);color:var(--color-text);font-size:12px">
+                  <option value="bronze" ${currentTier === 'bronze' ? 'selected' : ''}>Бронза (5 товаров - 15$)</option>
+                  <option value="silver" ${currentTier === 'silver' ? 'selected' : ''}>Серебро (10 товаров - 25$)</option>
+                  <option value="gold" ${currentTier === 'gold' ? 'selected' : ''}>Золото (15 товаров - 35$)</option>
+                  <option value="platinum" ${currentTier === 'platinum' ? 'selected' : ''}>Платина (безлимит - 50$)</option>
+                </select>
+                <button class="chip" onclick="saveTier(${r.telegram_id})" style="font-size:11px;padding:2px 6px">💾</button>
+              </div>
+            </div>
+          </div>
+        `
+        list.appendChild(el)
+      })
+    }
+
+    async function loadBoAccess() {
+      try {
+        console.log('🔍 loadBoAccess: Starting...')
+        const headers = await getAuthHeaders()
+        console.log('🔍 loadBoAccess: Got headers')
+        const resp = await fetch('/api/admin/brand-owner-access?admin=true', { headers })
+        console.log('🔍 loadBoAccess: Fetch complete, status:', resp.status)
+        const list = document.getElementById('boAccessList')
+        if (!resp.ok) { 
+          console.error('🔍 loadBoAccess: Response not OK:', resp.status)
+          if (list) list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Ошибка загрузки: ' + resp.status + '</div>'
+          return 
+        }
+        const prev = _boRows
+        const fresh = await resp.json()
+        console.log('🔍 loadBoAccess: Got data, rows:', fresh.length)
+        _boRows = mergeRowsPreservingStatus(prev, fresh)
+        renderBoAccess(_boRows)
+        console.log('🔍 loadBoAccess: Render complete')
+      } catch (e) {
+        console.error('🔍 loadBoAccess ERROR:', e)
+        const list = document.getElementById('boAccessList')
+        if (list) list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Ошибка: ' + e.message + '</div>'
+        // Send error to server
+        try {
+          await fetch('/api/debug-log', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: 'admin.html', event: 'loadBoAccess_error', data: { error: e.message, stack: e.stack } })
+          })
+        } catch {}
+      }
+    }
+
+    async function deleteBoAccess(telegramId) {
+      if (!confirm(`Удалить запись доступа для ID ${telegramId}?`)) return
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/admin/brand-owner-access/${telegramId}?admin=true`, { method: 'DELETE', headers })
+        if (resp.ok) {
+          loadBoAccess() // Refresh list
+        } else {
+          alert('Ошибка удаления')
+        }
+      } catch (e) {
+        alert('Ошибка сети')
+      }
+    }
+
+    async function freezeBrand(telegramId) {
+      if (!confirm(`Заморозить бренд владельца ${telegramId}? Товары перестанут отображаться (не удаляются).`)) return
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/admin/brand-owner-access/${telegramId}/freeze?admin=true`, { method: 'PUT', headers })
+        if (resp.ok) {
+          // Instant UI feedback + minor delayed refresh to avoid flicker
+          const idx = _boRows.findIndex(x => String(x.telegram_id) === String(telegramId))
+          if (idx >= 0) { _boRows[idx].brand_status = 'suspended'; }
+          _statusOverride[String(telegramId)] = { status: 'suspended', until: Date.now() + 2000 }
+          renderBoAccess(_boRows)
+          setTimeout(() => { loadBoAccess() }, 400)
+        } else { alert('Ошибка заморозки') }
+      } catch (e) { alert('Ошибка сети') }
+    }
+
+    async function unfreezeBrand(telegramId) {
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/admin/brand-owner-access/${telegramId}/unfreeze?admin=true`, { method: 'PUT', headers })
+        if (resp.ok) {
+          // Instant UI feedback + minor delayed refresh to avoid flicker
+          const idx = _boRows.findIndex(x => String(x.telegram_id) === String(telegramId))
+          if (idx >= 0) { _boRows[idx].brand_status = 'approved'; }
+          _statusOverride[String(telegramId)] = { status: 'approved', until: Date.now() + 2000 }
+          renderBoAccess(_boRows)
+          setTimeout(() => { loadBoAccess() }, 400)
+        } else { alert('Ошибка разморозки') }
+      } catch (e) { alert('Ошибка сети') }
+    }
+
+    async function deleteBrand(telegramId) {
+      if (!confirm(`Удалить БРЕНД владельца ${telegramId} и ВСЕ его товары? Действие необратимо.`)) return
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/admin/brand-owner-access/${telegramId}/delete-brand?admin=true`, { method: 'DELETE', headers })
+        if (resp.ok) { loadBoAccess() } else { alert('Ошибка удаления бренда') }
+      } catch (e) { alert('Ошибка сети') }
+    }
+
+    async function saveTier(telegramId) {
+      const select = document.getElementById(`tier_${telegramId}`)
+      const tier = select?.value
+      const prices = { bronze: 15, silver: 25, gold: 35, platinum: 50 }
+      const limits = { bronze: 5, silver: 10, gold: 15, platinum: null }
+      
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        await fetch(`/api/admin/brand-owner-access/${telegramId}/subscription?admin=true`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ tier, maxProducts: limits[tier], amount: prices[tier] })
+        })
+        alert('Подписка обновлена')
+      } catch (e) {
+        alert('Ошибка: ' + e.message)
+      }
+    }
+
+    window.deleteBoAccess = deleteBoAccess
+    window.saveTier = saveTier
+    window.freezeBrand = freezeBrand
+    window.unfreezeBrand = unfreezeBrand
+    window.deleteBrand = deleteBrand
+
+    document.getElementById('boSaveBtn')?.addEventListener('click', saveBoConfig)
+    document.getElementById('boRefreshBtn')?.addEventListener('click', loadBoAccess)
+    document.getElementById('boSearch')?.addEventListener('input', function () {
+      const q = (this.value || '').toLowerCase().trim()
+      const rows = Array.isArray(_boRows) ? _boRows : []
+      const filtered = !q ? rows : rows.filter(r => (
+        (r.brand_name || '').toLowerCase().includes(q) ||
+        (r.username ? ('@' + r.username).toLowerCase() : '').includes(q) ||
+        String(r.telegram_id || '').includes(q)
+      ))
+      renderBoAccess(filtered)
+    })
+
+    // ===== Global Referrals (Mini App) =====
+    let _grefs = []
+    async function loadGlobalReferrals() {
+      const list = document.getElementById('grefList')
+      if (list) list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Загрузка...</div>'
+      try {
+        const headers = await getAuthHeaders()
+        const resp = await fetch('/api/admin/global-referrals?admin=true', { headers })
+        if (!resp.ok) throw new Error('gref_list_failed')
+        _grefs = await resp.json()
+        renderGlobalReferrals()
+        // Refresh ref select for chart
+        populateGopenRefSelect()
+      } catch (e) {
+        if (list) list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Ошибка загрузки</div>'
+      }
+    }
+
+    function renderGlobalReferrals(){
+      const list = document.getElementById('grefList')
+      if (!list) return
+      const rows = Array.isArray(_grefs) ? _grefs : []
+      if (rows.length === 0) { list.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;padding:1rem">Ссылок нет</div>'; return }
+      list.innerHTML = ''
+      rows.forEach(r => {
+        const el = document.createElement('div')
+        el.className = 'list-item'
+        const created = r.created_at ? new Date(r.created_at).toLocaleString('ru-RU') : ''
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+            <div style="min-width:0">
+              <div style="font-weight:600;word-break:break-word">${(r.label || r.code)}</div>
+              <div class="muted" style="font-size:12px">Создано: ${created} · Открытий: ${Number(r.opens || 0).toLocaleString('ru-RU')}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="chip" data-action="copy-startapp">Скопировать</button>
+              <button class="chip" style="color:#ff6b6b" data-action="del">Удалить</button>
+            </div>
+          </div>
+          <div class="muted" style="font-size:12px;word-break:break-all;margin-top:6px">${r.startapp_url}</div>
+        `
+        const copyBtn = el.querySelector('[data-action="copy-startapp"]')
+        copyBtn.onclick = async () => {
+          try { await navigator.clipboard.writeText(r.startapp_url); copyBtn.textContent = 'Скопировано ✓' } catch { copyBtn.textContent = 'Ошибка' }
+          setTimeout(() => { copyBtn.textContent = 'Скопировать' }, 1200)
+        }
+        el.querySelector('[data-action="del"]').onclick = async () => {
+          if (!confirm('Удалить ссылку?')) return
+          try {
+            const headers = await getAuthHeaders()
+            const resp = await fetch(`/api/admin/global-referrals/${r.id}?admin=true`, { method: 'DELETE', headers })
+            if (resp.ok) loadGlobalReferrals()
+          } catch {}
+        }
+        list.appendChild(el)
+      })
+    }
+
+    async function createGlobalReferral(){
+      const label = document.getElementById('grefLabel')?.value.trim() || ''
+      try {
+        const headers = await getAuthHeaders()
+        headers['Content-Type'] = 'application/json'
+        const resp = await fetch('/api/admin/global-referrals?admin=true', { method: 'POST', headers, body: JSON.stringify({ label: label || null }) })
+        if (resp.ok) { document.getElementById('grefLabel').value = ''; await loadGlobalReferrals() }
+      } catch {}
+    }
+
+    document.getElementById('grefCreateBtn')?.addEventListener('click', createGlobalReferral)
+    document.getElementById('grefRefreshBtn')?.addEventListener('click', loadGlobalReferrals)
+
+    // ===== App Opens Chart =====
+    let gopenChart = null
+    function populateGopenRefSelect(){
+      const sel = document.getElementById('gopenRefSelect')
+      if (!sel) return
+      const cur = sel.value
+      sel.innerHTML = '<option value="">Все источники</option>'
+      for (const r of (_grefs || [])){
+        const opt = document.createElement('option')
+        opt.value = String(r.code)
+        opt.textContent = r.label ? `${r.label} (${r.code})` : r.code
+        sel.appendChild(opt)
+      }
+      // Try restore selection
+      const found = Array.from(sel.options).find(o => o.value === cur)
+      if (found) sel.value = cur
+    }
+
+    async function loadAppOpensSeries(){
+      try {
+        const period = document.getElementById('gopenPeriod')?.value || 'week'
+        const ref = document.getElementById('gopenRefSelect')?.value || ''
+        const qs = new URLSearchParams({ period })
+        try { qs.set('tz', String(-(new Date().getTimezoneOffset()))) } catch {}
+        if (ref) qs.set('ref_code', ref)
+        const headers = await getAuthHeaders()
+        const resp = await fetch(`/api/admin/analytics/app-opens-series?admin=true&${qs.toString()}`, { headers })
+        if (!resp.ok) throw new Error('series_failed')
+        const data = await resp.json()
+        const labels = data.labels || []
+        const opens = (data.metrics?.opens || []).map(Number)
+        // Render chart
+        const ctx = document.getElementById('gopenChart')?.getContext('2d')
+        if (!ctx) return
+        if (gopenChart) { try { gopenChart.destroy() } catch {} }
+        const maxVal = Math.max(1, ...opens)
+        gopenChart = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Открытия', data: opens, borderColor: '#FFFFFF', backgroundColor: '#FFFFFF33', pointBackgroundColor: '#FFFFFF', borderWidth: 2, pointRadius: 3, fill: true, tension: .3 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: 'rgba(255,255,255,.8)', maxRotation: 0, autoSkip: true }, grid: { color: 'rgba(255,255,255,.05)' } }, y: { beginAtZero: true, max: maxVal, ticks: { color: 'rgba(255,255,255,.85)', precision: 0, maxTicksLimit: 2, callback: (v,i,t)=> i===t.length-1? Math.round(v).toLocaleString('ru-RU') : '' }, grid: { display: false } } } }
+        })
+      } catch (e) { console.warn('app-opens series failed', e) }
+    }
+
+    document.getElementById('gopenReloadBtn')?.addEventListener('click', loadAppOpensSeries)
+    document.getElementById('gopenPeriod')?.addEventListener('change', loadAppOpensSeries)
+    document.getElementById('gopenRefSelect')?.addEventListener('change', loadAppOpensSeries)
+
+    // Initial loads
+    console.log('🚀 Starting initial loads...')
+    loadGlobalReferrals()
+    loadAppOpensSeries()
+    // Load config and current access on page init
+    console.log('🚀 About to call loadBoConfig and loadBoAccess...')
+    loadBoConfig().catch(e => {
+      console.error('❌ loadBoConfig failed:', e)
+      fetch('/api/debug-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: 'admin.html', event: 'loadBoConfig_failed', data: { error: e.message, stack: e.stack } })
+      }).catch(() => {})
+    })
+    loadBoAccess().catch(e => {
+      console.error('❌ loadBoAccess failed:', e)
+      fetch('/api/debug-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: 'admin.html', event: 'loadBoAccess_failed', data: { error: e.message, stack: e.stack } })
+      }).catch(() => {})
+    })
+    console.log('🚀 loadBoConfig and loadBoAccess called')
+  </script>
+</body>
+
+</html>

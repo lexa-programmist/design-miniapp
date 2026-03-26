@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Streetwear v3</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./assets/js/telegram-init.js?v=5"></script>
+  <script src="./assets/js/browser-gate.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=5&t=1728501920&r=10" />
+  <link rel="stylesheet" href="/assets/css/common.css?v=2&r=14" />
+  <script src="./assets/app/state.js"></script>
+  <script src="./assets/app/router.js"></script>
+  <script src="./assets/app/app.js"></script>
+  <style>
+    /* Base minimal reset */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .px {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .py {
+      padding-top: .75rem;
+      padding-bottom: .75rem;
+    }
+
+    .spa-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 60vh;
+    }
+
+    .spa-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-root"></div>
+  <div id="footer-root"></div>
+
+  <script src="./config.js"></script>
+  <script src="./assets/js/storage.js"></script>
+  <script src="./assets/js/footer.js?v=nav5"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.initApp) {
+        initApp()
+      }
+    })
+  </script>
+</body>
+
+</html>
